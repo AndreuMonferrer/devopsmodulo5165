@@ -7,13 +7,13 @@
 </head><body style="--ra:#7b3b5e">
 <header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="calendario.html">Calendario</a><a href="ra1.html">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html">RA3</a><a href="ra4.html">RA4</a><a href="ra5.html">RA5</a><a href="ra6.html">RA6</a><a href="ra7.html" aria-current="page">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
 <h1>Unidad 7. Automatización, mantenimiento y despliegue de contenedores</h1><p>Ansible para instalar, mantener y desplegar. Monitorización y reacción ante errores.</p></div></header>
-<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Puntos de la unidad 7"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-p1" data-panel="p1">1. Ansible</button><button role="tab" id="tab-p2" data-panel="p2">2. Roles y mantenimiento</button><button role="tab" id="tab-p3" data-panel="p3">3. Verificación</button><button role="tab" id="tab-p4" data-panel="p4">4. Parametrizar</button><button role="tab" id="tab-p5" data-panel="p5">5. Monitorización</button><button role="tab" id="tab-p6" data-panel="p6">6. Automatismos</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
+<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Puntos de la unidad 7"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-p1" data-panel="p1">1. Ansible</button><button role="tab" id="tab-p2" data-panel="p2">2. Roles y mantenimiento</button><button role="tab" id="tab-p3" data-panel="p3">3. Verificación</button><button role="tab" id="tab-p4" data-panel="p4">4. Parametrizar</button><button role="tab" id="tab-p5" data-panel="p5">5. Monitorización</button><button role="tab" id="tab-p6" data-panel="p6">6. Automatismos</button><button role="tab" id="tab-p7" data-panel="p7">7. AWS</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
 <main class="con-indice"><details class="indice" id="indice" open><summary>Índice del punto</summary><ol></ol></details><div class="contenido"><section class="panel" role="tabpanel" id="p-presentacion" aria-labelledby="tab-presentacion" hidden>
-<p class="meta">Unidad 7 de 7 · 6 puntos · 12 horas · del 12 feb al 8 mar</p>
+<p class="meta">Unidad 7 de 7 · 7 puntos · 16 horas · del 15 feb al 22 mar</p>
 <h2>Resultado de aprendizaje 7</h2>
 <p class="ra-texto">Instala en su caso el software de automatización y gestión de paquetes y dependencias, y de administración de la configuración del software, creando flujos de mantenimiento y despliegue sobre las plataformas.</p>
 <p>Terraform creó la plataforma de cada entorno (red, volumen y Redis); ahora hay que preparar el equipo que la aloja, desplegar la aplicación y mantenerlo todo. En esta unidad usamos Ansible para instalar Docker y el resto de dependencias, crear flujos de mantenimiento repetibles y desplegar <code>cita-previa-app</code> como contenedor con límites de seguridad y consumo. Después la monitorizamos con Prometheus y Grafana, automatizamos las reacciones ante errores y documentamos cómo se despliega y cómo se usa la imagen.</p>
-<p>Nodo gestionado: vuestro propio portátil, el mismo que aloja los entornos de la unidad 6, con <code>ansible_connection=local</code>. En una empresa serían servidores a los que Ansible llega por SSH: el código de los playbooks y roles es el mismo, solo cambia el inventario.</p>
+<p>Nodo gestionado: vuestro propio portátil, el mismo que aloja los entornos de la unidad 6, con <code>ansible_connection=local</code>. En una empresa serían servidores a los que Ansible llega por SSH: el código de los playbooks y roles es el mismo, solo cambia el inventario. En el punto 7 lo comprobaréis con un servidor real en AWS creado con Terraform.</p>
 <pre><code>cita-previa-app/
 ├── ansible/
 │   ├── ansible.cfg
@@ -22,18 +22,19 @@
 │   ├── requirements.yml                           # colecciones necesarias
 │   ├── instalar.yml  mantenimiento.yml  desplegar.yml  monitorizacion.yml
 │   └── roles/ (base, docker, app, monitor)
+├── servidor-aws/ y ansible-aws/                    # servidor real en AWS (punto 7)
 └── docs/ (despliegue.md, imagen.md, capacity-plan.md)</code></pre>
 <h3>Criterios de evaluación</h3>
-<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Puntos</th></tr><tr><td><b>7a)</b></td><td>Se han instalado herramientas de automatización y gestión de paquetes y dependencias en la infraestructura seleccionada.</td><td><a href="#p1">1</a></td></tr><tr><td><b>7b)</b></td><td>Se han creado los flujos para mantenimiento, usando las herramientas para la automatización de la administración de la configuración del software y servicios de los sistemas desarrollados.</td><td><a href="#p2">2</a></td></tr><tr><td><b>7c)</b></td><td>Se han verificado los flujos para mantenimiento, probando que las acciones automatizadas generan los resultados esperados.</td><td><a href="#p3">3</a></td></tr><tr><td><b>7d)</b></td><td>Se han aplicado reglas de seguridad digital, niveles de servicio y consumo definidas en el proyecto, como configuraciones dentro de las herramientas de despliegue, para parametrizar la ejecución de los contenedores.</td><td><a href="#p4">4</a></td></tr><tr><td><b>7e)</b></td><td>Se han recogido en las herramientas de monitorización las métricas para elaborar informes de rendimiento y planificación (capacity plan), anticipar el crecimiento y facilitar la gestión de los recursos.</td><td><a href="#p5">5</a></td></tr><tr><td><b>7f)</b></td><td>Se ha redactado documentación sobre el uso de los despliegues de código e imágenes de contenedores, almacenándola en los repositorios de código.</td><td><a href="#p6">6</a></td></tr><tr><td><b>7g)</b></td><td>Se han incorporado en las herramientas desplegadas acciones automáticas basadas en eventos disparados por errores tales como fallos de trabajo y acceso y estado de finalización.</td><td><a href="#p6">6</a></td></tr></table></div>
+<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Puntos</th></tr><tr><td><b>7a)</b></td><td>Se han instalado herramientas de automatización y gestión de paquetes y dependencias en la infraestructura seleccionada.</td><td><a href="#p1">1</a>, <a href="#p7">7</a></td></tr><tr><td><b>7b)</b></td><td>Se han creado los flujos para mantenimiento, usando las herramientas para la automatización de la administración de la configuración del software y servicios de los sistemas desarrollados.</td><td><a href="#p2">2</a></td></tr><tr><td><b>7c)</b></td><td>Se han verificado los flujos para mantenimiento, probando que las acciones automatizadas generan los resultados esperados.</td><td><a href="#p3">3</a>, <a href="#p7">7</a></td></tr><tr><td><b>7d)</b></td><td>Se han aplicado reglas de seguridad digital, niveles de servicio y consumo definidas en el proyecto, como configuraciones dentro de las herramientas de despliegue, para parametrizar la ejecución de los contenedores.</td><td><a href="#p4">4</a>, <a href="#p7">7</a></td></tr><tr><td><b>7e)</b></td><td>Se han recogido en las herramientas de monitorización las métricas para elaborar informes de rendimiento y planificación (capacity plan), anticipar el crecimiento y facilitar la gestión de los recursos.</td><td><a href="#p5">5</a></td></tr><tr><td><b>7f)</b></td><td>Se ha redactado documentación sobre el uso de los despliegues de código e imágenes de contenedores, almacenándola en los repositorios de código.</td><td><a href="#p6">6</a></td></tr><tr><td><b>7g)</b></td><td>Se han incorporado en las herramientas desplegadas acciones automáticas basadas en eventos disparados por errores tales como fallos de trabajo y acceso y estado de finalización.</td><td><a href="#p6">6</a></td></tr></table></div>
 <h3>Puntos de la unidad</h3>
-<div class="tabla"><table><tr><th>Nº</th><th>Punto</th><th>CE</th></tr><tr><td><a href="#p1">1</a></td><td>Ansible: instalar herramientas y dependencias en la infraestructura</td><td>a</td></tr><tr><td><a href="#p2">2</a></td><td>Flujos de mantenimiento y despliegue con roles</td><td>b</td></tr><tr><td><a href="#p3">3</a></td><td>Verificar que la automatización hace lo que debe</td><td>c</td></tr><tr><td><a href="#p4">4</a></td><td>Parametrizar los contenedores: seguridad, nivel de servicio y consumo</td><td>d</td></tr><tr><td><a href="#p5">5</a></td><td>Monitorización y capacity plan</td><td>e</td></tr><tr><td><a href="#p6">6</a></td><td>Acciones automáticas ante errores y documentación del despliegue</td><td>g, f</td></tr></table></div>
+<div class="tabla"><table><tr><th>Nº</th><th>Punto</th><th>CE</th></tr><tr><td><a href="#p1">1</a></td><td>Ansible: instalar herramientas y dependencias en la infraestructura</td><td>a</td></tr><tr><td><a href="#p2">2</a></td><td>Flujos de mantenimiento y despliegue con roles</td><td>b</td></tr><tr><td><a href="#p3">3</a></td><td>Verificar que la automatización hace lo que debe</td><td>c</td></tr><tr><td><a href="#p4">4</a></td><td>Parametrizar los contenedores: seguridad, nivel de servicio y consumo</td><td>d</td></tr><tr><td><a href="#p5">5</a></td><td>Monitorización y capacity plan</td><td>e</td></tr><tr><td><a href="#p6">6</a></td><td>Acciones automáticas ante errores y documentación del despliegue</td><td>g, f</td></tr><tr><td><a href="#p7">7</a></td><td>Automatizar un servidor real en AWS</td><td>a, c, d</td></tr></table></div>
 <h3>Evaluación</h3>
 <p>La unidad pesa un <b>20 %</b> de la nota del módulo y se evalúa al <b>100 % con trabajo práctico</b>:</p>
 <div class="tabla"><table><tr><th>CE</th><th>Evidencia</th><th>Peso</th></tr>
-<tr><td>7a</td><td>Playbook de instalación de Docker y dependencias ejecutado</td><td>10 %</td></tr>
+<tr><td>7a</td><td>Playbook de instalación de Docker y dependencias ejecutado en el portátil y en un servidor de AWS</td><td>10 %</td></tr>
 <tr><td>7b</td><td>Roles y playbooks de mantenimiento y despliegue</td><td>20 %</td></tr>
 <tr><td>7c</td><td>Verificación: sintaxis, lint, modo check, idempotencia y comprobaciones automáticas</td><td>15 %</td></tr>
-<tr><td>7d</td><td>Contenedores parametrizados por entorno con límites de seguridad, servicio y consumo</td><td>20 %</td></tr>
+<tr><td>7d</td><td>Contenedores parametrizados por entorno con límites de seguridad, servicio y consumo, también en un servidor de AWS</td><td>20 %</td></tr>
 <tr><td>7e</td><td>Monitorización funcionando e informe de capacity plan</td><td>15 %</td></tr>
 <tr><td>7f</td><td>Documentación del despliegue y de la imagen en el repositorio</td><td>10 %</td></tr>
 <tr><td>7g</td><td>Acciones automáticas ante fallos de trabajo, de acceso y estado de finalización</td><td>10 %</td></tr></table></div>
@@ -1297,6 +1298,255 @@ LABEL org.opencontainers.image.title="cita-previa-app" \
 <li>¿Qué es la documentación como código y qué ventajas tiene?</li>
 <li>¿Para qué sirven las etiquetas OCI de una imagen?</li>
 </ol>
+</section><section class="panel" role="tabpanel" id="p-p7" aria-labelledby="tab-p7" hidden>
+<p class="meta">Unidad 7 · 7. AWS · 4 horas</p>
+<h2>Automatizar un servidor real en AWS</h2>
+<p class="chips"><span class="ce" title="Se han instalado herramientas de automatización y gestión de paquetes y dependencias en la infraestructura seleccionada.">CE 7a</span><span class="ce" title="Se han verificado los flujos para mantenimiento, probando que las acciones automatizadas generan los resultados esperados.">CE 7c</span><span class="ce" title="Se han aplicado reglas de seguridad digital, niveles de servicio y consumo definidas en el proyecto, como configuraciones dentro de las herramientas de despliegue, para parametrizar la ejecución de los contenedores.">CE 7d</span></p>
+<h3>Objetivos del punto</h3>
+<ul>
+<li>Encadenar Terraform y Ansible: una herramienta crea el servidor y la otra lo configura.</li>
+<li>Gestionar con Ansible un nodo remoto por SSH: usuario, clave, privilegios y huella del servidor.</li>
+<li>Instalar Docker en un servidor de AWS y desplegar en él un contenedor parametrizado con reglas de seguridad, servicio y consumo.</li>
+<li>Verificar el resultado desde dentro y desde fuera del servidor, también después de un reinicio, y destruirlo todo al acabar.</li>
+</ul>
+
+<h3>1. Del portátil a un servidor de verdad</h3>
+<p>Hasta ahora, Ansible configuraba el propio portátil con <code>ansible_connection=local</code>. En una empresa, los nodos gestionados son servidores a los que se llega por SSH, y casi siempre los ha creado antes una herramienta de infraestructura como código. Es el reparto de tareas habitual: <b>Terraform aprovisiona</b> (crea el servidor, su red y su cortafuegos) y <b>Ansible configura</b> (instala, despliega y mantiene lo que corre dentro).</p>
+<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 250" role="img" aria-label="Terraform y Ansible en AWS" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-tfansible" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12" y="10" width="290" height="230" rx="8" class="d-grupo-azul"/><text x="24" y="26" class="tt">Portátil (nodo de control)</text><rect x="32" y="40" width="250" height="52" rx="6" class="d-amarillo"/><text x="157" y="58" class="t tb" text-anchor="middle" dominant-baseline="middle">terraform apply</text><text x="157" y="76" class="ts" text-anchor="middle" dominant-baseline="middle">servidor-aws/main.tf</text><rect x="32" y="114" width="250" height="40" rx="6" class="d-gris"/><text x="157" y="134" class="t" text-anchor="middle" dominant-baseline="middle">salida → inventario.ini</text><rect x="32" y="176" width="250" height="52" rx="6" class="d-morado"/><text x="157" y="194" class="t tb" text-anchor="middle" dominant-baseline="middle">ansible-playbook</text><text x="157" y="212" class="ts" text-anchor="middle" dominant-baseline="middle">instalar.yml · desplegar.yml</text><rect x="390" y="10" width="318" height="230" rx="8" class="d-grupo-azul"/><text x="402" y="26" class="tt">AWS · us-east-1</text><rect x="410" y="40" width="278" height="188" rx="6" class="d-verde"/><text x="549" y="60" class="t tb" text-anchor="middle" dominant-baseline="middle">EC2 Ubuntu 24.04</text><rect x="430" y="80" width="238" height="40" rx="6" class="d-azul"/><text x="549" y="100" class="t" text-anchor="middle" dominant-baseline="middle">Docker Engine</text><rect x="430" y="132" width="238" height="80" rx="6" class="d-naranja"/><text x="549" y="152" class="t tb" text-anchor="middle" dominant-baseline="middle">Contenedor web</text><text x="549" y="172" class="ts" text-anchor="middle" dominant-baseline="middle">solo lectura · sin capacidades</text><text x="549" y="190" class="ts" text-anchor="middle" dominant-baseline="middle">0,5 CPU · 128 MB · 50 procesos</text><path d="M157,94 L157,112" class="flecha" marker-end="url(#fl-tfansible)"/><path d="M157,156 L157,174" class="flecha" marker-end="url(#fl-tfansible)"/><path d="M284,66 L408,66" class="flecha" marker-end="url(#fl-tfansible)"/><rect x="316" y="48" width="60" height="18" rx="3" class="fondo-etiqueta"/><text x="346" y="57" class="te" text-anchor="middle" dominant-baseline="middle">API AWS</text><path d="M284,202 L408,202" class="flecha" marker-end="url(#fl-tfansible)"/><rect x="326" y="184" width="40" height="18" rx="3" class="fondo-etiqueta"/><text x="346" y="193" class="te" text-anchor="middle" dominant-baseline="middle">SSH</text></svg></div><figcaption>Terraform crea el servidor por la API de AWS y deja su IP en el inventario. Ansible entra por SSH, instala Docker y despliega el contenedor.</figcaption></figure>
+<p>Lo que cambia respecto al portátil está casi todo en el inventario y en la configuración de la conexión. Los módulos y las tareas son los mismos.</p>
+<div class="tabla"><table>
+<tr><th></th><th>Portátil</th><th>Servidor en AWS</th></tr>
+<tr><td>Conexión</td><td><code>ansible_connection=local</code></td><td>SSH a <code>ansible_host</code>, la IP pública</td></tr>
+<tr><td>Usuario</td><td>El vuestro</td><td><code>ubuntu</code>, el de las imágenes de Ubuntu en AWS</td></tr>
+<tr><td>Autenticación</td><td>Ninguna</td><td>La clave privada del laboratorio, <code>labsuser.pem</code></td></tr>
+<tr><td>Privilegios (<code>become</code>)</td><td><code>sudo</code> pide vuestra contraseña (<code>-K</code>)</td><td><code>ubuntu</code> tiene <code>sudo</code> sin contraseña: no hace falta <code>-K</code></td></tr>
+<tr><td>Primera conexión</td><td>—</td><td>Hay que aceptar la huella del servidor</td></tr>
+</table></div>
+
+<h3>2. El servidor</h3>
+<p>El servidor se crea con un único fichero de Terraform, en su propia carpeta. Es una versión reducida de la infraestructura de AWS de la unidad 6, con una salida nueva: el <b>inventario de Ansible ya escrito</b> con la IP del servidor. Así, la salida de una herramienta es la entrada de la otra, sin copiar nada a mano.</p>
+<p class="fichero">servidor-aws/main.tf</p>
+<pre><code>terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~&gt; 6.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "us-east-1"
+  default_tags {
+    tags = { proyecto = "cita-previa", gestion = "terraform", configura = "ansible" }
+  }
+}
+
+variable "ip_admin" {
+  description = "IP pública del aula en formato CIDR (x.x.x.x/32)"
+  type        = string
+}
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"] # Canonical
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+}
+
+resource "aws_security_group" "web" {
+  name        = "cp-ansible-web"
+  description = "Servidor gestionado con Ansible - SSH de administracion y HTTP"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "ssh" {
+  security_group_id = aws_security_group.web.id
+  cidr_ipv4         = var.ip_admin
+  from_port         = 22
+  to_port           = 22
+  ip_protocol       = "tcp"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "http" {
+  security_group_id = aws_security_group.web.id
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 80
+  to_port           = 80
+  ip_protocol       = "tcp"
+}
+
+resource "aws_vpc_security_group_egress_rule" "salida" {
+  security_group_id = aws_security_group.web.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+}
+
+resource "aws_instance" "web" {
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = "t3.micro"
+  key_name               = "vockey"
+  iam_instance_profile   = "LabInstanceProfile"
+  vpc_security_group_ids = [aws_security_group.web.id]
+  metadata_options {
+    http_tokens = "required"
+  }
+  root_block_device {
+    volume_size = 8
+    encrypted   = true
+  }
+  tags = { Name = "cp-ansible-web" }
+}
+
+output "ip_publica" {
+  value = aws_instance.web.public_ip
+}
+
+output "inventario" {
+  value = &lt;&lt;-EOT
+    [web]
+    aws-web-1 ansible_host=${aws_instance.web.public_ip}
+
+    [web:vars]
+    ansible_user=ubuntu
+    ansible_ssh_private_key_file=~/.ssh/labsuser.pem
+    ansible_python_interpreter=/usr/bin/python3
+  EOT
+}</code></pre>
+<pre><code>cd servidor-aws
+terraform init
+terraform apply -var="ip_admin=$(curl -s ifconfig.me)/32"
+terraform output -raw inventario &gt; ../ansible-aws/inventario.ini</code></pre>
+<p>Las credenciales son las del Learner Lab, en <code>~/.aws/credentials</code>, como en la unidad 6. Si la sesión del laboratorio caduca, la instancia se detiene y al volver tiene otra IP: <code>terraform apply -refresh-only</code> (con la misma variable) actualiza el estado, y después se vuelve a generar el inventario.</p>
+
+<h3>3. El proyecto Ansible y la conexión SSH</h3>
+<pre><code>cita-previa-app/
+├── servidor-aws/main.tf
+└── ansible-aws/
+    ├── ansible.cfg
+    ├── inventario.ini          # lo genera Terraform: no se sube al repositorio
+    ├── group_vars/web.yml      # parámetros del contenedor
+    ├── plantillas/index.html.j2
+    ├── instalar.yml
+    └── desplegar.yml</code></pre>
+<p class="fichero">ansible-aws/ansible.cfg</p>
+<pre><code>[defaults]
+inventory              = inventario.ini
+callback_result_format = yaml
+
+[ssh_connection]
+pipelining = True
+ssh_args   = -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=accept-new</code></pre>
+<p>La primera vez que se conecta a un servidor, SSH pregunta si se fía de su <b>huella</b> (la clave pública del servidor) y la guarda en <code>~/.ssh/known_hosts</code>. Con <code>StrictHostKeyChecking=accept-new</code> acepta sola la de un servidor nuevo, pero sigue rechazando la conexión si la huella de uno conocido cambia, que es la señal de un posible ataque de intermediario. Es mucho más seguro que <code>host_key_checking = False</code>, que aceptaría cualquier cosa. Si se destruye un servidor y AWS repite la IP en otro nuevo, SSH dará el aviso de huella cambiada: se borra la antigua con <code>ssh-keygen -R &lt;IP&gt;</code>.</p>
+<p>Para comprobar la conexión, las mismas órdenes ad hoc del punto 1: <code>ansible web -m ping</code> y <code>ansible web -m setup -a "filter=ansible_distribution*"</code>.</p>
+<div class="aviso"><p><b>Si la red del aula bloquea el puerto 22 de salida</b>, Ansible no llegará al servidor. En ese caso se entra en la instancia por <i>Session Manager</i> desde la consola (unidad 6, punto 7), se instala allí Ansible y se ejecutan los mismos playbooks con <code>ansible_connection=local</code>, como en el portátil.</p></div>
+
+<h3>4. Instalar Docker en el servidor</h3>
+<p>El playbook <code>instalar.yml</code> del punto 1 sirve tal cual para el servidor, porque usa el hecho <code>ansible_distribution_release</code> y no da nada por supuesto sobre la máquina. Solo hay una tarea que depende de dónde se ejecuta: la que añade vuestro usuario al grupo <code>docker</code> lee la variable de entorno <code>USER</code> del nodo de control, que en el servidor no existe. Se cambia por una expresión que funciona en los dos sitios:</p>
+<pre><code>    - name: El usuario de administración puede usar Docker
+      ansible.builtin.user:
+        name: "{{ ansible_user | default(lookup('ansible.builtin.env', 'USER')) }}"
+        groups: docker
+        append: true</code></pre>
+<p>En el servidor, <code>ansible_user</code> vale <code>ubuntu</code> (lo dice el inventario). En el portátil no está definida y se usa la variable de entorno, como antes. Es una buena muestra de por qué conviene no escribir en el código nada que dependa de una máquina concreta.</p>
+<p>Al arrancar una instancia nueva, Ubuntu instala actualizaciones automáticamente durante unos minutos. Si <code>apt</code> falla porque otro proceso tiene el bloqueo, basta con esperar y volver a lanzar el playbook: es idempotente.</p>
+
+<h3>5. El contenedor web y sus reglas</h3>
+<p>En el servidor se despliega una web sencilla con <b>nginx</b>. La imagen oficial <code>nginx</code> arranca como root, cambia el propietario de sus carpetas y lanza los procesos de trabajo con el usuario <code>nginx</code>. Para eso necesita capacidades (cambiar de usuario y de propietario de ficheros), así que falla con <code>capabilities_drop: [ALL]</code>. Para cumplir las reglas de seguridad del punto 4 se usa <b><code>nginxinc/nginx-unprivileged</code></b>, la variante que mantiene el propio equipo de nginx: se ejecuta con un usuario sin privilegios (UID 101), escucha en el puerto 8080 y escribe sus ficheros temporales en <code>/tmp</code>. Elegir una imagen preparada para ejecutarse sin privilegios es parte de aplicar las reglas, no un detalle.</p>
+<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 120" role="img" aria-label="Puertos del contenedor web" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-puertosweb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12" y="26" width="140" height="68" rx="6" class="d-gris"/><text x="82" y="50" class="t tb" text-anchor="middle" dominant-baseline="middle">Navegador</text><text x="82" y="70" class="ts" text-anchor="middle" dominant-baseline="middle">http://IP</text><rect x="196" y="26" width="140" height="68" rx="6" class="d-naranja"/><text x="266" y="50" class="t tb" text-anchor="middle" dominant-baseline="middle">Grupo de seguridad</text><text x="266" y="70" class="ts" text-anchor="middle" dominant-baseline="middle">deja pasar el 80</text><rect x="380" y="10" width="328" height="100" rx="8" class="d-grupo-azul"/><text x="392" y="26" class="tt">Servidor</text><rect x="398" y="38" width="110" height="60" rx="6" class="d-azul"/><text x="453" y="60" class="t tb" text-anchor="middle" dominant-baseline="middle">Docker</text><text x="453" y="78" class="ts" text-anchor="middle" dominant-baseline="middle">puerto 80</text><rect x="548" y="38" width="144" height="60" rx="6" class="d-verde"/><text x="620" y="60" class="t tb" text-anchor="middle" dominant-baseline="middle">nginx (UID 101)</text><text x="620" y="78" class="ts" text-anchor="middle" dominant-baseline="middle">puerto 8080</text><path d="M154,60 L194,60" class="flecha" marker-end="url(#fl-puertosweb)"/><path d="M338,60 L396,60" class="flecha" marker-end="url(#fl-puertosweb)"/><path d="M510,68 L546,68" class="flecha" marker-end="url(#fl-puertosweb)"/></svg></div><figcaption>Docker publica el puerto 80 del servidor y lo lleva al 8080 del contenedor, donde escucha nginx sin privilegios.</figcaption></figure>
+<p>La página se genera con una plantilla y usa hechos del servidor, así que demuestra a la vez que el despliegue ha llegado al sitio correcto:</p>
+<p class="fichero">ansible-aws/plantillas/index.html.j2</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="es"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Cita Previa · {{ entorno }}&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Cita Previa · {{ entorno }}&lt;/h1&gt;
+  &lt;p&gt;Servidor {{ ansible_hostname }} · {{ ansible_distribution }} {{ ansible_distribution_version }}&lt;/p&gt;
+  &lt;p&gt;Imagen {{ web_imagen }}, desplegada por Ansible&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;</code></pre>
+<p>El fichero generado se deja en una carpeta del servidor (por ejemplo, <code>/srv/web</code>) y se monta en <code>/usr/share/nginx/html</code> del contenedor <b>en solo lectura</b>: el contenedor sirve la página, pero no puede cambiarla. Cuando cambia la plantilla, el módulo <code>template</code> devuelve <code>changed</code>, y como el volumen apunta a la carpeta, nginx sirve la versión nueva sin reiniciar el contenedor.</p>
+<p>El significado de cada parámetro del contenedor y su nombre en <code>community.docker.docker_container</code> están en la tabla del apartado 1 del punto 4. La diferencia ahora es que el resultado se comprueba en un servidor al que llega cualquiera desde Internet.</p>
+
+<h3>6. Verificar y destruir</h3>
+<p>Se aplican los niveles de verificación del punto 3, más dos que solo tienen sentido en un servidor real: comprobar el servicio <b>desde fuera</b>, como lo vería un usuario, y comprobar que <b>sobrevive a un reinicio</b> del servidor sin que nadie haga nada, que es lo que se espera de un nivel de servicio.</p>
+<div class="tabla"><table>
+<tr><th>Qué se comprueba</th><th>Cómo</th></tr>
+<tr><td>El playbook no cambiaría nada</td><td><code>ansible-playbook desplegar.yml --check --diff</code> después de aplicarlo</td></tr>
+<tr><td>Idempotencia</td><td>La segunda ejecución termina con <code>changed=0</code></td></tr>
+<tr><td>Servicio desde fuera</td><td><code>curl http://&lt;IP&gt;</code> desde el portátil y el navegador</td></tr>
+<tr><td>Parámetros aplicados</td><td><code>docker inspect web</code> en el servidor</td></tr>
+<tr><td>Solo lectura de verdad</td><td>Intentar escribir dentro del contenedor y que falle</td></tr>
+<tr><td>Recuperación tras un reinicio</td><td><code>ansible web -b -m ansible.builtin.reboot</code> y volver a probar desde fuera</td></tr>
+</table></div>
+<p>Al acabar, <code>terraform destroy</code> en <code>servidor-aws/</code>. El servidor no se reutiliza en otra sesión: se vuelve a crear en un par de minutos, que es precisamente la ventaja de tenerlo todo en código.</p>
+
+<h3>Actividades</h3>
+<div class="actividad">
+<h4>Actividad 1. Creación del servidor y conexión de Ansible</h4>
+<p><b>Para qué</b>: unir el aprovisionamiento con Terraform y la gestión de la configuración con Ansible sobre un servidor real.</p>
+<p><b>Criterios de aceptación</b>:</p>
+<ul>
+<li>El servidor del apartado 2 está creado en el Learner Lab y el inventario de <code>ansible-aws/</code> lo ha generado Terraform.</li>
+<li><code>inventario.ini</code> está en el <code>.gitignore</code>.</li>
+<li><code>ansible web -m ping</code> responde <code>pong</code> sin pedir ninguna contraseña.</li>
+<li>Con una orden ad hoc se obtienen la distribución, la versión, la memoria total y el número de procesadores del servidor.</li>
+</ul>
+<p>Responded: ¿qué ha guardado SSH en <code>~/.ssh/known_hosts</code> y para qué sirve? ¿Por qué no se sube el inventario al repositorio y sí el fichero de Terraform que lo genera?</p>
+</div>
+<div class="actividad">
+<h4>Actividad 2. Instalación de Docker en el servidor</h4>
+<p><b>Para qué</b>: instalar las herramientas y dependencias en la infraestructura de AWS con el mismo código que en el portátil.</p>
+<p><b>Criterios de aceptación</b>:</p>
+<ul>
+<li><code>ansible-aws/instalar.yml</code> es el playbook del punto 1 con el único cambio del apartado 4.</li>
+<li>Al ejecutarlo contra el servidor, Docker queda instalado, activo y habilitado al arranque, y el usuario <code>ubuntu</code> está en el grupo <code>docker</code>. Comprobadlo con órdenes ad hoc, sin entrar por SSH.</li>
+<li>La segunda ejecución termina con <code>changed=0</code>.</li>
+</ul>
+<p>Responded: ¿qué tareas han dado <code>changed</code> la primera vez y cuáles <code>ok</code>? ¿Por qué ahora no ha hecho falta <code>-K</code>?</p>
+</div>
+<div class="actividad">
+<h4>Actividad 3. Despliegue del contenedor web con las reglas del proyecto</h4>
+<p><b>Para qué</b>: convertir las reglas de seguridad, servicio y consumo de un proyecto en parámetros del contenedor desplegado en el servidor.</p>
+<div class="nota"><p><b>Ticket · Responsable técnica</b></p><p>«Necesito una web de prueba en el servidor de AWS para enseñarla al cliente. Está en Internet, así que se despliega con todas las reglas de la casa, y quiero poder cambiar cualquier límite sin tocar el playbook.»</p></div>
+<p>Reglas del proyecto:</p>
+<ul>
+<li>Imagen <code>nginxinc/nginx-unprivileged</code> con una versión fija (comprobad en Docker Hub la estable vigente, variante <code>alpine</code>).</li>
+<li>La página de inicio se genera con la plantilla del apartado 5 y se monta en solo lectura.</li>
+<li>La web responde en el puerto 80 del servidor.</li>
+<li>Sistema de ficheros del contenedor en solo lectura, con <code>/tmp</code> en memoria, sin ninguna capacidad y con <code>no-new-privileges</code>.</li>
+<li>Como máximo medio núcleo, 128 MB de memoria y 50 procesos. Registros de 10 MB como máximo, con 3 ficheros.</li>
+<li>Se reinicia siempre, salvo que se pare a mano, y tiene una comprobación de salud cada 30 segundos.</li>
+<li>Todos los valores anteriores están en <code>group_vars/web.yml</code>, con la variable <code>entorno: revision</code>. El playbook no tiene ningún valor escrito.</li>
+</ul>
+<p><b>Criterios de aceptación</b>: <code>desplegar.yml</code> cumple todas las reglas, la página se ve en el navegador con la IP pública del servidor y el contenedor aparece como <code>healthy</code>.</p>
+<p>Los parámetros del módulo están en la tabla del apartado 1 del punto 4 y en la tabla <a href="#recursos">AWS y nodos remotos</a> de la pestaña Recursos.</p>
+</div>
+<div class="actividad">
+<h4>Actividad 4. Verificación del despliegue y prueba de reinicio</h4>
+<p><b>Para qué</b>: demostrar que la automatización produce el resultado esperado y que el servicio se recupera solo.</p>
+<p><b>Criterios de aceptación</b>:</p>
+<ul>
+<li>Hay un registro de verificación con una fila por cada comprobación del apartado 6: orden ejecutada, resultado esperado y resultado obtenido. En la fila de parámetros aplicados aparece cada regla de la actividad 3 con el valor que muestra <code>docker inspect</code>.</li>
+<li>Se ha intentado crear un fichero en <code>/etc</code> del contenedor y otro en la carpeta de la página, y los dos intentos han fallado.</li>
+<li>Tras reiniciar el servidor con Ansible, la web vuelve a responder desde fuera sin ninguna intervención.</li>
+<li>Se ha subido la memoria a 192 MB cambiando solo <code>group_vars/web.yml</code>. Antes de aplicarlo, <code>--check --diff</code> muestra qué va a cambiar.</li>
+<li>Al acabar, el servidor está destruido y en la consola de EC2 la instancia aparece como terminada.</li>
+</ul>
+<p>Responded: ¿qué parte del despliegue hace que la web vuelva sola tras el reinicio? ¿Qué ha hecho Ansible al cambiar la memoria: modificar el contenedor o recrearlo? ¿Por qué?</p>
+<p class="entrega">Entrega: pull request con <code>servidor-aws/</code> y <code>ansible-aws/</code>, el resumen de la segunda ejecución de cada playbook, una captura de la web en el navegador, el registro de verificación y las respuestas de las cuatro actividades.</p>
+</div>
+<details><summary>Preparación previa (profesor)</summary>
+<p>Este punto necesita el Learner Lab funcionando (unidad 6, punto 7) y el puerto 22 de salida abierto en el aula. Probar antes el despliegue completo con la versión de <code>nginxinc/nginx-unprivileged</code> que se vaya a recomendar. Entre las dos sesiones del punto, la sesión del laboratorio caduca: al volver hay que copiar las credenciales nuevas, hacer <code>terraform apply -refresh-only</code> y regenerar el inventario. Si al empezar la segunda sesión el servidor da problemas, es más rápido destruirlo y volver a crearlo con los dos playbooks que arreglarlo.</p>
+</details>
+
+<h3>Preguntas de repaso</h3>
+<ol>
+<li>¿Qué hace Terraform y qué hace Ansible cuando se usan juntos? ¿Por qué no se usa solo uno de los dos?</li>
+<li>¿Qué cambia en el inventario al pasar del portátil a un servidor de AWS?</li>
+<li>¿Qué diferencia hay entre <code>StrictHostKeyChecking=accept-new</code> y desactivar la comprobación de la huella?</li>
+<li>¿Por qué la imagen oficial de nginx falla con <code>capabilities_drop: [ALL]</code> y la variante sin privilegios no?</li>
+<li>¿Por qué la página de inicio se monta en solo lectura si el contenedor ya tiene el sistema de ficheros en solo lectura?</li>
+</ol>
 </section><section class="panel" role="tabpanel" id="p-recursos" aria-labelledby="tab-recursos" hidden>
 <h2>Recursos y glosario</h2>
 <h3>Comandos de Ansible</h3>
@@ -1309,10 +1559,32 @@ LABEL org.opencontainers.image.title="cita-previa-app" \
 <tr><td><code>ansible-galaxy collection install -r requirements.yml</code></td><td>Instalar las colecciones de las que depende el proyecto</td></tr>
 <tr><td><code>ansible-lint</code></td><td>Revisar buenas prácticas</td></tr>
 <tr><td><code>ansible-vault encrypt_string</code></td><td>Cifrar un secreto dentro de un fichero de variables</td></tr></table></div>
+<h3>AWS y nodos remotos</h3>
+<div class="tabla"><table><tr><th>Para qué</th><th>Orden o dónde</th></tr>
+<tr><td>Crear el servidor con la IP del aula</td><td><code>terraform apply -var="ip_admin=$(curl -s ifconfig.me)/32"</code></td></tr>
+<tr><td>Generar el inventario</td><td><code>terraform output -raw inventario &gt; ../ansible-aws/inventario.ini</code></td></tr>
+<tr><td>Actualizar la IP tras una sesión nueva del laboratorio</td><td><code>terraform apply -refresh-only -var="ip_admin=$(curl -s ifconfig.me)/32"</code> y volver a generar el inventario</td></tr>
+<tr><td>Comprobar si sale el puerto 22</td><td><code>nc -zv -w5 &lt;IP&gt; 22</code></td></tr>
+<tr><td>Entrar en el servidor</td><td><code>ssh -i ~/.ssh/labsuser.pem ubuntu@&lt;IP&gt;</code></td></tr>
+<tr><td>Olvidar la huella de un servidor que ya no existe</td><td><code>ssh-keygen -R &lt;IP&gt;</code></td></tr>
+<tr><td>Hechos concretos del servidor</td><td><code>ansible web -m setup -a "filter=ansible_mem*"</code> (o <code>ansible_processor*</code>, <code>ansible_distribution*</code>)</td></tr>
+<tr><td>Estado de un servicio con una orden ad hoc</td><td><code>ansible web -b -m ansible.builtin.systemd -a "name=docker"</code></td></tr>
+<tr><td>Grupos de un usuario</td><td><code>ansible web -a "id ubuntu"</code></td></tr>
+<tr><td>Reiniciar el servidor y esperar a que vuelva</td><td><code>ansible web -b -m ansible.builtin.reboot</code></td></tr>
+<tr><td>Parámetros de un contenedor (en el servidor)</td><td><code>docker inspect web --format '{{json .HostConfig}}' | jq</code> · estado de salud: <code>docker ps</code></td></tr>
+<tr><td>Generar un fichero desde una plantilla</td><td>Módulo <code>ansible.builtin.template</code> (<code>src</code>, <code>dest</code>, <code>mode</code>)</td></tr>
+<tr><td>Montar una carpeta en solo lectura</td><td>En <code>community.docker.docker_container</code>: <code>volumes: ["/srv/web:/usr/share/nginx/html:ro"]</code></td></tr>
+<tr><td>Publicar un puerto</td><td><code>ports: ["80:8080"]</code> (puerto del servidor : puerto del contenedor)</td></tr>
+<tr><td>Comprobación de salud de nginx sin privilegios</td><td><code>healthcheck</code> con <code>test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]</code> e <code>interval: 30s</code></td></tr>
+<tr><td>Imagen y versiones de nginx sin privilegios</td><td><a href="https://hub.docker.com/r/nginxinc/nginx-unprivileged">hub.docker.com/r/nginxinc/nginx-unprivileged</a></td></tr>
+</table></div>
+
 <h3>Referencias</h3>
 <ul><li>Documentación de Ansible: <a href="https://docs.ansible.com/">docs.ansible.com</a> y colección <a href="https://docs.ansible.com/ansible/latest/collections/community/docker/">community.docker</a></li>
 <li>Referencia de <code>docker run</code> (límites de recursos y seguridad): <a href="https://docs.docker.com/engine/containers/resource_constraints/">docs.docker.com</a></li>
 <li>Prometheus, cAdvisor y Grafana: <a href="https://prometheus.io/docs/">prometheus.io</a>, <a href="https://github.com/google/cadvisor">cAdvisor</a>, <a href="https://grafana.com/docs/">grafana.com</a></li>
+<li>Módulo <code>docker_container</code>: <a href="https://docs.ansible.com/ansible/latest/collections/community/docker/docker_container_module.html">docs.ansible.com</a></li>
+<li>Conexión SSH de Ansible: <a href="https://docs.ansible.com/ansible/latest/inventory_guide/connection_details.html">docs.ansible.com</a></li>
 <li>Anotaciones OCI para imágenes: <a href="https://github.com/opencontainers/image-spec/blob/main/annotations.md">opencontainers/image-spec</a></li></ul>
 <h3>Glosario</h3>
 <div class="tabla"><table><tr><th>Término</th><th>Significado</th></tr>

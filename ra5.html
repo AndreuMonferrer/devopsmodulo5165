@@ -21,7 +21,7 @@
 <h3>Puntos de la unidad</h3>
 <div class="tabla"><table><tr><th>Nº</th><th>Punto</th><th>CE</th></tr><tr><td><a href="#p1">1</a></td><td>Herramientas del despliegue en contenedores</td><td>a</td></tr><tr><td><a href="#p2">2</a></td><td>Herramientas de validación de calidad y seguridad del código</td><td>b</td></tr><tr><td><a href="#p3">3</a></td><td>Control de acceso: perfiles, entornos y protección del código</td><td>c, d</td></tr><tr><td><a href="#p4">4</a></td><td>Validar cada cambio: pruebas automáticas y documentación</td><td>e</td></tr><tr><td><a href="#p5">5</a></td><td>Seguridad periódica y validación de dependencias antes de desplegar</td><td>f, g</td></tr></table></div>
 <h3>Evaluación</h3>
-<p>La unidad pesa un <b>20 %</b> de la nota del módulo: <b>30 %</b> prueba escrita sobre los criterios a y b (fecha por confirmar) y <b>70 %</b> prácticas sobre los criterios c a g (actividades 5 a 17), revisadas con la lista de comprobación de la pestaña Recursos.</p>
+<p>La unidad pesa un <b>20 %</b> de la nota del módulo: <b>30 %</b> prueba escrita sobre los criterios a y b (fecha por confirmar) y <b>70 %</b> prácticas sobre los criterios c a g (actividades 5 a 18), revisadas con la lista de comprobación de la pestaña Recursos.</p>
 </section><section class="panel" role="tabpanel" id="p-p1" aria-labelledby="tab-p1" hidden>
 <p class="meta">Unidad 5 · 1. Herramientas · 2 horas</p>
 <h2>Herramientas del despliegue en contenedores</h2>
@@ -684,6 +684,7 @@ def test_cita_inexistente(cliente):
 <li>Fijar las versiones de las dependencias para que lo validado sea lo que se despliega.</li>
 <li>Validar las dependencias nuevas en cada pull request.</li>
 <li>Construir la imagen, escanearla y probar su integración antes de publicarla.</li>
+<li>Analizar los ficheros de infraestructura como código para detectar errores de seguridad antes de crear nada en la nube.</li>
 </ul>
 
 <h3>1. Qué se comprueba y por qué de forma periódica</h3>
@@ -908,6 +909,52 @@ jobs:
 <p>La acción de Trivy que usa este workflow es un buen ejemplo de ataque a la cadena de suministro. En marzo de 2026, unos atacantes con credenciales robadas movieron casi todas las etiquetas de versión de <code>aquasecurity/trivy-action</code> a un código que robaba los secretos de los pipelines que la usaban. Tras el incidente se borraron las etiquetas antiguas y la primera segura es la <code>v0.35.0</code>. Por eso Scorecard pide fijar las acciones por el hash de su commit, que no se puede mover (apartado 4).</p>
 <p>Cada imagen publicada desde <code>main</code> lleva como etiqueta el hash corto del commit (<code>sha-1a2b3c4</code>), y la publicada desde una etiqueta <code>v1.0.0</code> se etiqueta además como <code>1.0.0</code>. Es la imagen que desplegarán las unidades 6 y 7.</p>
 
+<h3>11. El código de la infraestructura también se analiza</h3>
+<p>En las unidades 6 y 7 la infraestructura se escribirá en ficheros de Terraform y se crearán servidores reales en AWS. Esos ficheros son código: viven en el repositorio, pasan por pull requests y pueden tener fallos de seguridad. La diferencia es que un fallo ahí no rompe una ruta de la API, sino que deja un puerto abierto a todo Internet o unos datos accesibles para cualquiera. El <b>análisis de la configuración de la infraestructura como código</b> (<i>IaC scanning</i>) busca esos errores leyendo los ficheros, antes de crear nada y sin necesitar ninguna cuenta en la nube.</p>
+<div class="tabla"><table>
+<tr><th>Error de configuración</th><th>Qué puede pasar</th></tr>
+<tr><td>Grupo de seguridad con SSH (puerto 22) abierto a <code>0.0.0.0/0</code></td><td>En pocos minutos llegan bots que prueban contraseñas y vulnerabilidades conocidas del servicio SSH</td></tr>
+<tr><td>Bucket S3 sin bloqueo del acceso público</td><td>Basta un cambio de permisos para que los datos queden publicados. Es una de las causas más repetidas de filtraciones en la nube</td></tr>
+<tr><td>Disco de la instancia sin cifrar</td><td>Quien consiga una copia del disco o de una instantánea puede leer los datos</td></tr>
+<tr><td>Instancia que admite IMDSv1, el servicio de metadatos sin token</td><td>Un fallo SSRF en la aplicación permite pedir al servidor sus credenciales temporales de AWS. Así se robaron en 2019 los datos de más de 100 millones de clientes de Capital One</td></tr>
+</table></div>
+<p>Las herramientas más usadas son <b>Trivy</b> (<code>trivy config</code>, el mismo Trivy que ya escanea la imagen), <b>Checkov</b> y <b>KICS</b>. SonarQube también incluye reglas para Terraform. Todas traen cientos de comprobaciones para AWS, Azure, Google Cloud y Kubernetes, clasificadas por gravedad, y explican cómo corregir cada una.</p>
+<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 104" role="img" aria-label="Análisis de IaC" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-iac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12" y="14" width="150" height="76" rx="6" class="d-azul"/><text x="87" y="40" class="t tb" text-anchor="middle" dominant-baseline="middle">Ficheros .tf</text><text x="87" y="60" class="ts" text-anchor="middle" dominant-baseline="middle">en el pull request</text><rect x="196" y="14" width="150" height="76" rx="6" class="d-amarillo"/><text x="271" y="40" class="t tb" text-anchor="middle" dominant-baseline="middle">trivy config</text><text x="271" y="60" class="ts" text-anchor="middle" dominant-baseline="middle">lee, no crea nada</text><rect x="380" y="14" width="150" height="76" rx="6" class="d-rojo"/><text x="455" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Alertas</text><text x="455" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">corregir o</text><text x="455" y="70" class="ts" text-anchor="middle" dominant-baseline="middle">excepción justificada</text><rect x="564" y="14" width="144" height="76" rx="6" class="d-verde"/><text x="636" y="40" class="t tb" text-anchor="middle" dominant-baseline="middle">terraform apply</text><text x="636" y="60" class="ts" text-anchor="middle" dominant-baseline="middle">solo si pasa</text><path d="M164,52 L194,52" class="flecha" marker-end="url(#fl-iac)"/><path d="M348,52 L378,52" class="flecha" marker-end="url(#fl-iac)"/><path d="M532,52 L562,52" class="flecha" marker-end="url(#fl-iac)"/></svg></div><figcaption>El análisis de la infraestructura como código para los errores de configuración antes de que existan en la nube.</figcaption></figure>
+<p>Se integra como un workflow más, con los mismos disparadores que el resto de comprobaciones de seguridad: cada pull request que toca la infraestructura y una vez por semana, porque Trivy añade comprobaciones nuevas aunque nadie cambie los ficheros.</p>
+<p class="fichero">.github/workflows/iac.yml</p>
+<pre><code>name: Seguridad de la infraestructura
+on:
+  pull_request:
+    paths: ["infra-aws/**"]    # solo si el cambio toca la infraestructura de AWS
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 1"        # cada lunes a las 03:00 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trivy-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Analizar los ficheros de Terraform
+        uses: aquasecurity/trivy-action@v0.35.0
+        with:
+          scan-type: config
+          scan-ref: infra-aws
+          severity: HIGH,CRITICAL
+          exit-code: "1"</code></pre>
+<p>Cuando una alerta no se va a corregir, se aplican las mismas decisiones del apartado 6 y se deja constancia en el código, nunca bajando la gravedad del workflow. Hay dos formas:</p>
+<ul>
+<li>Un comentario <code>#trivy:ignore:&lt;ID&gt;</code> en la línea anterior al bloque afectado. Solo afecta a ese bloque.</li>
+<li>Un fichero <code>.trivyignore</code> en la raíz del repositorio, con una línea por identificador. Afecta a todo el análisis.</li>
+</ul>
+<p>El identificador es el que muestra Trivy en cada alerta. En los dos casos, el comentario de encima explica el motivo, quién lo ha aceptado y cuándo se revisará.</p>
+<pre><code># Web pública: el puerto 80 tiene que estar abierto a Internet. Aceptado por operaciones, revisar en junio.
+#trivy:ignore:&lt;ID&gt;
+resource "aws_vpc_security_group_ingress_rule" "http" {</code></pre>
+
 <h3>Actividades</h3>
 <div class="actividad">
 <h4>Actividad 13. Activación de las comprobaciones de seguridad de GitHub</h4>
@@ -994,6 +1041,79 @@ def buscar():
 <p>Después, deshaced el cambio y continuad hasta cumplir los criterios.</p><p>Dónde se configura cada cosa y las órdenes de Git y SSH: tabla <a href="#recursos">Chuleta de GitHub y Git</a> de la pestaña Recursos.</p>
 <p class="entrega">Entrega en Aules: las respuestas de las actividades 13, 15 y 16, el informe de Scorecard de la actividad 14 con una columna más que indique si la alerta se ha cerrado tras la actividad 15, los enlaces a la revisión de la actividad 15 y al comentario de la actividad 16, el informe de incidencia y el enlace a la imagen 1.0.0 publicada.</p>
 </div>
+<div class="actividad">
+<h4>Actividad 18. Análisis de seguridad de la infraestructura como código</h4>
+<p><b>Para qué</b>: detectar errores de seguridad en la infraestructura de AWS antes de crearla y conseguir que el pipeline no deje entrar otros iguales.</p>
+<div class="nota"><p><b>Ticket · Responsable de seguridad</b></p><p>«Nos han pasado el Terraform con el que un compañero levantaba su servidor de pruebas en AWS. Antes de que nadie lo aplique quiero saber qué riesgos tiene, y que el pipeline pare cualquier fichero de infraestructura con fallos graves.»</p></div>
+<p>Este es el fichero del compañero. Va en <code>infra-aws/main.tf</code>. No hace falta ninguna cuenta de AWS: Trivy solo lo lee.</p>
+<pre><code>terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~&gt; 6.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "us-east-1"
+}
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"] # Canonical
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+}
+
+resource "aws_security_group" "web" {
+  name = "web-pruebas"
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_instance" "web" {
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = "t3.micro"
+  key_name               = "vockey"
+  vpc_security_group_ids = [aws_security_group.web.id]
+}
+
+resource "aws_s3_bucket" "datos" {
+  bucket = "cita-previa-datos-pruebas"
+}</code></pre>
+<p><b>Criterios de aceptación. El ticket se cierra cuando se cumple todo esto:</b></p>
+<ul>
+<li>El workflow <code>iac.yml</code> (apartado 11) está en <code>main</code>. Lo propone la persona de desarrollo y lo aprueba la de operaciones.</li>
+<li>Un pull request que añade el fichero tal como está queda en rojo por el análisis de Trivy.</li>
+<li>Hay un informe con una fila por alerta: comprobación, gravedad, recurso afectado, riesgo en una frase y decisión (corregir, falso positivo, no aplica o aceptar el riesgo), justificada.</li>
+<li>Ese mismo pull request, corregido, queda en verde y se fusiona. Las alertas aceptadas tienen su excepción con el motivo escrito encima. El SSH solo se permite desde una IP que se pasa como variable, nunca desde <code>0.0.0.0/0</code>.</li>
+</ul>
+<p>Para corregir cada alerta, leed la explicación que da Trivy y la documentación del recurso en el registro de Terraform (tabla <a href="#recursos">Análisis de la infraestructura como código</a> de la pestaña Recursos).</p>
+<p>Responded: ¿qué alerta habría evitado el robo de datos de Capital One? ¿Por qué el puerto 80 abierto a Internet no se corrige, pero el 22 sí? ¿Por qué tiene sentido el análisis semanal si nadie toca <code>infra-aws/</code>?</p>
+<p class="entrega">Entrega en Aules: el enlace al pull request, el informe de alertas y las respuestas.</p>
+</div>
 </section><section class="panel" role="tabpanel" id="p-recursos" aria-labelledby="tab-recursos" hidden>
 <h2>Recursos y glosario</h2>
 <h3>Aplicación de ejemplo <code>cita-previa-app</code></h3>
@@ -1070,8 +1190,17 @@ CMD ["gunicorn", "-b", "0.0.0.0:8000", "app:app"]</code></pre>
 <tr><td>5c</td><td>Organización con los equipos desarrollo, operaciones y auditoria y sus roles. <code>GITHUB_TOKEN</code> de solo lectura. Entornos <code>revision</code> y <code>produccion</code> con reglas y secretos propios. <code>ACCESOS.md</code> con la matriz y las pruebas de límites.</td><td>5, 6 y 7</td></tr>
 <tr><td>5d</td><td>Doble factor y clave SSH. Rulesets de <code>main</code> y de etiquetas <code>v*</code> activos. <code>CODEOWNERS</code>. Intentos de saltarse las reglas documentados.</td><td>8, 9 y 10</td></tr>
 <tr><td>5e</td><td>Workflow <code>calidad.yml</code> con linter, formato y pruebas con cobertura mínima. Check obligatorio en el ruleset. Pull request de la nueva ruta documentado con la plantilla.</td><td>11 y 12</td></tr>
-<tr><td>5f</td><td>Secret scanning, push protection, alertas de Dependabot y CodeQL activos. Workflow <code>scorecard.yml</code> con al menos una ejecución programada. Alertas de Scorecard interpretadas y dos parámetros corregidos (<code>SECURITY.md</code> y <code>dependabot.yml</code>).</td><td>13, 14 y 15</td></tr>
+<tr><td>5f</td><td>Secret scanning, push protection, alertas de Dependabot y CodeQL activos. Workflow <code>scorecard.yml</code> con al menos una ejecución programada. Alertas de Scorecard interpretadas y dos parámetros corregidos (<code>SECURITY.md</code> y <code>dependabot.yml</code>). Workflow <code>iac.yml</code> con Trivy sobre <code>infra-aws/</code> y sus alertas corregidas o justificadas.</td><td>13, 14, 15 y 18</td></tr>
 <tr><td>5g</td><td>Revisión de dependencias en los pull request y workflow <code>imagen.yml</code> con la imagen <code>1.0.0</code> publicada solo tras escanearla y probar su integración.</td><td>16 y 17</td></tr></table></div>
+
+<h3>Análisis de la infraestructura como código</h3>
+<div class="tabla"><table><tr><th>Para qué</th><th>Dónde o cómo</th></tr>
+<tr><td>Analizar una carpeta de Terraform en el portátil, si tenéis Trivy instalado</td><td><code>trivy config infra-aws/</code> · solo las graves: <code>trivy config --severity HIGH,CRITICAL infra-aws/</code></td></tr>
+<tr><td>Ver qué recurso de AWS corrige cada alerta y sus opciones</td><td>Registro de Terraform, proveedor <code>hashicorp/aws</code>: <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs">registry.terraform.io</a>. Recursos útiles: <code>aws_vpc_security_group_ingress_rule</code>, <code>aws_vpc_security_group_egress_rule</code>, <code>aws_instance</code> (bloques <code>metadata_options</code> y <code>root_block_device</code>), <code>aws_s3_bucket_public_access_block</code>, <code>aws_s3_bucket_versioning</code></td></tr>
+<tr><td>Excepción en un solo bloque</td><td>Comentario <code>#trivy:ignore:&lt;ID&gt;</code> en la línea anterior al bloque, con el motivo encima</td></tr>
+<tr><td>Excepción para todo el análisis</td><td>Fichero <code>.trivyignore</code> en la raíz, un identificador por línea, con el motivo en un comentario</td></tr>
+<tr><td>Resultados del workflow</td><td>Repositorio → <i>Actions</i> → <i>Seguridad de la infraestructura</i> → el trabajo <code>trivy-config</code></td></tr>
+</table></div>
 
 <h3>Referencias</h3>
 <ul><li>Open Container Initiative: <a href="https://opencontainers.org/">opencontainers.org</a></li>
@@ -1080,7 +1209,8 @@ CMD ["gunicorn", "-b", "0.0.0.0:8000", "app:app"]</code></pre>
 <li>Entornos de despliegue: <a href="https://docs.github.com/es/actions/deployment/targeting-different-environments">docs.github.com</a></li>
 <li>Code scanning y CodeQL: <a href="https://docs.github.com/es/code-security/code-scanning">docs.github.com</a></li>
 <li>OpenSSF Scorecard: <a href="https://scorecard.dev/">scorecard.dev</a></li>
-<li>Trivy: <a href="https://trivy.dev/">trivy.dev</a></li></ul>
+<li>Trivy: <a href="https://trivy.dev/">trivy.dev</a></li>
+<li>Errores de configuración que detecta Trivy en Terraform: <a href="https://trivy.dev/latest/docs/scanner/misconfiguration/">trivy.dev</a></li></ul>
 
 <h3>Glosario</h3>
 <div class="tabla"><table><tr><th>Término</th><th>Significado</th></tr>

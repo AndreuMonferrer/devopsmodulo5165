@@ -7,12 +7,12 @@
 </head><body style="--ra:#a8502a">
 <header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="calendario.html">Calendario</a><a href="ra1.html">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html">RA3</a><a href="ra4.html">RA4</a><a href="ra5.html">RA5</a><a href="ra6.html" aria-current="page">RA6</a><a href="ra7.html">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
 <h1>Unidad 6. Entornos de revisión y producción con infraestructura como código</h1><p>Describir la infraestructura en ficheros y dejar que un flujo de trabajo la cree.</p></div></header>
-<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Puntos de la unidad 6"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-p1" data-panel="p1">1. Terraform</button><button role="tab" id="tab-p2" data-panel="p2">2. Parámetros por entorno</button><button role="tab" id="tab-p3" data-panel="p3">3. Seguridad por entorno</button><button role="tab" id="tab-p4" data-panel="p4">4. Crear entornos</button><button role="tab" id="tab-p5" data-panel="p5">5. Flujo CI/CD</button><button role="tab" id="tab-p6" data-panel="p6">6. Verificación</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
+<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Puntos de la unidad 6"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-p1" data-panel="p1">1. Terraform</button><button role="tab" id="tab-p2" data-panel="p2">2. Parámetros por entorno</button><button role="tab" id="tab-p3" data-panel="p3">3. Seguridad por entorno</button><button role="tab" id="tab-p4" data-panel="p4">4. Crear entornos</button><button role="tab" id="tab-p5" data-panel="p5">5. Flujo CI/CD</button><button role="tab" id="tab-p6" data-panel="p6">6. Verificación</button><button role="tab" id="tab-p7" data-panel="p7">7. AWS</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
 <main class="con-indice"><details class="indice" id="indice" open><summary>Índice del punto</summary><ol></ol></details><div class="contenido"><section class="panel" role="tabpanel" id="p-presentacion" aria-labelledby="tab-presentacion" hidden>
-<p class="meta">Unidad 6 de 7 · 6 puntos · 12 horas · del 22 ene al 8 feb</p>
+<p class="meta">Unidad 6 de 7 · 7 puntos · 14 horas · del 22 ene al 12 feb</p>
 <h2>Resultado de aprendizaje 6</h2>
 <p class="ra-texto">Crea o, en su caso, configura entornos de revisión y/o producción, mediante ficheros de parámetros y creando flujos de trabajo, siguiendo procedimientos, estándares y políticas de seguridad digital, para validar el despliegue.</p>
-<p>En la unidad 2 creamos máquinas a mano, con clics. Ahora describimos la infraestructura en ficheros con Terraform y dejamos que un flujo de trabajo la cree, igual en revisión que en producción, con credenciales de mínimo privilegio. La plataforma es el Docker de vuestro portátil, gestionado con el proveedor <code>kreuzwerker/docker</code>: cada entorno tendrá su red, su volumen y sus contenedores. Con una nube o una plataforma de virtualización como Proxmox, el flujo, los ficheros de parámetros y las buenas prácticas serían los mismos; solo cambia el recurso que se crea.</p>
+<p>En la unidad 2 creamos máquinas a mano, con clics. Ahora describimos la infraestructura en ficheros con Terraform y dejamos que un flujo de trabajo la cree, igual en revisión que en producción, con credenciales de mínimo privilegio. La plataforma es el Docker de vuestro portátil, gestionado con el proveedor <code>kreuzwerker/docker</code>: cada entorno tendrá su red, su volumen y sus contenedores. Con una nube o una plataforma de virtualización como Proxmox, el flujo, los ficheros de parámetros y las buenas prácticas serían los mismos. Solo cambia el recurso que se crea, y en el punto 7 lo comprobaréis llevando la infraestructura a AWS con las credenciales del Learner Lab.</p>
 <p>Todo se guarda en una carpeta <code>infra/</code> del repositorio de la unidad 5:</p>
 <pre><code>cita-previa-app/
 ├── infra/
@@ -23,19 +23,20 @@
 │   ├── revision.tfvars    # valores del entorno de revisión
 │   ├── produccion.tfvars  # valores del entorno de producción
 │   └── verificar.sh       # comprobaciones tras el despliegue
+├── infra-aws/             # la infraestructura en AWS (punto 7)
 ├── .github/workflows/infraestructura.yml
 └── SEGURIDAD.md           # matriz de accesos por entorno</code></pre>
 <h3>Criterios de evaluación</h3>
-<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Puntos</th></tr><tr><td><b>6a)</b></td><td>Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.</td><td><a href="#p1">1</a>, <a href="#p2">2</a></td></tr><tr><td><b>6b)</b></td><td>Se han creado flujos de trabajo para el despliegue del entorno hardware, usando las credenciales proporcionadas y aplicando las configuraciones definidas.</td><td><a href="#p5">5</a></td></tr><tr><td><b>6c)</b></td><td>Se han configurado unas definiciones técnicas de uso de control y de seguridad digital para cada entorno, especificando roles de acceso del usuario, roles de acceso del código, acceso al almacenamiento, acceso a las API, entre otros recursos.</td><td><a href="#p3">3</a></td></tr><tr><td><b>6d)</b></td><td>Se ha creado la infraestructura definida en los ficheros al efecto dentro de la plataforma, usando las credenciales facilitadas, para su posterior integración en los flujos de trabajo.</td><td><a href="#p4">4</a></td></tr><tr><td><b>6e)</b></td><td>Se ha verificado la infraestructura creada después del despliegue, comprobando que se obtiene acceso a todos los recursos de infraestructura.</td><td><a href="#p6">6</a></td></tr></table></div>
+<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Puntos</th></tr><tr><td><b>6a)</b></td><td>Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.</td><td><a href="#p1">1</a>, <a href="#p2">2</a>, <a href="#p7">7</a></td></tr><tr><td><b>6b)</b></td><td>Se han creado flujos de trabajo para el despliegue del entorno hardware, usando las credenciales proporcionadas y aplicando las configuraciones definidas.</td><td><a href="#p5">5</a></td></tr><tr><td><b>6c)</b></td><td>Se han configurado unas definiciones técnicas de uso de control y de seguridad digital para cada entorno, especificando roles de acceso del usuario, roles de acceso del código, acceso al almacenamiento, acceso a las API, entre otros recursos.</td><td><a href="#p3">3</a></td></tr><tr><td><b>6d)</b></td><td>Se ha creado la infraestructura definida en los ficheros al efecto dentro de la plataforma, usando las credenciales facilitadas, para su posterior integración en los flujos de trabajo.</td><td><a href="#p4">4</a>, <a href="#p7">7</a></td></tr><tr><td><b>6e)</b></td><td>Se ha verificado la infraestructura creada después del despliegue, comprobando que se obtiene acceso a todos los recursos de infraestructura.</td><td><a href="#p6">6</a>, <a href="#p7">7</a></td></tr></table></div>
 <h3>Puntos de la unidad</h3>
-<div class="tabla"><table><tr><th>Nº</th><th>Punto</th><th>CE</th></tr><tr><td><a href="#p1">1</a></td><td>Infraestructura como código: primeros ficheros con Terraform</td><td>a</td></tr><tr><td><a href="#p2">2</a></td><td>Ficheros de parámetros por entorno y definición de la infraestructura</td><td>a</td></tr><tr><td><a href="#p3">3</a></td><td>Seguridad por entorno: roles, tokens, almacenamiento y API</td><td>c</td></tr><tr><td><a href="#p4">4</a></td><td>Crear la infraestructura en la plataforma</td><td>d</td></tr><tr><td><a href="#p5">5</a></td><td>Flujo de trabajo para desplegar la infraestructura</td><td>b</td></tr><tr><td><a href="#p6">6</a></td><td>Verificar la infraestructura desplegada</td><td>e</td></tr></table></div>
+<div class="tabla"><table><tr><th>Nº</th><th>Punto</th><th>CE</th></tr><tr><td><a href="#p1">1</a></td><td>Infraestructura como código: primeros ficheros con Terraform</td><td>a</td></tr><tr><td><a href="#p2">2</a></td><td>Ficheros de parámetros por entorno y definición de la infraestructura</td><td>a</td></tr><tr><td><a href="#p3">3</a></td><td>Seguridad por entorno: roles, tokens, almacenamiento y API</td><td>c</td></tr><tr><td><a href="#p4">4</a></td><td>Crear la infraestructura en la plataforma</td><td>d</td></tr><tr><td><a href="#p5">5</a></td><td>Flujo de trabajo para desplegar la infraestructura</td><td>b</td></tr><tr><td><a href="#p6">6</a></td><td>Verificar la infraestructura desplegada</td><td>e</td></tr><tr><td><a href="#p7">7</a></td><td>La misma infraestructura en AWS</td><td>a, d, e</td></tr></table></div>
 <h3>Evaluación</h3>
 <p>La unidad pesa un <b>20 %</b> de la nota del módulo y se evalúa al <b>100 % con trabajo práctico</b> en el repositorio:</p>
 <div class="tabla"><table><tr><th>CE</th><th>Evidencia</th><th>Peso</th></tr>
 <tr><td>6a</td><td>Ficheros Terraform correctos, parametrizados, formateados y validados</td><td>25 %</td></tr>
 <tr><td>6b</td><td>Workflow con plan en el pull request y aplicación por entorno con las credenciales como secretos</td><td>20 %</td></tr>
 <tr><td>6c</td><td><code>SEGURIDAD.md</code> y configuración real de roles, tokens y almacenamiento por entorno</td><td>20 %</td></tr>
-<tr><td>6d</td><td>Infraestructura creada en la plataforma con las credenciales facilitadas</td><td>15 %</td></tr>
+<tr><td>6d</td><td>Infraestructura creada en la plataforma (Docker y AWS) con las credenciales facilitadas</td><td>15 %</td></tr>
 <tr><td>6e</td><td>Script y registro de verificación tras el despliegue</td><td>20 %</td></tr></table></div>
 </section><section class="panel" role="tabpanel" id="p-p1" aria-labelledby="tab-p1" hidden>
 <p class="meta">Unidad 6 · 1. Terraform · 2 horas</p>
@@ -1154,6 +1155,245 @@ exit $(( fallos &gt; 0 ))</code></pre>
 <li>¿Qué ventaja tiene que el script devuelva un código de salida distinto de 0 si algo falla?</li>
 <li>¿Qué diferencia hay entre un bloque <code>check</code> y una <code>postcondition</code> en Terraform?</li>
 </ol>
+</section><section class="panel" role="tabpanel" id="p-p7" aria-labelledby="tab-p7" hidden>
+<p class="meta">Unidad 6 · 7. AWS · 2 horas</p>
+<h2>La misma infraestructura en AWS</h2>
+<p class="chips"><span class="ce" title="Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.">CE 6a</span><span class="ce" title="Se ha creado la infraestructura definida en los ficheros al efecto dentro de la plataforma, usando las credenciales facilitadas, para su posterior integración en los flujos de trabajo.">CE 6d</span><span class="ce" title="Se ha verificado la infraestructura creada después del despliegue, comprobando que se obtiene acceso a todos los recursos de infraestructura.">CE 6e</span></p>
+<h3>Objetivos del punto</h3>
+<ul>
+<li>Explicar qué es AWS Academy Learner Lab, qué ofrece y qué límites tiene.</li>
+<li>Configurar las credenciales facilitadas por el laboratorio sin que lleguen nunca al repositorio.</li>
+<li>Definir con el proveedor <code>hashicorp/aws</code> un servidor EC2, su grupo de seguridad y un bucket S3, parametrizados por entorno.</li>
+<li>Crear la infraestructura en AWS, verificar el acceso a cada recurso y destruirla.</li>
+</ul>
+
+<h3>1. De Docker a una nube real</h3>
+<p>Hasta ahora la plataforma era el Docker del portátil. En una empresa, la misma infraestructura como código crea servidores, redes y almacenamiento en un proveedor de nube. Lo que habéis aprendido se mantiene casi entero. Solo cambian el proveedor, los recursos y lo que está en juego.</p>
+<div class="tabla"><table>
+<tr><th></th><th>Docker en el portátil</th><th>AWS</th></tr>
+<tr><td>Proveedor de Terraform</td><td><code>kreuzwerker/docker</code></td><td><code>hashicorp/aws</code></td></tr>
+<tr><td>Recursos</td><td>Red, volumen, contenedores</td><td>Grupo de seguridad, instancia EC2, bucket S3</td></tr>
+<tr><td>Credenciales</td><td>Acceso al socket de Docker</td><td>Claves temporales de la cuenta de AWS</td></tr>
+<tr><td>Exposición</td><td>Solo el propio equipo</td><td>Una IP pública a la que llega todo Internet</td></tr>
+<tr><td>Coste</td><td>Ninguno</td><td>Cada recurso encendido consume crédito, aunque nadie lo use</td></tr>
+<tr><td>Lo que no cambia</td><td colspan="2">HCL, variables y <code>.tfvars</code> por entorno, estado, el ciclo <code>init</code>, <code>plan</code>, <code>apply</code>, <code>destroy</code>, las salidas y la verificación</td></tr>
+</table></div>
+
+<h3>2. AWS Academy Learner Lab</h3>
+<p><b>AWS Academy</b> es el programa de AWS para centros educativos. Dentro de él, el <b>Learner Lab</b> es una cuenta de AWS de prácticas que el profesorado abre para la clase. Cada persona tiene su propia cuenta con un crédito limitado, sin dar ninguna tarjeta, y entra desde el portal de AWS Academy con su correo.</p>
+<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 150" role="img" aria-label="Uso del Learner Lab" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-learnerlab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12" y="40" width="150" height="70" rx="6" class="d-gris"/><text x="87" y="64" class="t tb" text-anchor="middle" dominant-baseline="middle">Portal AWS Academy</text><text x="87" y="84" class="ts" text-anchor="middle" dominant-baseline="middle">Modules → Learner Lab</text><rect x="196" y="40" width="150" height="70" rx="6" class="d-amarillo"/><text x="271" y="64" class="t tb" text-anchor="middle" dominant-baseline="middle">Start Lab</text><text x="271" y="84" class="ts" text-anchor="middle" dominant-baseline="middle">esperar el punto verde</text><rect x="380" y="10" width="150" height="58" rx="6" class="d-azul"/><text x="455" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">AWS</text><text x="455" y="50" class="ts" text-anchor="middle" dominant-baseline="middle">abre la consola web</text><rect x="380" y="82" width="150" height="58" rx="6" class="d-azul"/><text x="455" y="104" class="t tb" text-anchor="middle" dominant-baseline="middle">AWS Details</text><text x="455" y="122" class="ts" text-anchor="middle" dominant-baseline="middle">credenciales y clave</text><rect x="564" y="82" width="144" height="58" rx="6" class="d-verde"/><text x="636" y="104" class="t tb" text-anchor="middle" dominant-baseline="middle">~/.aws y ~/.ssh</text><text x="636" y="122" class="ts" text-anchor="middle" dominant-baseline="middle">Terraform y SSH</text><path d="M164,75 L194,75" class="flecha" marker-end="url(#fl-learnerlab)"/><path d="M348,75 L363,75 L363,39 L378,39" class="flecha" marker-end="url(#fl-learnerlab)"/><path d="M348,75 L363,75 L363,111 L378,111" class="flecha" marker-end="url(#fl-learnerlab)"/><path d="M532,111 L562,111" class="flecha" marker-end="url(#fl-learnerlab)"/></svg></div><figcaption>Cada sesión empieza igual: se arranca el laboratorio, se copian las credenciales nuevas y ya se puede trabajar desde la consola o desde Terraform.</figcaption></figure>
+<p>Es una cuenta real de AWS, pero con restricciones que hay que tener presentes al escribir los ficheros:</p>
+<div class="tabla"><table>
+<tr><th>Restricción</th><th>Qué implica</th></tr>
+<tr><td>Solo las regiones <code>us-east-1</code> (Norte de Virginia) y <code>us-west-2</code> (Oregón)</td><td>La región va como variable, con <code>us-east-1</code> por defecto</td></tr>
+<tr><td>Sesiones de 4 horas</td><td>Al terminar la sesión, las credenciales caducan y las instancias EC2 se detienen. Al volver a arrancar, la IP pública de la instancia cambia</td></tr>
+<tr><td>No se pueden crear usuarios ni roles de IAM</td><td>Se usan los que ya existen: el rol <code>LabRole</code> y su perfil de instancia <code>LabInstanceProfile</code></td></tr>
+<tr><td>Par de claves SSH ya creado: <code>vockey</code></td><td>La clave privada se descarga desde <i>AWS Details</i> como <code>labsuser.pem</code></td></tr>
+<tr><td>Tipos de instancia de tamaño <i>nano</i> a <i>large</i></td><td>Para las prácticas basta con <code>t3.micro</code></td></tr>
+<tr><td>Crédito limitado</td><td>Lo que se queda encendido gasta aunque no estéis. Al acabar, <code>terraform destroy</code></td></tr>
+</table></div>
+<div class="aviso"><p><b>Si se os escapa algo</b>: el botón <i>Reset</i> del laboratorio borra todos los recursos de vuestra cuenta y la deja como nueva. Es el último recurso, no la forma normal de limpiar: para eso está <code>terraform destroy</code>.</p></div>
+
+<h3>3. Las credenciales facilitadas</h3>
+<p>En <i>AWS Details → AWS CLI → Show</i> aparece un bloque como este. Es lo que el criterio 6d llama «credenciales facilitadas»: no las creáis vosotros, os las da la plataforma.</p>
+<p class="fichero">~/.aws/credentials</p>
+<pre><code>[default]
+aws_access_key_id=ASIA...
+aws_secret_access_key=...
+aws_session_token=...</code></pre>
+<p>Las claves que empiezan por <code>ASIA</code> son <b>temporales</b>: llevan un token de sesión y caducan solas, que es justo lo que pedía el punto 3 para cualquier credencial. Terraform, la CLI de AWS y Ansible las leen de <code>~/.aws/credentials</code> sin que aparezcan en ningún fichero del proyecto. Nunca se copian en un <code>.tf</code> ni en un <code>.tfvars</code>.</p>
+<p>Al caducar cada 4 horas, estas credenciales no sirven como secreto del flujo de GitHub del punto 5: habría que cambiarlas en cada sesión. En una empresa, el flujo usaría un rol de AWS asumido mediante OIDC, sin ningún secreto guardado. En el Learner Lab no se pueden crear roles, así que en AWS se trabaja desde el portátil.</p>
+<p>Para comprobar con qué identidad se trabaja: <code>aws sts get-caller-identity</code>. Devuelve la cuenta y un rol asumido (<code>assumed-role</code>), no un usuario.</p>
+
+<h3>4. Los ficheros de la infraestructura en AWS</h3>
+<p>Van en una carpeta aparte, <code>infra-aws/</code>, con la misma organización que <code>infra/</code>. El grupo de seguridad hace de cortafuegos de la instancia: el SSH solo se abre a la IP de administración y la web, a todo Internet.</p>
+<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 232" role="img" aria-label="Infraestructura en AWS" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-infraaws" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12" y="30" width="150" height="66" rx="6" class="d-azul"/><text x="87" y="54" class="t tb" text-anchor="middle" dominant-baseline="middle">Portátil</text><text x="87" y="74" class="ts" text-anchor="middle" dominant-baseline="middle">IP del aula</text><rect x="12" y="140" width="150" height="66" rx="6" class="d-gris"/><text x="87" y="164" class="t tb" text-anchor="middle" dominant-baseline="middle">Internet</text><text x="87" y="184" class="ts" text-anchor="middle" dominant-baseline="middle">cualquier IP</text><rect x="230" y="10" width="478" height="212" rx="8" class="d-grupo-azul"/><text x="242" y="26" class="tt">Cuenta del Learner Lab · us-east-1 · VPC por defecto</text><rect x="258" y="44" width="250" height="160" rx="6" class="d-naranja"/><text x="383" y="62" class="t tb" text-anchor="middle" dominant-baseline="middle">Grupo de seguridad</text><text x="383" y="82" class="ts" text-anchor="middle" dominant-baseline="middle">22 solo desde ip_admin</text><text x="383" y="100" class="ts" text-anchor="middle" dominant-baseline="middle">80 desde 0.0.0.0/0</text><rect x="282" y="116" width="202" height="76" rx="6" class="d-verde"/><text x="383" y="136" class="t tb" text-anchor="middle" dominant-baseline="middle">EC2 cp-revision-web</text><text x="383" y="156" class="ts" text-anchor="middle" dominant-baseline="middle">Ubuntu 24.04 · t3.micro</text><text x="383" y="174" class="ts" text-anchor="middle" dominant-baseline="middle">IMDSv2 · disco cifrado</text><rect x="542" y="116" width="150" height="76" rx="6" class="d-morado"/><text x="617" y="136" class="t tb" text-anchor="middle" dominant-baseline="middle">Bucket S3</text><text x="617" y="156" class="ts" text-anchor="middle" dominant-baseline="middle">privado</text><text x="617" y="174" class="ts" text-anchor="middle" dominant-baseline="middle">con versiones</text><path d="M164,63 L210,63 L210,82 L256,82" class="flecha" marker-end="url(#fl-infraaws)"/><rect x="196" y="40" width="30" height="18" rx="3" class="fondo-etiqueta"/><text x="211" y="49" class="te" text-anchor="middle" dominant-baseline="middle">SSH</text><path d="M164,173 L210,173 L210,100 L256,100" class="flecha" marker-end="url(#fl-infraaws)"/><rect x="190" y="182" width="40" height="18" rx="3" class="fondo-etiqueta"/><text x="210" y="191" class="te" text-anchor="middle" dominant-baseline="middle">HTTP</text></svg></div><figcaption>Lo que crea <code>infra-aws/</code> en la cuenta del laboratorio. El bucket no está detrás del grupo de seguridad: se protege con su propio bloqueo del acceso público.</figcaption></figure>
+<p class="fichero">infra-aws/versions.tf</p>
+<pre><code>terraform {
+  required_version = "&gt;= 1.9"
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~&gt; 6.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = var.region            # sin claves: las lee de ~/.aws/credentials
+  default_tags {                 # etiquetas que reciben todos los recursos
+    tags = {
+      proyecto = "cita-previa"
+      entorno  = var.entorno
+      gestion  = "terraform"
+    }
+  }
+}</code></pre>
+<p class="fichero">infra-aws/variables.tf</p>
+<pre><code>variable "region" {
+  type    = string
+  default = "us-east-1"
+}
+
+variable "entorno" {
+  type = string
+  validation {
+    condition     = contains(["revision", "produccion"], var.entorno)
+    error_message = "El entorno debe ser revision o produccion."
+  }
+}
+
+variable "tipo_instancia" {
+  type    = string
+  default = "t3.micro"
+}
+
+variable "ip_admin" {
+  description = "IP pública desde la que se permite SSH, en formato CIDR (x.x.x.x/32)"
+  type        = string
+  validation {
+    condition     = can(cidrhost(var.ip_admin, 0)) &amp;&amp; var.ip_admin != "0.0.0.0/0"
+    error_message = "Debe ser una IP concreta en formato CIDR, nunca 0.0.0.0/0."
+  }
+}</code></pre>
+<p class="fichero">infra-aws/main.tf</p>
+<pre><code># La imagen más reciente de Ubuntu 24.04 publicada por Canonical
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"]
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+}
+
+resource "aws_security_group" "web" {
+  name        = "cp-${var.entorno}-web"
+  description = "Cita Previa ${var.entorno} - SSH de administracion y HTTP publico"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "ssh" {
+  security_group_id = aws_security_group.web.id
+  description       = "SSH solo desde la IP de administracion"
+  cidr_ipv4         = var.ip_admin
+  from_port         = 22
+  to_port           = 22
+  ip_protocol       = "tcp"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "http" {
+  security_group_id = aws_security_group.web.id
+  description       = "Web publica"
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 80
+  to_port           = 80
+  ip_protocol       = "tcp"
+}
+
+resource "aws_vpc_security_group_egress_rule" "salida" {
+  security_group_id = aws_security_group.web.id
+  description       = "Salida para actualizaciones y descargas"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+}
+
+resource "aws_instance" "web" {
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = var.tipo_instancia
+  key_name               = "vockey"               # par de claves del laboratorio
+  iam_instance_profile   = "LabInstanceProfile"   # rol del laboratorio para la instancia
+  vpc_security_group_ids = [aws_security_group.web.id]
+
+  metadata_options {
+    http_tokens = "required"   # solo IMDSv2
+  }
+
+  root_block_device {
+    volume_size = 8
+    volume_type = "gp3"
+    encrypted   = true
+  }
+
+  tags = {
+    Name = "cp-${var.entorno}-web"
+  }
+}</code></pre>
+<p>No hay red declarada: la instancia se crea en la <b>VPC por defecto</b> de la región, que ya trae subredes públicas. En una empresa, la VPC, sus subredes y sus tablas de rutas también se definirían en Terraform (lo haréis en el módulo 5166).</p>
+<p>El <b>bucket S3</b> se define con varios recursos, uno por aspecto, como el grupo de seguridad y sus reglas: <code>aws_s3_bucket</code> crea el bucket, <code>aws_s3_bucket_public_access_block</code> bloquea cualquier acceso público y <code>aws_s3_bucket_versioning</code> guarda las versiones anteriores de cada objeto. El nombre de un bucket es único en todo el mundo, por eso se usa <code>bucket_prefix</code> en lugar de <code>bucket</code>: AWS completa el nombre con un sufijo aleatorio. En el laboratorio se añade <code>force_destroy = true</code> para poder destruirlo aunque tenga objetos dentro. En producción nunca.</p>
+<p class="fichero">infra-aws/revision.tfvars</p>
+<pre><code>entorno        = "revision"
+tipo_instancia = "t3.micro"
+ip_admin       = "203.0.113.10/32"   # la IP pública del aula: curl -s ifconfig.me</code></pre>
+
+<h3>5. Crear, verificar y destruir</h3>
+<p>El procedimiento es el del punto 4: <code>init</code>, <code>fmt</code>, <code>validate</code>, <code>plan</code> guardado con <code>-out</code> y <code>apply</code> de ese plan. Lo nuevo es el tiempo: crear una instancia tarda uno o dos minutos y Terraform espera a que AWS confirme cada recurso.</p>
+<p>La verificación responde a la misma pregunta que en el punto 6: ¿se obtiene acceso a todos los recursos creados?</p>
+<div class="tabla"><table>
+<tr><th>Recurso</th><th>Qué se comprueba</th><th>Cómo</th></tr>
+<tr><td>Instancia</td><td>Está en marcha y se entra por SSH con la clave del laboratorio</td><td><code>ssh -i ~/.ssh/labsuser.pem ubuntu@&lt;IP&gt;</code></td></tr>
+<tr><td>Metadatos</td><td>Solo responde IMDSv2: sin token, la petición se rechaza</td><td>Dentro de la instancia: <code>curl -s -o /dev/null -w '%{http_code}' http://169.254.169.254/latest/meta-data/</code> devuelve 401</td></tr>
+<tr><td>Grupo de seguridad</td><td>Las reglas son exactamente las declaradas</td><td><code>aws ec2 describe-security-group-rules --filters Name=group-id,Values=&lt;ID&gt;</code></td></tr>
+<tr><td>Bucket</td><td>Se puede escribir y leer con las credenciales del laboratorio, tiene versiones y bloquea el acceso público</td><td><code>aws s3 cp</code>, <code>aws s3 ls</code>, <code>aws s3api get-bucket-versioning</code>, <code>aws s3api get-public-access-block</code></td></tr>
+<tr><td>Coherencia con el código</td><td>Lo real coincide con lo declarado</td><td><code>terraform plan -detailed-exitcode -var-file=revision.tfvars</code> devuelve 0</td></tr>
+</table></div>
+<p>Si la sesión del laboratorio caduca con la instancia creada, al volver tendrá otra IP pública. <code>terraform apply -refresh-only -var-file=revision.tfvars</code> actualiza el estado y las salidas sin tocar nada.</p>
+<div class="aviso"><p><b>Si la red del aula bloquea el puerto 22 de salida</b> (lo detecta <code>comprobar-red.sh</code>), el SSH no llegará a la instancia. Gracias a <code>LabInstanceProfile</code>, se puede entrar igualmente desde la consola: <i>EC2 → Instancias → Conectar → Session Manager</i>. Abre un terminal en el navegador sin usar el puerto 22.</p></div>
+
+<h3>Actividades</h3>
+<div class="actividad">
+<h4>Actividad 1. Acceso a AWS con las credenciales del laboratorio</h4>
+<p><b>Para qué</b>: dejar preparado el portátil para trabajar contra AWS sin que ninguna credencial pueda acabar en el repositorio.</p>
+<p><b>Criterios de aceptación</b>:</p>
+<ul>
+<li>El Learner Lab está arrancado y la consola de AWS abre en la región <code>us-east-1</code>.</li>
+<li>La CLI de AWS está instalada y las credenciales del laboratorio están en <code>~/.aws/credentials</code>, con permisos <code>600</code>.</li>
+<li>La clave <code>labsuser.pem</code> está en <code>~/.ssh/</code>, con permisos <code>400</code>.</li>
+<li><code>aws sts get-caller-identity</code> responde.</li>
+</ul>
+<p>Responded: ¿qué tipo de identidad devuelve <code>get-caller-identity</code>? ¿Cómo sabéis que las claves son temporales? ¿Qué pasará con ellas cuando acabe la sesión?</p>
+</div>
+<div class="actividad">
+<h4>Actividad 2. Definición de la infraestructura de revisión en AWS</h4>
+<p><b>Para qué</b>: escribir con el lenguaje del proveedor de AWS la infraestructura de un entorno, parametrizada y segura desde el código.</p>
+<div class="nota"><p><b>Ticket · Responsable técnica</b></p><p>«El cliente quiere ver Cita Previa en un servidor de verdad. Necesito el entorno de revisión en AWS definido en código, con lo mismo que exigimos en Docker: parámetros por entorno, nada de credenciales en los ficheros y nada abierto que no haga falta.»</p></div>
+<p><b>Criterios de aceptación</b>:</p>
+<ul>
+<li>La carpeta <code>infra-aws/</code> tiene <code>versions.tf</code>, <code>variables.tf</code>, <code>main.tf</code>, <code>outputs.tf</code>, <code>revision.tfvars</code> y <code>produccion.tfvars</code>.</li>
+<li>Hay un grupo de seguridad con SSH solo desde la IP del aula, HTTP abierto a Internet y salida libre.</li>
+<li>Hay una instancia Ubuntu 24.04 con la clave <code>vockey</code>, el perfil <code>LabInstanceProfile</code>, solo IMDSv2 y el disco cifrado.</li>
+<li>Hay un bucket S3 por entorno, con nombre generado a partir de un prefijo, con el acceso público bloqueado y las versiones activadas.</li>
+<li>Las salidas dan la IP pública de la instancia, la orden SSH completa para entrar y el nombre del bucket.</li>
+<li>En producción, la instancia es una <code>t3.small</code>. No se crea: solo se deja preparada.</li>
+<li><code>terraform fmt -check</code> y <code>terraform validate</code> pasan. El estado y <code>.terraform/</code> no se suben al repositorio.</li>
+</ul>
+<p>La instancia y el grupo de seguridad están en el apartado 4. El bucket y las salidas los tenéis que escribir vosotros con la documentación del proveedor (tabla <a href="#recursos">AWS</a> de la pestaña Recursos).</p>
+</div>
+<div class="actividad">
+<h4>Actividad 3. Creación y verificación del entorno de revisión en AWS</h4>
+<p><b>Para qué</b>: crear la infraestructura en la plataforma con las credenciales facilitadas y comprobar que se obtiene acceso a todos sus recursos.</p>
+<p><b>Criterios de aceptación</b>:</p>
+<ul>
+<li>El entorno de revisión se crea a partir de un plan guardado. La salida del plan y del apply se guarda en <code>infra-aws/registro-revision.txt</code>, sin secretos.</li>
+<li>Hay un registro de verificación con una fila por cada comprobación del apartado 5: recurso, orden ejecutada y resultado obtenido.</li>
+<li>Se ha subido al bucket un fichero <code>verificacion.txt</code>, se ha modificado y se ha vuelto a subir, y se ven sus dos versiones (<code>aws s3api list-object-versions</code>).</li>
+<li>En la consola de EC2 se ven la instancia y sus etiquetas <code>proyecto</code>, <code>entorno</code> y <code>gestion</code>, que no se escribieron en ningún recurso (captura).</li>
+<li>Al final se destruye todo con <code>terraform destroy</code> y se comprueba en la consola que no queda nada.</li>
+</ul>
+<p>Responded: ¿por qué las etiquetas aparecen en todos los recursos? ¿Cuánto ha tardado el apply comparado con el de Docker y por qué? Si en lugar de <code>bucket_prefix</code> hubierais usado <code>bucket = "cita-previa"</code>, ¿qué habría pasado?</p>
+<p class="entrega">Entrega: pull request con <code>infra-aws/</code>, el registro del plan y del apply, el registro de verificación, la captura y las respuestas de las actividades 1 y 3.</p>
+</div>
+<details><summary>Preparación previa (profesor)</summary>
+<p>Antes de este punto, crear la clase de Learner Lab en AWS Academy e inscribir al alumnado con su correo, para que hayan aceptado la invitación y entrado al menos una vez. Comprobar con <code>comprobar-red.sh</code> si la red del aula deja salir el puerto 22. Una <code>t3.micro</code> cuesta unos céntimos por hora, así que el crédito no es un problema si se destruye todo al acabar. En los portátiles, la CLI se instala con <code>sudo snap install aws-cli --classic</code>.</p>
+</details>
+
+<h3>Preguntas de repaso</h3>
+<ol>
+<li>¿Qué partes de vuestra infraestructura de Docker se han podido reutilizar tal cual en AWS y cuáles no?</li>
+<li>¿Por qué las credenciales del Learner Lab son más seguras que unas claves de acceso permanentes de un usuario de IAM?</li>
+<li>¿Qué protege el grupo de seguridad y qué protege el bloqueo del acceso público del bucket?</li>
+<li>¿Qué ataque evita exigir IMDSv2 en la instancia?</li>
+<li>¿Qué hace <code>force_destroy</code> y por qué no se usaría en producción?</li>
+</ol>
 </section><section class="panel" role="tabpanel" id="p-recursos" aria-labelledby="tab-recursos" hidden>
 <h2>Recursos y glosario</h2>
 <h3>Comandos de Terraform</h3>
@@ -1166,11 +1406,30 @@ exit $(( fallos &gt; 0 ))</code></pre>
 <tr><td><code>terraform output</code></td><td>Muestra los valores de salida</td></tr>
 <tr><td><code>terraform state list</code></td><td>Lista los recursos que Terraform gestiona</td></tr>
 <tr><td><code>terraform destroy</code></td><td>Elimina todo lo creado</td></tr></table></div>
+<h3>AWS</h3>
+<div class="tabla"><table><tr><th>Para qué</th><th>Dónde o cómo</th></tr>
+<tr><td>Arrancar y parar el laboratorio</td><td>AWS Academy → el curso → <i>Modules</i> → <i>Learner Lab</i> → <i>Start Lab</i> (esperar el punto verde junto a <i>AWS</i>) · <i>End Lab</i></td></tr>
+<tr><td>Credenciales para Terraform y la CLI</td><td><i>AWS Details → AWS CLI → Show</i>. Se copian en <code>~/.aws/credentials</code> en cada sesión</td></tr>
+<tr><td>Clave SSH de las instancias</td><td><i>AWS Details → Download PEM</i> (<code>labsuser.pem</code>)</td></tr>
+<tr><td>Instalar la CLI de AWS en Ubuntu</td><td><code>sudo snap install aws-cli --classic</code></td></tr>
+<tr><td>¿Con qué identidad trabajo?</td><td><code>aws sts get-caller-identity</code></td></tr>
+<tr><td>IP pública del aula</td><td><code>curl -s ifconfig.me</code></td></tr>
+<tr><td>Recursos de Terraform del punto 7</td><td><code>aws_security_group</code>, <code>aws_vpc_security_group_ingress_rule</code>, <code>aws_vpc_security_group_egress_rule</code>, <code>aws_instance</code>, <code>aws_s3_bucket</code>, <code>aws_s3_bucket_public_access_block</code>, <code>aws_s3_bucket_versioning</code> y la fuente de datos <code>aws_ami</code>. Cada uno con su página y ejemplos en el registro del proveedor</td></tr>
+<tr><td>Actualizar la IP tras una sesión nueva</td><td><code>terraform apply -refresh-only -var-file=revision.tfvars</code></td></tr>
+<tr><td>Instancias y sus etiquetas</td><td><code>aws ec2 describe-instances --filters Name=tag:proyecto,Values=cita-previa</code> · en la consola: <i>EC2 → Instancias</i></td></tr>
+<tr><td>Reglas de un grupo de seguridad</td><td><code>aws ec2 describe-security-group-rules --filters Name=group-id,Values=&lt;ID&gt;</code></td></tr>
+<tr><td>Subir, listar y ver versiones en S3</td><td><code>aws s3 cp &lt;fichero&gt; s3://&lt;bucket&gt;/</code> · <code>aws s3 ls s3://&lt;bucket&gt;/</code> · <code>aws s3api list-object-versions --bucket &lt;bucket&gt;</code></td></tr>
+<tr><td>Configuración de seguridad del bucket</td><td><code>aws s3api get-bucket-versioning --bucket &lt;bucket&gt;</code> · <code>aws s3api get-public-access-block --bucket &lt;bucket&gt;</code></td></tr>
+<tr><td>Entrar sin el puerto 22</td><td>Consola: <i>EC2 → Instancias → Conectar → Session Manager</i></td></tr>
+</table></div>
+
 <h3>Referencias</h3>
 <ul><li>Documentación de Terraform: <a href="https://developer.hashicorp.com/terraform/docs">developer.hashicorp.com</a> (alternativa libre: <a href="https://opentofu.org/">OpenTofu</a>)</li>
 <li>Proveedor de Docker para Terraform (kreuzwerker/docker): <a href="https://registry.terraform.io/providers/kreuzwerker/docker/latest/docs">registry.terraform.io</a></li>
 <li>Proveedor Docker: <a href="https://registry.terraform.io/providers/kreuzwerker/docker/latest/docs">registry.terraform.io</a></li>
 <li>Seguridad del motor de Docker (el socket, el grupo docker y el modo rootless): <a href="https://docs.docker.com/engine/security/">docs.docker.com/engine/security</a></li>
+<li>Proveedor de AWS para Terraform: <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs">registry.terraform.io</a></li>
+<li>CLI de AWS: <a href="https://docs.aws.amazon.com/cli/latest/">docs.aws.amazon.com/cli</a></li>
 <li>Runners autohospedados de GitHub: <a href="https://docs.github.com/es/actions/hosting-your-own-runners">docs.github.com</a></li></ul>
 <h3>Glosario</h3>
 <div class="tabla"><table><tr><th>Término</th><th>Significado</th></tr>
