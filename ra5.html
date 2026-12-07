@@ -28,119 +28,71 @@
 <p class="chips"><span class="ce" title="Se han enumerado herramientas relacionadas con el despliegue en contenedores, describiendo sus objetivos, características y funcionamiento.">CE 5a</span></p>
 <h3>Objetivos del punto</h3>
 <ul>
-<li>Enumerar las herramientas que intervienen en cada paso del despliegue de una aplicación en contenedores.</li>
-<li>Describir el objetivo, las características y el funcionamiento de los motores de contenedores, las herramientas de construcción, los registros, los orquestadores y las herramientas de automatización.</li>
-<li>Seguir en el portátil el recorrido de una imagen: construirla, ejecutarla y ver qué procesos intervienen.</li>
+<li>Enumerar las herramientas que intervienen en cada paso del despliegue en contenedores y describir su objetivo, sus características y su funcionamiento.</li>
+<li>Usar en el portátil un motor con daemon y otro sin él, un registro de imágenes y Docker Compose.</li>
 </ul>
 
 <h3>1. Del código al contenedor en marcha</h3>
-<p>Desplegar en contenedores es recorrer siempre la misma cadena: el código se guarda en un repositorio, se <b>construye</b> una imagen, la imagen se <b>publica</b> en un registro y desde allí se <b>descarga y ejecuta</b> en los servidores. Cada paso tiene sus herramientas, y una herramienta de CI/CD automatiza la cadena completa.</p>
+<p>Desplegar en contenedores es recorrer siempre la misma cadena: el código se guarda en un repositorio, se <b>construye</b> una imagen, la imagen se <b>publica</b> en un registro y desde allí se <b>descarga y ejecuta</b> en los servidores. Una herramienta de CI/CD automatiza la cadena completa.</p>
 <figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 196" role="img" aria-label="Cadena del despliegue en contenedores" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-cadena" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="21" y="12" width="150" height="76" rx="6" class="d-gris"/><text x="96" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Código</text><text x="96" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">Git · GitHub</text><text x="96" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">GitLab</text><rect x="197" y="12" width="150" height="76" rx="6" class="d-azul"/><text x="272" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Construcción</text><text x="272" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">Dockerfile · BuildKit</text><text x="272" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">docker build</text><rect x="373" y="12" width="150" height="76" rx="6" class="d-azul"/><text x="448" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Registro</text><text x="448" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">Docker Hub · ghcr.io</text><text x="448" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">ECR · ACR</text><rect x="549" y="12" width="150" height="76" rx="6" class="d-verde"/><text x="624" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Ejecución</text><text x="624" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">Docker · Podman</text><text x="624" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">Compose · Kubernetes</text><path d="M173,50 L195,50" class="flecha" marker-end="url(#fl-cadena)"/><path d="M349,50 L371,50" class="flecha" marker-end="url(#fl-cadena)"/><path d="M525,50 L547,50" class="flecha" marker-end="url(#fl-cadena)"/><rect x="21" y="128" width="678" height="56" rx="6" class="d-naranja"/><text x="360" y="148" class="t tb" text-anchor="middle" dominant-baseline="middle">CI/CD: automatiza toda la cadena en cada cambio</text><text x="360" y="167" class="ts" text-anchor="middle" dominant-baseline="middle">GitHub Actions · GitLab CI · Jenkins · Argo CD y Flux (GitOps)</text><path d="M96,126 L96,90" class="flecha" marker-end="url(#fl-cadena)"/><path d="M272,126 L272,90" class="flecha" marker-end="url(#fl-cadena)"/><path d="M448,126 L448,90" class="flecha" marker-end="url(#fl-cadena)"/><path d="M624,126 L624,90" class="flecha" marker-end="url(#fl-cadena)"/></svg></div><figcaption>La cadena del despliegue en contenedores y las herramientas de cada paso. La herramienta de CI/CD ejecuta los pasos sin intervención manual.</figcaption></figure>
-<p>Lo que hace posible que herramientas de fabricantes distintos encajen entre sí es el estándar de la <b>Open Container Initiative</b> (OCI). Define el formato de las imágenes, cómo se ejecuta un contenedor y cómo se distribuyen las imágenes desde un registro. Por eso una imagen construida con Docker se puede publicar en ghcr.io y ejecutar con Podman o con Kubernetes.</p>
+<p>Herramientas de fabricantes distintos encajan entre sí gracias al estándar de la <b>Open Container Initiative</b> (OCI), que define el formato de las imágenes, cómo se ejecuta un contenedor y cómo se distribuyen las imágenes. Por eso una imagen construida con Docker se ejecuta con Podman o con Kubernetes.</p>
 
 <h3>2. Motores de contenedores</h3>
-<p>El motor es el software que descarga las imágenes y crea los contenedores en el sistema operativo, aislándolos con los <i>namespaces</i> y los <i>cgroups</i> del núcleo de Linux.</p>
-<h4>Docker</h4>
-<p>Popularizó los contenedores en 2013 y sigue siendo el más usado en desarrollo. Funciona con una arquitectura <b>cliente-servidor</b>:</p>
-<pre><code>docker (CLI) ──API REST──► dockerd (daemon)  ──► containerd ──► runc ──► contenedor
-                                  │
-                                  └── BuildKit (construcción de imágenes)</code></pre>
-<p>La orden <code>docker</code> no crea nada: envía peticiones al <b>daemon</b> <code>dockerd</code>, un servicio que está siempre en marcha en segundo plano y que se ejecuta como root. Este delega en <b>containerd</b>, que gestiona el ciclo de vida de las imágenes y los contenedores, y containerd usa <b>runc</b> para crear cada contenedor según la especificación OCI. Docker Engine en Linux es libre. Docker Desktop, la versión para Windows y macOS, es de pago para empresas grandes.</p>
-<h4>Podman</h4>
-<p>Alternativa de Red Hat compatible con las órdenes de Docker (<code>podman run</code>, <code>podman build</code>...). Su diferencia principal es que <b>no tiene daemon</b>: cada contenedor es un proceso hijo de quien lo lanza, y por defecto se ejecuta <b>sin root</b> (<i>rootless</i>). Si alguien escapa de un contenedor, llega a un usuario sin privilegios y no al administrador del equipo. Agrupa contenedores en <i>pods</i>, como Kubernetes.</p>
-<h4>containerd y CRI-O</h4>
-<p>Motores sin interfaz para personas, pensados para que los use un orquestador. Kubernetes habla con ellos mediante la interfaz CRI. Hoy la mayoría de clústeres de Kubernetes ejecutan los contenedores con containerd o con CRI-O, no con Docker.</p>
-
-<h3>3. Construcción de imágenes</h3>
-<p>Una imagen se describe en un <b>Dockerfile</b>: una imagen base y una lista de instrucciones (<code>FROM</code>, <code>COPY</code>, <code>RUN</code>, <code>CMD</code>...). Cada instrucción que modifica ficheros genera una <b>capa</b>. Las capas se reutilizan entre imágenes y entre construcciones, por eso conviene copiar primero lo que cambia poco (las dependencias) y al final lo que cambia mucho (el código).</p>
+<p>El motor descarga las imágenes y crea los contenedores, aislándolos con los <i>namespaces</i> y los <i>cgroups</i> del núcleo de Linux.</p>
+<pre><code>docker (CLI) ──API REST──► dockerd (daemon, root) ──► containerd ──► runc ──► contenedor
+podman (CLI) ─────────────────────────────────────────────────────► runc ──► contenedor</code></pre>
 <ul>
-<li><b>BuildKit</b>: el motor de construcción de Docker. Construye en paralelo las partes independientes y guarda en caché las capas.</li>
-<li><b>Otras herramientas</b>: Buildah (la que usa Podman por debajo) y Kaniko construyen imágenes sin el daemon de Docker. Kaniko se pensó para construir dentro de Kubernetes, pero Google dejó de mantenerlo en 2025 y hoy sigue vivo en un fork de Chainguard.</li>
+<li><b>Docker</b>: el más usado en desarrollo. La orden <code>docker</code> no crea nada: pide el trabajo al <b>daemon</b> <code>dockerd</code>, que está siempre en marcha como root y delega en containerd y runc. Docker Engine en Linux es libre. Docker Desktop (Windows y macOS) es de pago para empresas grandes.</li>
+<li><b>Podman</b>: alternativa de Red Hat con las mismas órdenes. <b>No tiene daemon</b> y se ejecuta <b>sin root</b>: cada contenedor es un proceso del usuario que lo lanza. Si alguien escapa del contenedor, llega a un usuario sin privilegios.</li>
+<li><b>containerd y CRI-O</b>: motores sin interfaz para personas que usa Kubernetes mediante la interfaz CRI. La mayoría de clústeres ejecutan hoy los contenedores con ellos, no con Docker.</li>
 </ul>
 
-<h3>4. Registros de imágenes</h3>
-<p>Un <b>registro</b> almacena, versiona y distribuye imágenes. Cada imagen se identifica con un nombre y una <b>etiqueta</b> (<code>ghcr.io/empresa/api:1.0.0</code>) y, además, con un <b>digest</b>, el hash de su contenido (<code>sha256:...</code>). La etiqueta se puede mover a otra imagen. El digest no cambia nunca, por eso es la forma más segura de fijar una versión.</p>
-<ul>
-<li><b>Docker Hub</b>: el registro público por defecto. Limita las descargas de usuarios sin cuenta.</li>
-<li><b>GitHub Container Registry</b> (<code>ghcr.io</code>): integrado con los repositorios y los permisos de GitHub. Es el que usaremos.</li>
-<li><b>Registros propios</b>: Harbor (CNCF) se instala en los servidores de la empresa cuando las imágenes no pueden salir de ella.</li>
-<li><b>Registros de los proveedores de nube</b>: Amazon ECR, Azure Container Registry, Google Artifact Registry.</li>
-</ul>
+<h3>3. Imágenes y registros</h3>
+<p>Una imagen se describe en un <b>Dockerfile</b>. Cada instrucción que modifica ficheros genera una <b>capa</b>, y las capas se reutilizan entre construcciones: por eso se copia primero lo que cambia poco (las dependencias) y al final lo que cambia mucho (el código). <b>BuildKit</b> es el motor de construcción de Docker. Buildah y Kaniko construyen sin daemon.</p>
+<p>Un <b>registro</b> almacena y distribuye imágenes. Cada imagen tiene un nombre con <b>etiqueta</b> (<code>ghcr.io/empresa/api:1.0.0</code>) y un <b>digest</b>, el hash de su contenido (<code>sha256:...</code>). La etiqueta se puede mover a otra imagen. El digest no cambia nunca, por eso es la forma segura de fijar una versión. Los más usados son Docker Hub (limita las descargas sin cuenta), GitHub Container Registry (<code>ghcr.io</code>, el que usaremos), Harbor (registro propio dentro de la empresa) y los de cada nube (Amazon ECR, Azure Container Registry, Google Artifact Registry).</p>
 
-<h3>5. Varios contenedores y orquestación</h3>
-<p>Una aplicación real tiene varios contenedores (la API, la base de datos, la caché) y necesita que alguien los mantenga vivos.</p>
-<ul>
-<li><b>Docker Compose</b>: describe en un fichero YAML los contenedores de una aplicación, sus redes y sus volúmenes, y los arranca juntos en <b>un solo equipo</b>. Muy usado en desarrollo y en pruebas.</li>
-<li><b>Kubernetes</b>: el orquestador estándar para ejecutar contenedores en <b>muchos servidores</b>. Es declarativo: se describe el estado deseado (cuántas réplicas de qué imagen) y sus controladores trabajan en bucle para mantenerlo, reiniciando contenedores caídos, repartiendo la carga y actualizando sin cortes. <b>Helm</b> empaqueta aplicaciones para Kubernetes. Lo veréis a fondo en el módulo 5166.</li>
-<li><b>Docker Swarm</b> y <b>Nomad</b>: orquestadores más sencillos y menos extendidos.</li>
-<li><b>Servicios gestionados</b>: Amazon EKS, Azure AKS o Google GKE ofrecen Kubernetes gestionado, y Amazon ECS, Azure Container Apps o Google Cloud Run ejecutan contenedores sin gestionar servidores (unidad 4).</li>
-</ul>
-
-<h3>6. Automatizar el despliegue</h3>
-<ul>
-<li><b>CI/CD</b>: <b>GitHub Actions</b> y <b>GitLab CI</b> definen los pasos en ficheros YAML dentro del propio repositorio y los ejecutan en máquinas temporales (<i>runners</i>) cuando ocurre un evento, como un push. <b>Jenkins</b> es un servidor propio, muy flexible gracias a sus plugins, pero hay que instalarlo y mantenerlo. Desde el punto 3 usaremos GitHub Actions.</li>
-<li><b>GitOps</b>: <b>Argo CD</b> y <b>Flux</b> se ejecutan dentro de Kubernetes y comparan continuamente lo que hay desplegado con lo declarado en un repositorio Git. Para desplegar, basta con fusionar un cambio en Git.</li>
-<li><b>Infraestructura y configuración</b>: <b>Terraform</b> crea la infraestructura donde se ejecutan los contenedores (unidad 6) y <b>Ansible</b> instala y configura el software de los servidores (unidad 7).</li>
-</ul>
-
-<h3>7. Resumen de las herramientas</h3>
+<h3>4. Las herramientas de la cadena</h3>
 <div class="tabla"><table>
 <tr><th>Herramienta</th><th>Objetivo</th><th>Características</th><th>Funcionamiento</th></tr>
 <tr><td>Docker</td><td>Construir y ejecutar contenedores</td><td>El más extendido, gran ecosistema, daemon con root</td><td>CLI que habla con <code>dockerd</code>, que delega en containerd y runc</td></tr>
 <tr><td>Podman</td><td>Construir y ejecutar contenedores</td><td>Compatible con Docker, sin daemon, sin root por defecto</td><td>Cada contenedor es un proceso hijo del usuario</td></tr>
 <tr><td>containerd / CRI-O</td><td>Motor para orquestadores</td><td>Sin interfaz para personas, ligeros</td><td>Kubernetes los controla mediante la interfaz CRI</td></tr>
-<tr><td>BuildKit</td><td>Construir imágenes</td><td>Caché de capas, construcción en paralelo</td><td>Ejecutan las instrucciones del Dockerfile y generan una imagen OCI</td></tr>
-<tr><td>Docker Hub / ghcr.io / registros de la nube</td><td>Almacenar y distribuir imágenes</td><td>Etiquetas, digest, permisos</td><td><code>docker push</code> sube las capas y <code>docker pull</code> las descarga</td></tr>
-<tr><td>Docker Compose</td><td>Ejecutar varios contenedores juntos</td><td>Un solo equipo, fichero YAML</td><td>Crea redes, volúmenes y contenedores según el fichero</td></tr>
-<tr><td>Kubernetes</td><td>Orquestar contenedores en muchos servidores</td><td>Declarativo, autorreparación, escalado</td><td>Controladores que reconcilian el estado real con el deseado</td></tr>
-<tr><td>GitHub Actions / GitLab CI / Jenkins</td><td>Automatizar pruebas, construcción y despliegue</td><td>Pipelines en ficheros, runners</td><td>Un evento dispara trabajos que ejecutan pasos</td></tr>
-<tr><td>Argo CD / Flux</td><td>Desplegar con GitOps</td><td>Git como fuente de verdad, modelo pull</td><td>Un agente en el clúster aplica lo que hay en Git</td></tr>
-<tr><td>Terraform</td><td>Crear la infraestructura</td><td>Declarativo, proveedores para cada nube o plataforma, guarda el estado</td><td>Compara lo descrito en los ficheros con lo que existe y crea, cambia o borra recursos</td></tr>
-<tr><td>Ansible</td><td>Instalar y configurar el software de los servidores</td><td>Sin agente, playbooks en YAML, idempotente</td><td>Se conecta por SSH a cada servidor y ejecuta las tareas del playbook</td></tr>
+<tr><td>BuildKit</td><td>Construir imágenes</td><td>Caché de capas, construcción en paralelo</td><td>Ejecuta las instrucciones del Dockerfile y genera una imagen OCI</td></tr>
+<tr><td>Docker Hub / ghcr.io / Harbor / registros de la nube</td><td>Almacenar y distribuir imágenes</td><td>Etiquetas, digest, permisos</td><td><code>push</code> sube las capas que faltan y <code>pull</code> las descarga</td></tr>
+<tr><td>Docker Compose</td><td>Ejecutar juntos los contenedores de una aplicación</td><td>Un solo equipo, fichero YAML, muy usado en desarrollo y pruebas</td><td>Crea redes, volúmenes y contenedores según el fichero</td></tr>
+<tr><td>Kubernetes</td><td>Orquestar contenedores en muchos servidores</td><td>Declarativo, autorreparación, escalado. Gestionado en la nube como EKS, AKS o GKE (módulo 5166)</td><td>Controladores que reconcilian en bucle el estado real con el deseado</td></tr>
+<tr><td>GitHub Actions / GitLab CI / Jenkins</td><td>Automatizar pruebas, construcción y despliegue</td><td>Pipelines en ficheros YAML del repositorio. Jenkins es un servidor propio que hay que mantener</td><td>Un evento (un push) dispara trabajos que se ejecutan en <i>runners</i></td></tr>
+<tr><td>Argo CD / Flux</td><td>Desplegar con GitOps</td><td>Git como fuente de verdad, modelo pull</td><td>Un agente en el clúster aplica lo que hay en Git y deshace los cambios manuales</td></tr>
+<tr><td>Terraform</td><td>Crear la infraestructura</td><td>Declarativo, proveedores para cada plataforma, guarda el estado</td><td>Compara los ficheros con lo que existe y crea, cambia o borra recursos (unidad 6)</td></tr>
+<tr><td>Ansible</td><td>Instalar y configurar el software de los servidores</td><td>Sin agente, playbooks en YAML, idempotente</td><td>Se conecta por SSH y ejecuta las tareas del playbook (unidad 7)</td></tr>
 </table></div>
 
 <h3>Actividades</h3>
 <div class="actividad">
-<h4>Actividad 1. Selección de herramientas según las necesidades de un equipo</h4>
-<p><b>Para qué</b>: elegir la herramienta adecuada ante peticiones reales de un equipo de desarrollo y justificarlo con sus características.</p>
-<p>Individual. Acabáis de entrar como DevOps en una empresa de software que está pasando sus aplicaciones a contenedores. Durante la primera semana os llegan estos tickets:</p>
+<h4>Actividad 1. Boletín de prácticas con las herramientas del despliegue</h4>
+<p><b>Para qué</b>: comprobar en el portátil cómo funciona cada herramienta de la cadena, en lugar de solo leerlo.</p>
+<p>Todo se hace con la aplicación <a href="assets/ra5/cita-previa-app.zip">cita-previa-app.zip</a> (pestaña Recursos). Las órdenes que necesitáis están en la tabla <a href="#recursos">Docker, Podman, registro y Compose</a> de la pestaña Recursos. Si Docker no está instalado: <code>sudo apt install docker.io</code>, añadid vuestro usuario al grupo <code>docker</code> y volved a entrar en la sesión.</p>
 <ol class="casos">
-<li><b>Desarrollo</b>: «Para probar la API en mi portátil tengo que arrancar a mano PostgreSQL, Redis y la API, cada uno con su orden y en el orden correcto. Pierdo media hora cada mañana. ¿Se puede arrancar todo con una sola orden?»</li>
-<li><b>Seguridad</b>: «La auditoría ha detectado que en los servidores el servicio de Docker (el daemon) se ejecuta con permisos de root. Si alguien escapa de un contenedor, se queda con el servidor. Quiero que eso desaparezca sin que los equipos tengan que aprender órdenes nuevas.»</li>
-<li><b>Desarrollo</b>: «Desde esta mañana el pipeline falla al descargar la imagen base con el error <code>toomanyrequests: You have reached your pull rate limit</code>. Además, queremos guardar nuestras propias imágenes junto al código, que ya está en GitHub, y con los mismos permisos.»</li>
-<li><b>Dirección técnica</b>: «Cada vez que firmamos con un cliente nuevo, montar sus servidores, su red y su balanceador en la nube nos lleva dos días de clics en la consola. Y nunca quedan exactamente igual que los del cliente anterior.»</li>
-<li><b>Sistemas</b>: «Tenemos 20 servidores y hay que instalar Docker en todos con la misma configuración. Hacerlo entrando por SSH uno a uno es lento y siempre se nos olvida algo en alguno.»</li>
-<li><b>Guardia del fin de semana</b>: «El sábado a las 3 de la mañana se cayó uno de los 12 servidores de producción. La aplicación estuvo caída hasta que alguien entró a levantar los contenedores a mano en otro servidor. Que no vuelva a pasar.»</li>
-<li><b>Desarrollo</b>: «Queremos que cada push ejecute las pruebas y construya la imagen. El código ya está en GitHub y nadie quiere instalar ni mantener un servidor de integración continua.»</li>
-<li><b>Operaciones</b>: «Ayer alguien cambió a mano un despliegue del clúster y ahora nadie sabe qué hay en producción. Queremos que lo desplegado sea siempre exactamente lo que hay en la rama <code>main</code> del repositorio y que cualquier cambio pase por Git.»</li>
-<li><b>Calidad</b>: «Probamos la versión <code>1.0.0</code>, todo correcto, y en producción falló. Resulta que entre medias alguien volvió a publicar la etiqueta <code>1.0.0</code> con otra imagen. ¿Cómo nos aseguramos de que producción ejecuta exactamente la imagen que probamos?»</li>
+<li><b>Construir y ejecutar.</b> Construid la imagen <code>cita-previa-app:0.1</code>, ejecutadla publicando el puerto 8000 y comprobad que <code>/salud</code> responde. Anotad cuántas capas tiene y qué instrucción del Dockerfile genera la más grande. Cambiad una línea de <code>app.py</code> y volved a construir: ¿qué capas se reutilizan y por qué?</li>
+<li><b>Dentro del motor.</b> Con el contenedor en marcha, mostrad el árbol de procesos del portátil y localizad gunicorn. ¿Quién es su padre? ¿Con qué usuario se ejecutan <code>dockerd</code> y gunicorn?</li>
+<li><b>Lo mismo sin daemon.</b> Instalad Podman, pasadle la imagen que ya habéis construido con Docker (sin volver a construirla) y ejecutadla con vuestro usuario en el puerto 8001. Repetid el árbol de procesos: ¿qué diferencias hay con el ejercicio anterior? ¿Qué demuestra que Podman pueda ejecutar una imagen de Docker?</li>
+<li><b>Un registro propio.</b> Arrancad un registro local en el puerto 5000 con la imagen oficial <code>registry:2</code>. Publicad en él la imagen como <code>1.0.0</code> y anotad su digest. Construid otra versión con un cambio, publicadla con la misma etiqueta <code>1.0.0</code> y descargad la imagen por etiqueta y por digest. ¿Cuál de las dos descargas os da la imagen original?</li>
+<li><b>Varios contenedores.</b> Escribid un <code>compose.yaml</code> que arranque la aplicación (construida desde el Dockerfile) y una base de datos <code>postgres:16-alpine</code> con un volumen para sus datos, y que haga que la aplicación espere a que la base de datos esté sana. Arrancadlo todo con una sola orden, comprobad que la red y el volumen se han creado y paradlo sin perder los datos.</li>
 </ol>
-<p>Completad esta tabla con una fila por ticket:</p>
-<div class="tabla"><table>
-<tr><th>Ticket</th><th>Paso de la cadena</th><th>Herramienta o solución</th><th>Qué característica lo resuelve</th></tr>
-<tr><td>a</td><td></td><td></td><td></td></tr>
-<tr><td>…</td><td></td><td></td><td></td></tr>
-</table></div>
 </div>
 <div class="actividad">
-<h4>Actividad 2. Construcción y ejecución de una imagen en el portátil</h4>
-<p><b>Para qué</b>: ver funcionando las piezas del motor de contenedores y dejar Docker listo para el resto del módulo.</p>
-<p>Individual, en el portátil:</p>
-<ol>
-<li>Si Docker no está instalado (hace falta poder usar <code>sudo</code>): <code>sudo apt install docker.io</code> y <code>sudo usermod -aG docker $USER</code>. Cerrad la sesión y volved a entrar. Comprobadlo con <code>docker run --rm hello-world</code>.</li>
-<li>Descargad <a href="assets/ra5/cita-previa-app.zip">cita-previa-app.zip</a> (pestaña Recursos), descomprimidlo y, dentro de la carpeta, construid la imagen: <code>docker build -t cita-previa-app:0.1 .</code></li>
-<li>Ejecutadla: <code>docker run -d --name prueba -p 8000:8000 cita-previa-app:0.1</code> y comprobad que responde: <code>curl localhost:8000/salud</code></li>
-<li>Mirad las capas de la imagen: <code>docker image history cita-previa-app:0.1</code></li>
-<li>Mirad qué procesos ha creado el motor: <code>ps -eo pid,ppid,uid,cmd --forest | grep -B2 -A2 gunicorn</code></li>
-<li>Borrad el contenedor: <code>docker rm -f prueba</code></li>
+<h4>Actividad 2. Selección de herramientas según las necesidades de un equipo</h4>
+<p><b>Para qué</b>: elegir la herramienta adecuada ante peticiones reales y justificarlo con sus características.</p>
+<p>Completad una tabla con una fila por ticket: paso de la cadena, herramienta o solución y qué característica lo resuelve.</p>
+<ol class="casos">
+<li><b>Seguridad</b>: «En los servidores, el servicio de Docker se ejecuta como root. Si alguien escapa de un contenedor, se queda con el servidor. Quiero que eso desaparezca sin que nadie tenga que aprender órdenes nuevas.»</li>
+<li><b>Desarrollo</b>: «El pipeline falla al descargar la imagen base con <code>toomanyrequests: You have reached your pull rate limit</code>. Además, queremos guardar nuestras imágenes junto al código, que está en GitHub, con los mismos permisos.»</li>
+<li><b>Dirección técnica</b>: «Montar los servidores, la red y el balanceador de cada cliente nuevo en la nube nos lleva dos días de clics, y nunca quedan iguales.»</li>
+<li><b>Sistemas</b>: «Hay que instalar Docker con la misma configuración en 20 servidores, y uno a uno por SSH siempre se nos olvida algo.»</li>
+<li><b>Guardia</b>: «El sábado se cayó uno de los 12 servidores de producción y la aplicación estuvo caída hasta que alguien levantó los contenedores a mano en otro.»</li>
+<li><b>Operaciones</b>: «Alguien cambió a mano un despliegue del clúster y nadie sabe qué hay en producción. Lo desplegado tiene que ser siempre lo que hay en la rama <code>main</code>.»</li>
 </ol>
-<p>Responded:</p>
-<ul>
-<li>¿Cuántas capas tiene la imagen y qué instrucción del Dockerfile ha generado la más grande?</li>
-<li>¿Qué proceso es el padre de gunicorn? ¿Con qué UID se ejecuta gunicorn y por qué no es root (mirad el Dockerfile)?</li>
-<li>¿Qué componentes de la arquitectura del apartado 2 han intervenido desde que escribisteis <code>docker run</code>?</li>
-</ul>
-<p class="entrega">Entrega en Aules: tabla de la actividad 1 y respuestas de la actividad 2 con la salida de las órdenes 4 y 5.</p>
+<p class="entrega">Entrega en Aules: las respuestas del boletín con la salida de las órdenes que las justifican, el <code>compose.yaml</code> y la tabla de la actividad 2.</p>
 </div>
 </section><section class="panel" role="tabpanel" id="p-p2" aria-labelledby="tab-p2" hidden>
 <p class="meta">Unidad 5 · 2. Calidad y seguridad · 2 horas</p>
@@ -1177,6 +1129,24 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/salud')"
 CMD ["gunicorn", "-b", "0.0.0.0:8000", "app:app"]</code></pre>
 <p>Para probarla en el portátil sin contenedor: <code>python3 -m venv .venv</code>, <code>. .venv/bin/activate</code>, <code>pip install -r requirements-dev.txt</code> y <code>flask --app app run</code>. Las pruebas se lanzan con <code>pytest</code>.</p>
+
+<h3>Docker, Podman, registro y Compose</h3>
+<div class="tabla"><table><tr><th>Para qué</th><th>Orden</th></tr>
+<tr><td>Construir y ejecutar una imagen</td><td><code>docker build -t &lt;nombre&gt;:&lt;etiqueta&gt; .</code> · <code>docker run -d --name &lt;c&gt; -p &lt;puerto&gt;:8000 &lt;imagen&gt;</code></td></tr>
+<tr><td>Capas de una imagen y su tamaño</td><td><code>docker image history &lt;imagen&gt;</code></td></tr>
+<tr><td>Árbol de procesos con usuario</td><td><code>ps -eo pid,ppid,user,cmd --forest</code> (filtrad con <code>grep</code>)</td></tr>
+<tr><td>Instalar Podman</td><td><code>sudo apt install podman</code></td></tr>
+<tr><td>Pasar una imagen de Docker a Podman</td><td><code>docker save &lt;imagen&gt; | podman load</code></td></tr>
+<tr><td>Ejecutar con Podman</td><td><code>podman run -d --name &lt;c&gt; -p 8001:8000 &lt;imagen&gt;</code> · <code>podman ps</code></td></tr>
+<tr><td>Registro local</td><td><code>docker run -d --name registro -p 5000:5000 registry:2</code></td></tr>
+<tr><td>Etiquetar y publicar en el registro local</td><td><code>docker tag &lt;imagen&gt; localhost:5000/cita-previa-app:1.0.0</code> · <code>docker push localhost:5000/cita-previa-app:1.0.0</code></td></tr>
+<tr><td>Ver el digest</td><td>Lo muestra <code>docker push</code> al acabar · <code>docker image inspect --format '{{index .RepoDigests 0}}' &lt;imagen&gt;</code></td></tr>
+<tr><td>Descargar por etiqueta o por digest</td><td><code>docker pull localhost:5000/cita-previa-app:1.0.0</code> · <code>docker pull localhost:5000/cita-previa-app@sha256:&lt;digest&gt;</code></td></tr>
+<tr><td>Borrar la imagen local para obligar a descargarla</td><td><code>docker image rm &lt;imagen&gt;</code></td></tr>
+<tr><td>Compose: arrancar, ver, parar</td><td><code>docker compose up -d --build</code> · <code>docker compose ps</code> · <code>docker compose down</code> (con <code>-v</code> borra también los volúmenes)</td></tr>
+<tr><td>Compose: esperar a otro servicio</td><td>En el servicio: <code>depends_on: { db: { condition: service_healthy } }</code> y en la base de datos un <code>healthcheck</code> con <code>pg_isready</code></td></tr>
+<tr><td>Redes y volúmenes creados</td><td><code>docker network ls</code> · <code>docker volume ls</code></td></tr>
+</table></div>
 
 <h3>Chuleta de GitHub y Git</h3>
 <p>Las actividades de los puntos 3 a 5 dicen qué hay que conseguir, no dónde se pulsa. Aquí está dónde se configura cada cosa y las órdenes que necesitaréis. GitHub cambia a veces sus menús: si algo no está exactamente donde dice, buscadlo por su nombre.</p>
