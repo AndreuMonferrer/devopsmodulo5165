@@ -7,9 +7,9 @@
 </head><body style="--ra:#7b3b5e">
 <header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="calendario.html">Calendario</a><a href="ra1.html">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html">RA3</a><a href="ra4.html">RA4</a><a href="ra5.html">RA5</a><a href="ra6.html">RA6</a><a href="ra7.html" aria-current="page">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
 <h1>Unidad 7. Automatización, mantenimiento y despliegue de contenedores</h1><p>Ansible para instalar, mantener y desplegar. Monitorización y reacción ante errores.</p></div></header>
-<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Puntos de la unidad 7"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-p1" data-panel="p1">1. Ansible</button><button role="tab" id="tab-p2" data-panel="p2">2. Roles y mantenimiento</button><button role="tab" id="tab-p3" data-panel="p3">3. Verificación</button><button role="tab" id="tab-p4" data-panel="p4">4. Parametrizar</button><button role="tab" id="tab-p5" data-panel="p5">5. Monitorización</button><button role="tab" id="tab-p6" data-panel="p6">6. Automatismos</button><button role="tab" id="tab-p7" data-panel="p7">7. AWS</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
+<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Puntos de la unidad 7"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-p1" data-panel="p1">1. Ansible</button><button role="tab" id="tab-p2" data-panel="p2">2. Roles y mantenimiento</button><button role="tab" id="tab-p3" data-panel="p3">3. Verificación</button><button role="tab" id="tab-p4" data-panel="p4">4. Parametrizar</button><button role="tab" id="tab-p5" data-panel="p5">5. Monitorización</button><button role="tab" id="tab-p6" data-panel="p6">6. Automatismos</button><button role="tab" id="tab-p7" data-panel="p7">7. AWS</button><button role="tab" id="tab-p8" data-panel="p8">8. Otros contenedores</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
 <main class="con-indice"><details class="indice" id="indice" open><summary>Índice del punto</summary><ol></ol></details><div class="contenido"><section class="panel" role="tabpanel" id="p-presentacion" aria-labelledby="tab-presentacion" hidden>
-<p class="meta">Unidad 7 de 7 · 7 puntos · 16 horas · del 15 feb al 22 mar</p>
+<p class="meta">Unidad 7 de 7 · 8 puntos · 18 horas · del 15 feb al 22 mar</p>
 <h2>Resultado de aprendizaje 7</h2>
 <p class="ra-texto">Instala en su caso el software de automatización y gestión de paquetes y dependencias, y de administración de la configuración del software, creando flujos de mantenimiento y despliegue sobre las plataformas.</p>
 <p>Terraform creó la plataforma de cada entorno (red, volumen y Redis); ahora hay que preparar el equipo que la aloja, desplegar la aplicación y mantenerlo todo. En esta unidad usamos Ansible para instalar Docker y el resto de dependencias, crear flujos de mantenimiento repetibles y desplegar <code>cita-previa-app</code> como contenedor con límites de seguridad y consumo. Después la monitorizamos con Prometheus y Grafana, automatizamos las reacciones ante errores y documentamos cómo se despliega y cómo se usa la imagen.</p>
@@ -25,9 +25,9 @@
 ├── servidor-aws/ y ansible-aws/                    # servidor real en AWS (punto 7)
 └── docs/ (despliegue.md, imagen.md, capacity-plan.md)</code></pre>
 <h3>Criterios de evaluación</h3>
-<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Puntos</th></tr><tr><td><b>7a)</b></td><td>Se han instalado herramientas de automatización y gestión de paquetes y dependencias en la infraestructura seleccionada.</td><td><a href="#p1">1</a>, <a href="#p7">7</a></td></tr><tr><td><b>7b)</b></td><td>Se han creado los flujos para mantenimiento, usando las herramientas para la automatización de la administración de la configuración del software y servicios de los sistemas desarrollados.</td><td><a href="#p2">2</a></td></tr><tr><td><b>7c)</b></td><td>Se han verificado los flujos para mantenimiento, probando que las acciones automatizadas generan los resultados esperados.</td><td><a href="#p3">3</a>, <a href="#p7">7</a></td></tr><tr><td><b>7d)</b></td><td>Se han aplicado reglas de seguridad digital, niveles de servicio y consumo definidas en el proyecto, como configuraciones dentro de las herramientas de despliegue, para parametrizar la ejecución de los contenedores.</td><td><a href="#p4">4</a>, <a href="#p7">7</a></td></tr><tr><td><b>7e)</b></td><td>Se han recogido en las herramientas de monitorización las métricas para elaborar informes de rendimiento y planificación (capacity plan), anticipar el crecimiento y facilitar la gestión de los recursos.</td><td><a href="#p5">5</a></td></tr><tr><td><b>7f)</b></td><td>Se ha redactado documentación sobre el uso de los despliegues de código e imágenes de contenedores, almacenándola en los repositorios de código.</td><td><a href="#p6">6</a></td></tr><tr><td><b>7g)</b></td><td>Se han incorporado en las herramientas desplegadas acciones automáticas basadas en eventos disparados por errores tales como fallos de trabajo y acceso y estado de finalización.</td><td><a href="#p6">6</a></td></tr></table></div>
+<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Puntos</th></tr><tr><td><b>7a)</b></td><td>Se han instalado herramientas de automatización y gestión de paquetes y dependencias en la infraestructura seleccionada.</td><td><a href="#p1">1</a>, <a href="#p7">7</a>, <a href="#p8">8</a></td></tr><tr><td><b>7b)</b></td><td>Se han creado los flujos para mantenimiento, usando las herramientas para la automatización de la administración de la configuración del software y servicios de los sistemas desarrollados.</td><td><a href="#p2">2</a></td></tr><tr><td><b>7c)</b></td><td>Se han verificado los flujos para mantenimiento, probando que las acciones automatizadas generan los resultados esperados.</td><td><a href="#p3">3</a>, <a href="#p7">7</a></td></tr><tr><td><b>7d)</b></td><td>Se han aplicado reglas de seguridad digital, niveles de servicio y consumo definidas en el proyecto, como configuraciones dentro de las herramientas de despliegue, para parametrizar la ejecución de los contenedores.</td><td><a href="#p4">4</a>, <a href="#p7">7</a></td></tr><tr><td><b>7e)</b></td><td>Se han recogido en las herramientas de monitorización las métricas para elaborar informes de rendimiento y planificación (capacity plan), anticipar el crecimiento y facilitar la gestión de los recursos.</td><td><a href="#p5">5</a></td></tr><tr><td><b>7f)</b></td><td>Se ha redactado documentación sobre el uso de los despliegues de código e imágenes de contenedores, almacenándola en los repositorios de código.</td><td><a href="#p6">6</a></td></tr><tr><td><b>7g)</b></td><td>Se han incorporado en las herramientas desplegadas acciones automáticas basadas en eventos disparados por errores tales como fallos de trabajo y acceso y estado de finalización.</td><td><a href="#p6">6</a></td></tr></table></div>
 <h3>Puntos de la unidad</h3>
-<div class="tabla"><table><tr><th>Nº</th><th>Punto</th><th>CE</th></tr><tr><td><a href="#p1">1</a></td><td>Ansible: instalar herramientas y dependencias en la infraestructura</td><td>a</td></tr><tr><td><a href="#p2">2</a></td><td>Flujos de mantenimiento y despliegue con roles</td><td>b</td></tr><tr><td><a href="#p3">3</a></td><td>Verificar que la automatización hace lo que debe</td><td>c</td></tr><tr><td><a href="#p4">4</a></td><td>Parametrizar los contenedores: seguridad, nivel de servicio y consumo</td><td>d</td></tr><tr><td><a href="#p5">5</a></td><td>Monitorización y capacity plan</td><td>e</td></tr><tr><td><a href="#p6">6</a></td><td>Acciones automáticas ante errores y documentación del despliegue</td><td>g, f</td></tr><tr><td><a href="#p7">7</a></td><td>Automatizar un servidor real en AWS</td><td>a, c, d</td></tr></table></div>
+<div class="tabla"><table><tr><th>Nº</th><th>Punto</th><th>CE</th></tr><tr><td><a href="#p1">1</a></td><td>Ansible: instalar herramientas y dependencias en la infraestructura</td><td>a</td></tr><tr><td><a href="#p2">2</a></td><td>Flujos de mantenimiento y despliegue con roles</td><td>b</td></tr><tr><td><a href="#p3">3</a></td><td>Verificar que la automatización hace lo que debe</td><td>c</td></tr><tr><td><a href="#p4">4</a></td><td>Parametrizar los contenedores: seguridad, nivel de servicio y consumo</td><td>d</td></tr><tr><td><a href="#p5">5</a></td><td>Monitorización y capacity plan</td><td>e</td></tr><tr><td><a href="#p6">6</a></td><td>Acciones automáticas ante errores y documentación del despliegue</td><td>g, f</td></tr><tr><td><a href="#p7">7</a></td><td>Automatizar un servidor real en AWS</td><td>a, c, d</td></tr><tr><td><a href="#p8">8</a></td><td>Otras tecnologías de contenedores: LXC y jails de FreeBSD</td><td>a</td></tr></table></div>
 <h3>Evaluación</h3>
 <p>La unidad pesa un <b>20 %</b> de la nota del módulo y se evalúa al <b>100 % con trabajo práctico</b>:</p>
 <div class="tabla"><table><tr><th>CE</th><th>Evidencia</th><th>Peso</th></tr>
@@ -1547,6 +1547,122 @@ ssh_args   = -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChec
 <li>¿Por qué la imagen oficial de nginx falla con <code>capabilities_drop: [ALL]</code> y la variante sin privilegios no?</li>
 <li>¿Por qué la página de inicio se monta en solo lectura si el contenedor ya tiene el sistema de ficheros en solo lectura?</li>
 </ol>
+</section><section class="panel" role="tabpanel" id="p-p8" aria-labelledby="tab-p8" hidden>
+<p class="meta">Unidad 7 · 8. Otros contenedores · 2 horas</p>
+<h2>Otras tecnologías de contenedores: LXC y jails de FreeBSD</h2>
+<p class="chips"><span class="ce" title="Se han instalado herramientas de automatización y gestión de paquetes y dependencias en la infraestructura seleccionada.">CE 7a</span></p>
+<h3>Objetivos del punto</h3>
+<ul>
+<li>Distinguir los contenedores de aplicación de los contenedores de sistema.</li>
+<li>Crear un contenedor de sistema con LXC (mediante Incus) en el portátil.</li>
+<li>Crear una jail en un servidor FreeBSD de AWS.</li>
+<li>Comparar Docker, LXC y las jails con la misma tarea y elegir la tecnología adecuada para cada situación.</li>
+</ul>
+
+<h3>1. Contenedores de aplicación y contenedores de sistema</h3>
+<p>Docker no inventó los contenedores. Las jails de FreeBSD existen desde el año 2000 y LXC, desde 2008. Docker nació en 2013 sobre las mismas piezas del núcleo de Linux que LXC (espacios de nombres y cgroups) y lo que cambió fue el enfoque: un contenedor por aplicación, construido desde una imagen inmutable. Todas las tecnologías comparten la idea básica, que es aislar procesos que <b>usan el núcleo del anfitrión</b>, sin emularlo como haría una máquina virtual. Se diferencian en qué se mete dentro.</p>
+<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 236" role="img" aria-label="Tipos de contenedores" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="10" width="220" height="216" rx="8" class="d-grupo-azul"/><text x="24" y="28" class="tt">Docker · contenedor de aplicación</text><rect x="32" y="44" width="180" height="70" rx="6" class="d-naranja"/><text x="122" y="68" class="t tb" text-anchor="middle" dominant-baseline="middle">nginx (PID 1)</text><text x="122" y="88" class="ts" text-anchor="middle" dominant-baseline="middle">solo la aplicación</text><rect x="32" y="128" width="180" height="40" rx="6" class="d-gris"/><text x="122" y="148" class="ts" text-anchor="middle" dominant-baseline="middle">bibliotecas mínimas</text><rect x="32" y="180" width="180" height="34" rx="6" class="d-azul"/><text x="122" y="197" class="t" text-anchor="middle" dominant-baseline="middle">Núcleo Linux</text><rect x="250" y="10" width="220" height="216" rx="8" class="d-grupo-azul"/><text x="262" y="28" class="tt">LXC · contenedor de sistema</text><rect x="270" y="44" width="180" height="70" rx="6" class="d-verde"/><text x="360" y="62" class="t tb" text-anchor="middle" dominant-baseline="middle">systemd (PID 1)</text><text x="360" y="82" class="ts" text-anchor="middle" dominant-baseline="middle">nginx, cron, ssh...</text><text x="360" y="100" class="ts" text-anchor="middle" dominant-baseline="middle">varios servicios</text><rect x="270" y="128" width="180" height="40" rx="6" class="d-gris"/><text x="360" y="148" class="ts" text-anchor="middle" dominant-baseline="middle">Ubuntu completo, con apt</text><rect x="270" y="180" width="180" height="34" rx="6" class="d-azul"/><text x="360" y="197" class="t" text-anchor="middle" dominant-baseline="middle">Núcleo Linux</text><rect x="488" y="10" width="220" height="216" rx="8" class="d-grupo-azul"/><text x="500" y="28" class="tt">Jail · contenedor de sistema</text><rect x="508" y="44" width="180" height="70" rx="6" class="d-verde"/><text x="598" y="62" class="t tb" text-anchor="middle" dominant-baseline="middle">/etc/rc</text><text x="598" y="82" class="ts" text-anchor="middle" dominant-baseline="middle">nginx, cron, ssh...</text><text x="598" y="100" class="ts" text-anchor="middle" dominant-baseline="middle">varios servicios</text><rect x="508" y="128" width="180" height="40" rx="6" class="d-gris"/><text x="598" y="148" class="ts" text-anchor="middle" dominant-baseline="middle">base de FreeBSD, con pkg</text><rect x="508" y="180" width="180" height="34" rx="6" class="d-morado"/><text x="598" y="197" class="t" text-anchor="middle" dominant-baseline="middle">Núcleo FreeBSD</text></svg></div><figcaption>Los tres comparten el núcleo del anfitrión. Un contenedor de aplicación lleva un proceso y un contenedor de sistema lleva un sistema operativo entero, salvo el núcleo.</figcaption></figure>
+<div class="tabla"><table>
+<tr><th></th><th>Docker</th><th>LXC (Incus)</th><th>Jails</th></tr>
+<tr><td>Tipo</td><td>De aplicación</td><td>De sistema</td><td>De sistema</td></tr>
+<tr><td>Anfitrión</td><td>Linux (en Windows y macOS, dentro de una máquina virtual Linux)</td><td>Linux</td><td>FreeBSD</td></tr>
+<tr><td>Primer proceso</td><td>La aplicación</td><td><code>systemd</code>, como en un servidor</td><td><code>/etc/rc</code>, como en un servidor</td></tr>
+<tr><td>Ciclo de vida</td><td>Efímero: se destruye y se recrea desde la imagen</td><td>Duradero: se actualiza dentro, como una máquina</td><td>Duradero: se actualiza dentro, como una máquina</td></tr>
+<tr><td>Uso típico</td><td>Microservicios, CI/CD, Kubernetes</td><td>Sustituir máquinas virtuales ligeras, entornos de desarrollo, Proxmox</td><td>Alojamiento y servicios en FreeBSD, por ejemplo en proveedores de hosting</td></tr>
+</table></div>
+<p>En el sector, Docker y Kubernetes dominan el despliegue de aplicaciones. LXC aparece sobre todo en infraestructura: Proxmox, por ejemplo, ofrece contenedores LXC además de máquinas virtuales. <b>Incus</b> es el gestor de LXC que mantiene hoy el proyecto Linux Containers (nació como continuación comunitaria de LXD). Las jails son la forma estándar de aislar servicios en FreeBSD.</p>
+
+<h3>2. LXC con Incus en el portátil</h3>
+<pre><code>sudo apt install -y incus            # Ubuntu 24.04 o posterior
+sudo adduser $USER incus-admin       # cerrar sesión y volver a entrar
+incus admin init --minimal           # almacenamiento y red por defecto (puente incusbr0)
+
+incus launch images:ubuntu/24.04 web # descarga la imagen y arranca el contenedor
+incus list                           # estado e IP del contenedor
+incus exec web -- bash               # una consola dentro, como root
+incus stop web &amp;&amp; incus delete web</code></pre>
+<p>Dentro hay un Ubuntu completo: <code>systemd</code>, <code>apt</code>, usuarios y servicios. Se instala nginx con <code>apt</code> igual que en un servidor y se abre desde el portátil con la IP que muestra <code>incus list</code>.</p>
+<div class="aviso"><p><b>Incus y Docker en el mismo equipo</b>: Docker pone a <code>DROP</code> la política de reenvío del cortafuegos y eso deja sin Internet a los contenedores de Incus. Si <code>apt update</code> no funciona dentro del contenedor, se permiten las conexiones del puente de Incus en la cadena de Docker:</p>
+<pre><code>sudo iptables -I DOCKER-USER -i incusbr0 -j ACCEPT
+sudo iptables -I DOCKER-USER -o incusbr0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT</code></pre></div>
+
+<h3>3. Jails en un servidor FreeBSD de AWS</h3>
+<p>Las jails solo existen en FreeBSD, así que se necesita un servidor FreeBSD. Se crea en el Learner Lab igual que el de Ubuntu del punto 7, cambiando solo la imagen: el proyecto FreeBSD publica imágenes oficiales para EC2 (en la consola, al lanzar la instancia, se buscan con «FreeBSD»). El usuario es <code>ec2-user</code> y se pasa a root con <code>su -</code>, que en estas imágenes no pide contraseña.</p>
+<p>Una jail es un directorio con un sistema FreeBSD base dentro y una entrada en <code>/etc/jail.conf</code>:</p>
+<pre><code># Sistema base de la misma versión que el anfitrión
+VERSION=$(freebsd-version -u | sed 's/-p[0-9]*$//')
+mkdir -p /usr/local/jails/web
+fetch -o /tmp/base.txz https://download.freebsd.org/releases/amd64/$VERSION/base.txz
+tar -xf /tmp/base.txz -C /usr/local/jails/web
+cp /etc/resolv.conf /usr/local/jails/web/etc/</code></pre>
+<p class="fichero">/etc/jail.conf</p>
+<pre><code>web {
+  path = "/usr/local/jails/web";
+  host.hostname = "web";
+  ip4 = inherit;                  # usa la red del anfitrión
+  mount.devfs;
+  exec.clean;
+  exec.start = "/bin/sh /etc/rc";
+  exec.stop  = "/bin/sh /etc/rc.shutdown";
+}</code></pre>
+<pre><code>service jail enable                # arrancar las jails con el sistema
+service jail start web
+jls                                # jails en marcha
+jexec web sh                       # una consola dentro de la jail
+jexec web env ASSUME_ALWAYS_YES=yes pkg install nginx
+jexec web sysrc nginx_enable=YES
+jexec web service nginx start</code></pre>
+<p>Con <code>ip4 = inherit</code>, la jail comparte la red del anfitrión, así que nginx responde en la IP pública del servidor. En producción, cada jail tendría su propia IP o su propia pila de red (VNET).</p>
+<div class="aviso"><p><b>Si la red del aula bloquea el puerto 22 de salida</b>, no se podrá entrar en el servidor FreeBSD (no tiene Session Manager). En ese caso, la parte de las jails se hace como demostración.</p></div>
+
+<h3>Actividades</h3>
+<div class="actividad">
+<h4>Actividad 1. Servidor web en un contenedor de sistema con Incus</h4>
+<p><b>Para qué</b>: ver por dentro un contenedor de sistema y en qué se diferencia de uno de Docker.</p>
+<p><b>Criterios de aceptación</b>:</p>
+<ul>
+<li>Incus está instalado e inicializado en el portátil.</li>
+<li>Hay un contenedor Ubuntu 24.04 con nginx instalado con <code>apt</code> y la página se ve desde el portátil con la IP del contenedor.</li>
+<li>Hay una tabla con estos datos del contenedor: el proceso con PID 1, el número de procesos en marcha, la versión del núcleo comparada con la del portátil, el tiempo que tarda en crear y arrancar un segundo contenedor (cuando la imagen ya está descargada) y el espacio que ocupa en disco.</li>
+</ul>
+<p>Responded: ¿por qué el núcleo del contenedor es el mismo que el del portátil? ¿Qué se puede hacer dentro de este contenedor que no tendría sentido en uno de Docker?</p>
+</div>
+<div class="actividad">
+<h4>Actividad 2. Servidor web en una jail de FreeBSD</h4>
+<p><b>Para qué</b>: usar la tecnología de contenedores de otro sistema operativo y comprobar que la idea es la misma.</p>
+<p><b>Criterios de aceptación</b>:</p>
+<ul>
+<li>Hay un servidor FreeBSD en el Learner Lab, con SSH abierto solo a la IP del aula y HTTP abierto a Internet.</li>
+<li>Hay una jail <code>web</code> con nginx en marcha, y la página se ve en el navegador con la IP pública del servidor.</li>
+<li>La misma tabla de la actividad 1, con los datos de la jail. El tiempo de arranque se mide con <code>time service jail start web</code>.</li>
+<li>Al acabar, el servidor está terminado.</li>
+</ul>
+<p>Responded: desde el anfitrión, <code>ps aux</code> muestra los procesos de la jail, pero desde la jail, ¿se ven los del anfitrión? ¿Qué os dice eso del aislamiento?</p>
+</div>
+<div class="actividad">
+<h4>Actividad 3. Comparativa de tecnologías de contenedores</h4>
+<p><b>Para qué</b>: decidir qué tecnología de contenedores conviene en cada situación de una empresa.</p>
+<p>Completad la tabla de las actividades 1 y 2 con una tercera columna para Docker, con un contenedor <code>nginx</code> en el portátil. Después, elegid la tecnología más adecuada para cada situación y justificadlo en dos o tres líneas:</p>
+<ul>
+<li>Una empresa quiere desplegar sus microservicios en Kubernetes, construyendo las imágenes en su pipeline de CI/CD.</li>
+<li>Un servidor antiguo con una aplicación web, una base de datos y tareas de <code>cron</code> se tiene que separar del resto de servicios de la máquina, sin rehacerlo.</li>
+<li>Un proveedor de alojamiento con servidores FreeBSD quiere que cada cliente tenga su propio entorno aislado.</li>
+<li>El equipo de desarrollo necesita entornos de pruebas que se comporten como un servidor Ubuntu completo, con <code>systemd</code>, pero mucho más ligeros que una máquina virtual.</li>
+</ul>
+<p class="entrega">Entrega en Aules: la tabla comparativa con los tres contenedores, las elecciones justificadas, capturas de las tres páginas web y las respuestas de las actividades 1 y 2.</p>
+</div>
+<details><summary>Preparación previa (profesor)</summary>
+<p>Probar antes en el Learner Lab que se puede lanzar la imagen de FreeBSD (se buscan las imágenes oficiales del proyecto FreeBSD en el catálogo de AMI) y que una <code>t3.micro</code> tiene memoria suficiente. Comprobar también que la versión de Ubuntu de los portátiles es la 24.04 o posterior: en versiones anteriores, Incus no está en los repositorios oficiales. La imagen de Ubuntu para Incus se descarga de <code>images.linuxcontainers.org</code>, que tiene que ser accesible desde la red del aula.</p>
+</details>
+
+<h3>Preguntas de repaso</h3>
+<ol>
+<li>¿Qué tienen en común Docker, LXC y las jails, y en qué se diferencian de una máquina virtual?</li>
+<li>¿Qué diferencia hay entre un contenedor de aplicación y uno de sistema?</li>
+<li>¿Se puede ejecutar una jail en Linux o un contenedor LXC en FreeBSD? ¿Por qué?</li>
+<li>¿Por qué un contenedor de sistema se actualiza por dentro y uno de Docker se recrea desde una imagen nueva?</li>
+<li>¿Qué hace <code>ip4 = inherit</code> en una jail y por qué no se usaría en producción?</li>
+</ol>
 </section><section class="panel" role="tabpanel" id="p-recursos" aria-labelledby="tab-recursos" hidden>
 <h2>Recursos y glosario</h2>
 <h3>Comandos de Ansible</h3>
@@ -1579,12 +1695,26 @@ ssh_args   = -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChec
 <tr><td>Imagen y versiones de nginx sin privilegios</td><td><a href="https://hub.docker.com/r/nginxinc/nginx-unprivileged">hub.docker.com/r/nginxinc/nginx-unprivileged</a></td></tr>
 </table></div>
 
+<h3>LXC (Incus) y jails</h3>
+<div class="tabla"><table><tr><th>Para qué</th><th>Incus</th><th>Jails de FreeBSD</th></tr>
+<tr><td>Listar contenedores</td><td><code>incus list</code></td><td><code>jls</code></td></tr>
+<tr><td>Imágenes o sistemas base disponibles</td><td><code>incus image list images: ubuntu</code></td><td><code>https://download.freebsd.org/releases/amd64/</code></td></tr>
+<tr><td>Crear y arrancar</td><td><code>incus launch images:ubuntu/24.04 &lt;nombre&gt;</code></td><td>Extraer <code>base.txz</code>, añadirla a <code>/etc/jail.conf</code> y <code>service jail start &lt;nombre&gt;</code></td></tr>
+<tr><td>Ejecutar una orden dentro</td><td><code>incus exec &lt;nombre&gt; -- &lt;orden&gt;</code></td><td><code>jexec &lt;nombre&gt; &lt;orden&gt;</code></td></tr>
+<tr><td>Información y consumo</td><td><code>incus info &lt;nombre&gt;</code></td><td><code>jls -v</code> · <code>du -sh /usr/local/jails/&lt;nombre&gt;</code></td></tr>
+<tr><td>Parar y borrar</td><td><code>incus stop &lt;nombre&gt;</code> · <code>incus delete &lt;nombre&gt;</code></td><td><code>service jail stop &lt;nombre&gt;</code> · borrar su directorio (antes, <code>chflags -R noschg</code>)</td></tr>
+<tr><td>Instalar paquetes dentro</td><td><code>apt install</code></td><td><code>pkg install</code></td></tr>
+<tr><td>Arrancar un servicio dentro</td><td><code>systemctl enable --now nginx</code></td><td><code>sysrc nginx_enable=YES</code> · <code>service nginx start</code></td></tr>
+<tr><td>Medir el tiempo de una orden</td><td colspan="2"><code>time &lt;orden&gt;</code></td></tr>
+</table></div>
+
 <h3>Referencias</h3>
 <ul><li>Documentación de Ansible: <a href="https://docs.ansible.com/">docs.ansible.com</a> y colección <a href="https://docs.ansible.com/ansible/latest/collections/community/docker/">community.docker</a></li>
 <li>Referencia de <code>docker run</code> (límites de recursos y seguridad): <a href="https://docs.docker.com/engine/containers/resource_constraints/">docs.docker.com</a></li>
 <li>Prometheus, cAdvisor y Grafana: <a href="https://prometheus.io/docs/">prometheus.io</a>, <a href="https://github.com/google/cadvisor">cAdvisor</a>, <a href="https://grafana.com/docs/">grafana.com</a></li>
 <li>Módulo <code>docker_container</code>: <a href="https://docs.ansible.com/ansible/latest/collections/community/docker/docker_container_module.html">docs.ansible.com</a></li>
 <li>Conexión SSH de Ansible: <a href="https://docs.ansible.com/ansible/latest/inventory_guide/connection_details.html">docs.ansible.com</a></li>
+<li>Incus: <a href="https://linuxcontainers.org/incus/docs/main/">linuxcontainers.org</a> · Jails en el FreeBSD Handbook: <a href="https://docs.freebsd.org/en/books/handbook/jails/">docs.freebsd.org</a></li>
 <li>Anotaciones OCI para imágenes: <a href="https://github.com/opencontainers/image-spec/blob/main/annotations.md">opencontainers/image-spec</a></li></ul>
 <h3>Glosario</h3>
 <div class="tabla"><table><tr><th>Término</th><th>Significado</th></tr>
