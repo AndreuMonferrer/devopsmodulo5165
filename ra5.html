@@ -71,6 +71,7 @@ podman (CLI) ──────────────────────�
 <div class="actividad">
 <h4>Actividad 1. Boletín de prácticas con las herramientas del despliegue</h4>
 <p><b>Para qué</b>: comprobar en el portátil cómo funciona cada herramienta de la cadena, en lugar de solo leerlo.</p>
+<p class="pdf"><a href="assets/ra5/boletin-punto1.pdf" download>Descargar el boletín en PDF</a> (incluye la chuleta de órdenes).</p>
 <p>Todo se hace con la aplicación <a href="assets/ra5/cita-previa-app.zip">cita-previa-app.zip</a> (pestaña Recursos). Las órdenes que necesitáis están en la tabla <a href="#recursos">Docker, Podman, registro y Compose</a> de la pestaña Recursos. Si Docker no está instalado: <code>sudo apt install docker.io</code>, añadid vuestro usuario al grupo <code>docker</code> y volved a entrar en la sesión.</p>
 <ol class="casos">
 <li><b>Construir y ejecutar.</b> Construid la imagen <code>cita-previa-app:0.1</code>, ejecutadla publicando el puerto 8000 y comprobad que <code>/salud</code> responde. Anotad cuántas capas tiene y qué instrucción del Dockerfile genera la más grande. Cambiad una línea de <code>app.py</code> y volved a construir: ¿qué capas se reutilizan y por qué?</li>
@@ -79,6 +80,7 @@ podman (CLI) ──────────────────────�
 <li><b>Un registro propio.</b> Arrancad un registro local en el puerto 5000 con la imagen oficial <code>registry:2</code>. Publicad en él la imagen como <code>1.0.0</code> y anotad su digest. Construid otra versión con un cambio, publicadla con la misma etiqueta <code>1.0.0</code> y descargad la imagen por etiqueta y por digest. ¿Cuál de las dos descargas os da la imagen original?</li>
 <li><b>Varios contenedores.</b> Escribid un <code>compose.yaml</code> que arranque la aplicación (construida desde el Dockerfile) y una base de datos <code>postgres:16-alpine</code> con un volumen para sus datos, y que haga que la aplicación espere a que la base de datos esté sana. Arrancadlo todo con una sola orden, comprobad que la red y el volumen se han creado y paradlo sin perder los datos.</li>
 </ol>
+<p class="entrega">Entrega en Aules: las respuestas de cada ejercicio con la salida de las órdenes que las justifican y el <code>compose.yaml</code>.</p>
 </div>
 <div class="actividad">
 <h4>Actividad 2. Selección de herramientas según las necesidades de un equipo</h4>
@@ -92,7 +94,7 @@ podman (CLI) ──────────────────────�
 <li><b>Guardia</b>: «El sábado se cayó uno de los 12 servidores de producción y la aplicación estuvo caída hasta que alguien levantó los contenedores a mano en otro.»</li>
 <li><b>Operaciones</b>: «Alguien cambió a mano un despliegue del clúster y nadie sabe qué hay en producción. Lo desplegado tiene que ser siempre lo que hay en la rama <code>main</code>.»</li>
 </ol>
-<p class="entrega">Entrega en Aules: las respuestas del boletín con la salida de las órdenes que las justifican, el <code>compose.yaml</code> y la tabla de la actividad 2.</p>
+<p class="entrega">Entrega en Aules: la tabla de los tickets.</p>
 </div>
 </section><section class="panel" role="tabpanel" id="p-p2" aria-labelledby="tab-p2" hidden>
 <p class="meta">Unidad 5 · 2. Calidad y seguridad · 2 horas</p>
