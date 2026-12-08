@@ -84,80 +84,58 @@
 <h3>Actividades</h3>
 <div class="actividad">
 <h4>Actividad 1. La misma web, tres modelos</h4>
-<p><b>Para qué</b>: comprobar con vuestro propio portátil qué tenéis que hacer vosotros y qué hace el proveedor en IaaS, PaaS y serverless, publicando la misma página de las tres formas.</p>
-<p>Individual. Antes de empezar necesitáis:</p>
-<ul>
-<li>Docker instalado en el portátil. Si un comando de Docker da error de permisos, ponedle <code>sudo</code> delante.</li>
-<li>Una cuenta de GitHub.</li>
-<li>Firefox.</li>
-</ul>
-<p><b>Preparación.</b> Cread en vuestra carpeta personal un archivo <code>index.html</code> con este contenido, cambiando el nombre por el vuestro:</p>
+<p><b>Para qué</b>: ver qué hacéis vosotros y qué hace el proveedor en IaaS, PaaS y serverless, publicando la misma página de las tres formas.</p>
+<p class="pdf"><a href="assets/ra4/actividad1.pdf" download>Descargar la actividad en PDF</a> (incluye los comandos de Docker).</p>
+<p>Necesitáis Docker, una cuenta de GitHub y Firefox. Cread un archivo <code>index.html</code> con vuestro nombre:</p>
 <pre><code>&lt;!DOCTYPE html&gt;
-&lt;html&gt;
-  &lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Mi web&lt;/title&gt;&lt;/head&gt;
-  &lt;body&gt;
-    &lt;h1&gt;Web de Nombre Apellido&lt;/h1&gt;
-    &lt;p&gt;Esta página se publica con tres modelos de servicio distintos.&lt;/p&gt;
-  &lt;/body&gt;
-&lt;/html&gt;</code></pre>
+&lt;html&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Mi web&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;&lt;h1&gt;Web de Nombre Apellido&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;</code></pre>
 
-<p><b>Parte A. IaaS: lo gestionáis todo vosotros</b></p>
-<p>En IaaS el proveedor os da una máquina con el sistema operativo instalado y todo lo demás es cosa vuestra. Lo simuláis con un contenedor Ubuntu vacío en el portátil. No es una nube, pero el trabajo que hacéis es el mismo que en una máquina virtual de Amazon EC2.</p>
-<p>Publicad vuestra página de forma que cumpla estos requisitos:</p>
+<p><b>A. IaaS: un Ubuntu vacío que montáis vosotros</b></p>
 <ul>
-<li>Se ejecuta en un contenedor llamado <code>iaas</code> creado a partir de la imagen <code>ubuntu</code>, sin ningún software añadido de partida.</li>
-<li>El servidor web es nginx, instalado por vosotros dentro del contenedor.</li>
-<li>La página que sirve nginx es vuestro <code>index.html</code>, en la carpeta <code>/var/www/html</code> del contenedor.</li>
-<li>Se ve en Firefox entrando en <code>http://localhost:8080</code> desde el portátil.</li>
+<li>Un contenedor <code>iaas</code> creado desde la imagen <code>ubuntu</code>.</li>
+<li>Dentro, nginx instalado por vosotros y vuestro <code>index.html</code> en <code>/var/www/html</code>.</li>
+<li>Comprobad que se ve en <code>http://localhost:8080</code>.</li>
 </ul>
-<p>En la pestaña <a href="#recursos">Recursos</a> tenéis los comandos básicos de Docker. Buscad los que necesitáis y adaptadlos a lo que pide esta parte.</p>
 
-<p><b>Parte B. PaaS: subís la página y la plataforma la sirve</b></p>
-<p>GitHub Pages solo publica páginas estáticas, así que es un PaaS muy sencillo. Aun así, la idea es la misma que en AWS Elastic Beanstalk o Azure App Service: vosotros aportáis el contenido y la plataforma se encarga de servirlo.</p>
-<p>Publicad vuestro <code>index.html</code> con GitHub Pages en un repositorio público llamado <code>web-paas</code>. Al acabar tenéis que tener una URL pública en la que se vea vuestra página.</p>
+<p><b>B. PaaS: subís la página y la plataforma la sirve</b></p>
+<ul>
+<li>Un repositorio público <code>web-paas</code> con vuestro <code>index.html</code>.</li>
+<li>GitHub Pages activado.</li>
+<li>Comprobad que se ve en vuestra URL pública.</li>
+</ul>
 
-<p><b>Parte C. Serverless: solo escribís la función</b></p>
-<p>En serverless no hay servidor que instalar ni que arrancar: escribís una función que se ejecuta cada vez que llega una petición y devuelve la respuesta. Usaréis el Playground de Cloudflare Workers, que funciona en el navegador y no necesita cuenta.</p>
-<ol class="pasos">
-<li>Abrid <code>https://workers.cloudflare.com/playground</code> en Firefox.</li>
-<li>En el archivo principal (<code>index.js</code>), borrad todo el código y pegad este. Entre las comillas invertidas va el contenido de vuestro <code>index.html</code>:
+<p><b>C. Serverless: solo escribís la función</b></p>
+<ul>
+<li>Abrid <code>https://workers.cloudflare.com/playground</code> (no hace falta cuenta).</li>
+<li>En <code>index.js</code>, borrad todo y pegad esto, con vuestro HTML entre las comillas invertidas:
 <pre><code>export default {
   fetch(request) {
-    const html = `aquí va el contenido de vuestro index.html`
-    return new Response(html, {
-      headers: { "content-type": "text/html" }
-    })
+    const html = `aquí va vuestro HTML`
+    return new Response(html, { headers: { "content-type": "text/html" } })
   }
 }</code></pre></li>
-<li>Comprobad en la vista previa de la derecha que aparece vuestra página.</li>
-<li>Pulsad <i>Copy Link</i> para obtener el enlace de lo que habéis hecho.</li>
-</ol>
-
-<p><b>Parte D. Publicar un cambio</b></p>
-<p>Cambiad el título por <i>Web de Nombre Apellido · versión 2</i> y volved a publicarlo con los tres modelos:</p>
-<ul>
-<li><b>IaaS</b>: haced que el contenedor sirva la página nueva y comprobadlo en <code>localhost:8080</code>.</li>
-<li><b>PaaS</b>: actualizad la página en el repositorio <code>web-paas</code> y comprobadlo en vuestra URL.</li>
-<li><b>Serverless</b>: cambiad el título dentro de la función y mirad la vista previa.</li>
+<li>Comprobad la vista previa y guardad el enlace con <i>Copy Link</i>.</li>
 </ul>
-<p>Cuando acabéis, podéis parar el contenedor con <code>docker stop iaas</code>.</p>
 
-<p><b>Parte E. Comparar los tres modelos</b></p>
-<p>Completad esta tabla con lo que habéis hecho:</p>
+<p><b>D. Publicar un cambio</b></p>
+<p>Cambiad el título a <i>Web de Nombre Apellido · versión 2</i> y publicadlo en los tres modelos.</p>
+
+<p><b>E. Comparar</b></p>
 <div class="tabla"><table>
-<tr><th>Pregunta</th><th>IaaS</th><th>PaaS</th><th>Serverless</th></tr>
+<tr><th></th><th>IaaS</th><th>PaaS</th><th>Serverless</th></tr>
 <tr><td>¿Habéis instalado software?</td><td></td><td></td><td></td></tr>
-<tr><td>¿Habéis arrancado o configurado un servidor?</td><td></td><td></td><td></td></tr>
-<tr><td>¿Qué habéis tenido que subir o escribir?</td><td></td><td></td><td></td></tr>
-<tr><td>¿Qué habéis hecho para publicar el cambio?</td><td></td><td></td><td></td></tr>
-<tr><td>¿Quién se encarga del sistema operativo y de sus parches de seguridad?</td><td></td><td></td><td></td></tr>
+<tr><td>¿Habéis configurado un servidor?</td><td></td><td></td><td></td></tr>
+<tr><td>¿Qué habéis subido o escrito?</td><td></td><td></td><td></td></tr>
+<tr><td>¿Cómo habéis publicado el cambio?</td><td></td><td></td><td></td></tr>
+<tr><td>¿Quién parchea el sistema operativo?</td><td></td><td></td><td></td></tr>
 </table></div>
-<p>Después, responded relacionando lo que habéis hecho con la teoría del punto:</p>
-<ol class="casos">
-<li>Mañana se publica una vulnerabilidad grave en nginx. ¿Qué tendríais que hacer en cada uno de los tres modelos? ¿Quién se encarga de corregirla en cada caso?</li>
-<li>Vuestra web pasa de 10 visitas al día a 100.000. ¿Qué tendríais que hacer en cada modelo para que aguante?</li>
-<li>En una empresa, cada cambio de la página se publicaría solo al fusionarlo en <code>main</code>. ¿Qué tendría que hacer el pipeline en cada uno de los tres modelos?</li>
-</ol>
+<ul>
+<li>Sale una vulnerabilidad grave en nginx. ¿Quién la corrige en cada modelo?</li>
+<li>La web pasa de 10 visitas al día a 100.000. ¿Qué haríais en cada modelo?</li>
+<li>Si el cambio se publicara solo al fusionar en <code>main</code>, ¿qué haría el pipeline en cada modelo?</li>
+</ul>
+<p class="entrega">Entrega en Aules: una captura de la parte A, los enlaces de las partes B y C, la tabla y las respuestas.</p>
 </div>
 </section><section class="panel" role="tabpanel" id="p-p2" aria-labelledby="tab-p2" hidden>
 <p class="meta">Unidad 4 · 2. Comparativa · 2 horas</p>
@@ -234,7 +212,7 @@
 <li>¿Qué pieza dejaría de funcionar si GitHub se cae una mañana? ¿Y cuál seguiría funcionando? ¿Qué haríais para reducir ese riesgo?</li>
 <li>Si la aplicación pasara a tener tráfico alto y constante las 24 horas, ¿mantendríais el mismo modelo para ella? ¿Por qué?</li>
 </ul>
-<p class="entrega">Entrega en Aules: de la actividad 1, la captura de la parte A, los enlaces de las partes B y C, la tabla y las respuestas. De la actividad 2, la tabla y las respuestas.</p>
+<p class="entrega">Entrega en Aules: la tabla y las respuestas.</p>
 </div>
 <div class="nota"><p><b>Para cerrar la unidad.</b> Kahoot de repaso de los dos puntos. Si os sobra tiempo, el cuestionario de práctica de la unidad en Aules os sirve para preparar el examen.</p></div>
 </section><section class="panel" role="tabpanel" id="p-recursos" aria-labelledby="tab-recursos" hidden>
