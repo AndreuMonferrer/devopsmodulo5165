@@ -12,7 +12,7 @@
 <p class="meta">Unidad 4 de 7 · 2 puntos · 4 horas · 7 y 11 dic</p>
 <h2>Resultado de aprendizaje 4</h2>
 <p class="ra-texto">Reconoce los principales modelos de servicio en la arquitectura de nube en función de los recursos requeridos para alcanzar objetivos y necesidades a cubrir.</p>
-<p>Los modelos de despliegue (unidad 3) dicen dónde está la nube y de quién es. Los modelos de servicio dicen qué parte de la pila te da hecha el proveedor y qué parte gestionas tú. En el primer punto vemos los cuatro modelos (SaaS, PaaS, IaaS y serverless) con la misma pregunta de fondo: quién gestiona cada capa. En el segundo los comparamos y elegimos el modelo adecuado para cada pieza de un sistema real.</p>
+<p>Los modelos de despliegue (unidad 3) dicen dónde está la nube y de quién es. Los modelos de servicio dicen qué parte de la pila te da hecha el proveedor y qué parte gestionas tú. En el primer punto vemos los cuatro modelos (SaaS, PaaS, IaaS y serverless) con la misma pregunta de fondo: quién gestiona cada capa. En el segundo los comparamos y elegimos el modelo adecuado para cada pieza de la plataforma de un equipo DevOps.</p>
 <h3>Criterios de evaluación</h3>
 <div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Punto</th></tr><tr><td><b>4a)</b></td><td>Se ha descrito el software como servicio (SaaS), identificando su estructura y explicando su funcionamiento.</td><td><a href="#p1">1</a></td></tr><tr><td><b>4b)</b></td><td>Se ha descrito la Plataforma como servicio (PaaS), identificando su estructura y explicando su funcionamiento.</td><td><a href="#p1">1</a></td></tr><tr><td><b>4c)</b></td><td>Se ha descrito la Infraestructura como servicio (IaaS), identificando su estructura y explicando su funcionamiento.</td><td><a href="#p1">1</a></td></tr><tr><td><b>4d)</b></td><td>Se ha descrito el servicio de arquitectura sin servidor (Serverless), identificando su estructura y explicando su funcionamiento.</td><td><a href="#p1">1</a></td></tr><tr><td><b>4e)</b></td><td>Se han comparado los principales servicios en la arquitectura de nube, identificando el alcance de cada uno de ellos.</td><td><a href="#p2">2</a></td></tr></table></div>
 <h3>Puntos de la unidad</h3>
@@ -25,14 +25,14 @@
 <p class="chips"><span class="ce" title="Se ha descrito el software como servicio (SaaS), identificando su estructura y explicando su funcionamiento.">CE 4a</span><span class="ce" title="Se ha descrito la Plataforma como servicio (PaaS), identificando su estructura y explicando su funcionamiento.">CE 4b</span><span class="ce" title="Se ha descrito la Infraestructura como servicio (IaaS), identificando su estructura y explicando su funcionamiento.">CE 4c</span><span class="ce" title="Se ha descrito el servicio de arquitectura sin servidor (Serverless), identificando su estructura y explicando su funcionamiento.">CE 4d</span></p>
 <h3>Objetivos del punto</h3>
 <ul>
-<li>Situar los modelos de servicio en la pila y relacionarlos con lo que gestiona el cliente y lo que gestiona el proveedor.</li>
-<li>Describir la estructura y el funcionamiento del SaaS, el PaaS, el IaaS y el serverless.</li>
-<li>Reconocer el modelo de servicio de servicios reales.</li>
+<li>Situar los modelos de servicio en la pila y saber qué capas gestiona el equipo y cuáles el proveedor.</li>
+<li>Describir la estructura y el funcionamiento del IaaS, el PaaS, el serverless y el SaaS.</li>
+<li>Reconocer qué trabajo de DevOps exige cada modelo: qué se automatiza, qué se opera y qué se protege.</li>
 <li>Comprobar en la práctica qué cambia entre IaaS, PaaS y serverless publicando una misma web.</li>
 </ul>
 
 <h3>1. Quién gestiona cada capa</h3>
-<p>El NIST define tres modelos de servicio: <b>SaaS</b>, <b>PaaS</b> e <b>IaaS</b>. A ellos se ha añadido el <b>serverless</b> (a veces llamado FaaS, funciones como servicio). Todos se distinguen con una sola pregunta: <b>qué capas de la pila gestiona el proveedor y cuáles el cliente</b>.</p>
+<p>Los modelos de servicio se distinguen con una sola pregunta: <b>qué capas de la pila gestiona el proveedor y cuáles el equipo que despliega</b>. Para un DevOps es la pregunta clave, porque todo lo que queda en el lado del cliente es trabajo suyo: automatizarlo, mantenerlo y protegerlo.</p>
 <div class="tabla"><table>
 <tr><th>Capa</th><th>On premise</th><th>IaaS</th><th>PaaS</th><th>Serverless (FaaS)</th><th>SaaS</th></tr>
 <tr><td>Datos y usuarios</td><td>Cliente</td><td>Cliente</td><td>Cliente</td><td>Cliente</td><td>Cliente</td></tr>
@@ -43,47 +43,42 @@
 <tr><td>Servidores, almacenamiento, red</td><td>Cliente</td><td><b>Proveedor</b></td><td><b>Proveedor</b></td><td><b>Proveedor</b></td><td><b>Proveedor</b></td></tr>
 </table></div>
 <figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 392" role="img" aria-label="Responsabilidad compartida" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-modelos_servicio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><text x="76.0" y="21.0" class="t tb" text-anchor="middle" dominant-baseline="middle">On premise</text><rect x="12.0" y="38.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="76.0" y="58.0" class="t" text-anchor="middle" dominant-baseline="middle">Datos y usuarios</text><rect x="12.0" y="82.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="76.0" y="102.0" class="t" text-anchor="middle" dominant-baseline="middle">Aplicación</text><rect x="12.0" y="126.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="76.0" y="138.0" class="t" text-anchor="middle" dominant-baseline="middle">Entorno de</text><text x="76.0" y="154.0" class="t" text-anchor="middle" dominant-baseline="middle">ejecución</text><rect x="12.0" y="170.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="76.0" y="182.0" class="t" text-anchor="middle" dominant-baseline="middle">Sistema</text><text x="76.0" y="198.0" class="t" text-anchor="middle" dominant-baseline="middle">operativo</text><rect x="12.0" y="214.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="76.0" y="234.0" class="t" text-anchor="middle" dominant-baseline="middle">Virtualización</text><rect x="12.0" y="258.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="76.0" y="278.0" class="t" text-anchor="middle" dominant-baseline="middle">Servidores y red</text><rect x="12.0" y="302.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="76.0" y="322.0" class="t" text-anchor="middle" dominant-baseline="middle">CPD</text><text x="218.0" y="21.0" class="t tb" text-anchor="middle" dominant-baseline="middle">IaaS</text><rect x="154.0" y="38.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="218.0" y="58.0" class="t" text-anchor="middle" dominant-baseline="middle">Datos y usuarios</text><rect x="154.0" y="82.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="218.0" y="102.0" class="t" text-anchor="middle" dominant-baseline="middle">Aplicación</text><rect x="154.0" y="126.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="218.0" y="138.0" class="t" text-anchor="middle" dominant-baseline="middle">Entorno de</text><text x="218.0" y="154.0" class="t" text-anchor="middle" dominant-baseline="middle">ejecución</text><rect x="154.0" y="170.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="218.0" y="182.0" class="t" text-anchor="middle" dominant-baseline="middle">Sistema</text><text x="218.0" y="198.0" class="t" text-anchor="middle" dominant-baseline="middle">operativo</text><rect x="154.0" y="214.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="218.0" y="234.0" class="t" text-anchor="middle" dominant-baseline="middle">Virtualización</text><rect x="154.0" y="258.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="218.0" y="278.0" class="t" text-anchor="middle" dominant-baseline="middle">Servidores y red</text><rect x="154.0" y="302.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="218.0" y="322.0" class="t" text-anchor="middle" dominant-baseline="middle">CPD</text><text x="360.0" y="21.0" class="t tb" text-anchor="middle" dominant-baseline="middle">PaaS</text><rect x="296.0" y="38.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="360.0" y="58.0" class="t" text-anchor="middle" dominant-baseline="middle">Datos y usuarios</text><rect x="296.0" y="82.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="360.0" y="102.0" class="t" text-anchor="middle" dominant-baseline="middle">Aplicación</text><rect x="296.0" y="126.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="360.0" y="138.0" class="t" text-anchor="middle" dominant-baseline="middle">Entorno de</text><text x="360.0" y="154.0" class="t" text-anchor="middle" dominant-baseline="middle">ejecución</text><rect x="296.0" y="170.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="360.0" y="182.0" class="t" text-anchor="middle" dominant-baseline="middle">Sistema</text><text x="360.0" y="198.0" class="t" text-anchor="middle" dominant-baseline="middle">operativo</text><rect x="296.0" y="214.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="360.0" y="234.0" class="t" text-anchor="middle" dominant-baseline="middle">Virtualización</text><rect x="296.0" y="258.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="360.0" y="278.0" class="t" text-anchor="middle" dominant-baseline="middle">Servidores y red</text><rect x="296.0" y="302.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="360.0" y="322.0" class="t" text-anchor="middle" dominant-baseline="middle">CPD</text><text x="502.0" y="21.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Serverless</text><rect x="438.0" y="38.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="502.0" y="58.0" class="t" text-anchor="middle" dominant-baseline="middle">Datos y usuarios</text><rect x="438.0" y="82.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="502.0" y="102.0" class="t" text-anchor="middle" dominant-baseline="middle">Aplicación</text><rect x="438.0" y="126.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="502.0" y="138.0" class="t" text-anchor="middle" dominant-baseline="middle">Entorno de</text><text x="502.0" y="154.0" class="t" text-anchor="middle" dominant-baseline="middle">ejecución</text><rect x="438.0" y="170.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="502.0" y="182.0" class="t" text-anchor="middle" dominant-baseline="middle">Sistema</text><text x="502.0" y="198.0" class="t" text-anchor="middle" dominant-baseline="middle">operativo</text><rect x="438.0" y="214.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="502.0" y="234.0" class="t" text-anchor="middle" dominant-baseline="middle">Virtualización</text><rect x="438.0" y="258.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="502.0" y="278.0" class="t" text-anchor="middle" dominant-baseline="middle">Servidores y red</text><rect x="438.0" y="302.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="502.0" y="322.0" class="t" text-anchor="middle" dominant-baseline="middle">CPD</text><text x="644.0" y="21.0" class="t tb" text-anchor="middle" dominant-baseline="middle">SaaS</text><rect x="580.0" y="38.0" width="128.0" height="40.0" rx="6" class="d-naranja"/><text x="644.0" y="58.0" class="t" text-anchor="middle" dominant-baseline="middle">Datos y usuarios</text><rect x="580.0" y="82.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="644.0" y="102.0" class="t" text-anchor="middle" dominant-baseline="middle">Aplicación</text><rect x="580.0" y="126.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="644.0" y="138.0" class="t" text-anchor="middle" dominant-baseline="middle">Entorno de</text><text x="644.0" y="154.0" class="t" text-anchor="middle" dominant-baseline="middle">ejecución</text><rect x="580.0" y="170.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="644.0" y="182.0" class="t" text-anchor="middle" dominant-baseline="middle">Sistema</text><text x="644.0" y="198.0" class="t" text-anchor="middle" dominant-baseline="middle">operativo</text><rect x="580.0" y="214.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="644.0" y="234.0" class="t" text-anchor="middle" dominant-baseline="middle">Virtualización</text><rect x="580.0" y="258.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="644.0" y="278.0" class="t" text-anchor="middle" dominant-baseline="middle">Servidores y red</text><rect x="580.0" y="302.0" width="128.0" height="40.0" rx="6" class="d-azul"/><text x="644.0" y="322.0" class="t" text-anchor="middle" dominant-baseline="middle">CPD</text><rect x="14" y="365" width="14" height="14" rx="3" class="d-naranja"/><text x="34" y="372" class="ts" dominant-baseline="middle">lo gestiona el cliente</text><rect x="186.6" y="365" width="14" height="14" rx="3" class="d-azul"/><text x="206.6" y="372" class="ts" dominant-baseline="middle">lo gestiona el proveedor</text></svg></div><figcaption>Qué gestiona el cliente y qué el proveedor en cada modelo de servicio. Hacia la derecha, menos trabajo y menos control.</figcaption></figure>
-<p>Una analogía muy usada es la de la pizza: on premise es hacerla en casa desde cero. IaaS es comprar la base y cocinarla en tu horno. PaaS es pedirla a domicilio y ponerla tú en la mesa. SaaS es ir a la pizzería. Cuanto más a la derecha de la tabla, <b>menos trabajo y menos control</b>.</p>
-<p>Las capas que gestiona el cliente son también las que tiene que asegurar. Es el <b>modelo de responsabilidad compartida</b>: en IaaS los parches del sistema operativo son cosa del cliente, en PaaS y serverless los aplica el proveedor, y en SaaS el cliente solo responde de sus datos, sus usuarios y su configuración.</p>
+<p>Es el <b>modelo de responsabilidad compartida</b>: las capas que gestiona el cliente son también las que tiene que asegurar. Si mañana se publica una vulnerabilidad en OpenSSL, en IaaS la parchea el equipo en cada máquina, en PaaS y serverless la parchea el proveedor, y en SaaS el equipo solo responde de sus usuarios, sus permisos y sus datos.</p>
 
 <h3>2. IaaS: infraestructura como servicio</h3>
-<p>El proveedor ofrece <b>máquinas virtuales, discos y redes</b>, y el cliente monta encima todo lo demás. Es lo más parecido a tener servidores propios, pero sin comprar hardware ni gestionar el CPD.</p>
+<p>El proveedor ofrece <b>máquinas virtuales, discos y redes</b>, y el equipo monta encima todo lo demás. Es el modelo con más control y más trabajo.</p>
 <ul>
-<li><b>Estructura</b>: cómputo (máquinas virtuales de distintas familias y tamaños), almacenamiento (de bloque, de objetos, de ficheros) y red (redes virtuales, subredes, grupos de seguridad, balanceadores). Son los componentes que vimos en la unidad 2.</li>
-<li><b>Funcionamiento</b>: el cliente lanza una máquina a partir de una imagen, elige su tamaño y su red, entra por SSH y a partir de ahí la administra: instala el software, aplica parches, configura el cortafuegos, hace copias. Para crecer puede cambiar a una máquina más grande (escalado vertical) o añadir más máquinas detrás de un balanceador (escalado horizontal).</li>
-<li><b>Se paga</b> por el tiempo que los recursos están encendidos o reservados.</li>
-<li><b>Claves técnicas</b>: la alta disponibilidad la diseña el cliente (varias máquinas en varias zonas de disponibilidad, detrás de un balanceador). El autoescalado se basa en una plantilla de lanzamiento y en comprobaciones de salud que sustituyen las máquinas que fallan. En lugar de parchear máquinas en marcha (infraestructura <b>mutable</b>), lo habitual es preparar una imagen nueva y sustituirlas (infraestructura <b>inmutable</b>), lo que evita que cada servidor acabe siendo distinto.</li>
+<li><b>Estructura</b>: cómputo (máquinas virtuales creadas desde una imagen), almacenamiento (de bloque, de objetos y de ficheros) y red (redes virtuales, subredes, grupos de seguridad y balanceadores), los componentes de la unidad 2.</li>
+<li><b>Funcionamiento</b>: se lanza una máquina a partir de una imagen, con un tamaño y una red, y desde ahí se administra como un servidor propio: software, parches, cortafuegos y copias. Para crecer, una máquina más grande (escalado vertical) o más máquinas detrás de un balanceador (escalado horizontal).</li>
+<li><b>Qué hace el DevOps</b>: crea la infraestructura con código (<b>Terraform</b>, unidad 6) y configura las máquinas con <b>Ansible</b> (unidad 7), nunca a mano. Diseña la alta disponibilidad con varias máquinas en varias zonas detrás de un balanceador, y el autoescalado con una plantilla de lanzamiento y comprobaciones de salud que sustituyen las máquinas que fallan. En lugar de parchear máquinas en marcha (infraestructura <b>mutable</b>), prepara una imagen nueva y las sustituye (infraestructura <b>inmutable</b>), así ningún servidor acaba siendo distinto de los demás.</li>
 <li><b>Ejemplos</b>: Amazon EC2, Azure Virtual Machines, Google Compute Engine.</li>
 </ul>
 
 <h3>3. PaaS: plataforma como servicio</h3>
-<p>El proveedor ofrece una <b>plataforma lista para ejecutar aplicaciones</b>. El cliente aporta el código (o una imagen de contenedor) y la configuración, y no ve ni administra las máquinas ni el sistema operativo.</p>
+<p>El proveedor ofrece una <b>plataforma lista para ejecutar aplicaciones</b>. El equipo aporta el código (o una imagen de contenedor) y la configuración, y no ve las máquinas ni el sistema operativo.</p>
 <ul>
-<li><b>Estructura</b>: entornos de ejecución para varios lenguajes (Python, Java, Node.js…), un proceso que construye la aplicación a partir del código, un balanceador que reparte el tráfico, escalado automático, registros y métricas, y servicios añadidos como bases de datos o colas.</li>
-<li><b>Funcionamiento</b>: el desarrollador sube el código (por ejemplo, con un <code>git push</code>), la plataforma lo construye, lo despliega en sus servidores y le da una URL. Las variables de entorno sirven para la configuración, y la plataforma permite volver a la versión anterior si algo falla.</li>
-<li><b>Se paga</b> por las instancias que ejecutan la aplicación y el tiempo que están en marcha.</li>
-<li><b>Claves técnicas</b>: la plataforma puede parar, mover o multiplicar las instancias en cualquier momento, así que la aplicación tiene que ser <b>sin estado</b>. Los ficheros y las sesiones van a servicios externos (almacenamiento de objetos, base de datos, caché), nunca al disco de la instancia. Es lo que recoge la metodología <b>twelve-factor</b>: configuración en variables de entorno, registros por la salida estándar y procesos que se pueden arrancar y parar sin perder nada. A cambio, el cliente renuncia al acceso de administrador y queda limitado a los lenguajes y versiones que soporta la plataforma.</li>
-<li><b>Ejemplos</b>: AWS Elastic Beanstalk, Azure App Service, Google App Engine, Heroku. Una base de datos gestionada como Amazon RDS sigue la misma idea aplicada a una base de datos.</li>
+<li><b>Estructura</b>: entornos de ejecución para varios lenguajes, un proceso que construye la aplicación desde el código, un balanceador, escalado automático, registros y métricas, y servicios añadidos como bases de datos gestionadas.</li>
+<li><b>Funcionamiento</b>: se sube el código (por ejemplo, con un <code>git push</code>), la plataforma lo construye, lo despliega y le da una URL. Cada despliegue queda como una versión, y se puede volver a la anterior si algo falla.</li>
+<li><b>Qué hace el DevOps</b>: conecta el pipeline de CI/CD con la plataforma para que cada fusión en <code>main</code> se despliegue sola, gestiona la configuración y los secretos en <b>variables de entorno</b>, define cuándo escalar y vigila los registros y las métricas. Exige que la aplicación sea <b>sin estado</b>, porque la plataforma para, mueve y multiplica las instancias cuando quiere: los ficheros y las sesiones van a servicios externos, nunca al disco de la instancia. Es lo que recoge la metodología <b>twelve-factor</b>. A cambio, no hay acceso de administrador y solo se pueden usar los lenguajes y versiones que soporta la plataforma.</li>
+<li><b>Ejemplos</b>: AWS Elastic Beanstalk, Azure App Service, Google App Engine, Heroku. Una base de datos gestionada como Amazon RDS sigue la misma idea.</li>
 </ul>
 
 <h3>4. Serverless: funciones como servicio</h3>
-<p>El cliente solo escribe <b>funciones</b>, fragmentos de código que se ejecutan cuando ocurre un evento. No hay servidores que dimensionar: el proveedor arranca las instancias necesarias y las para cuando no hay trabajo.</p>
+<p>El equipo solo escribe <b>funciones</b> que se ejecutan cuando ocurre un evento. No hay servidores que dimensionar: el proveedor arranca las instancias necesarias y las para cuando no hay trabajo.</p>
 <ul>
-<li><b>Estructura</b>: la función (el código y su configuración de memoria y tiempo máximo), el <b>disparador</b> que la activa (una petición HTTP, la subida de un fichero, un mensaje en una cola, una hora programada) y los servicios gestionados con los que trabaja (almacenamiento, bases de datos, colas).</li>
-<li><b>Funcionamiento</b>: llega el evento, el proveedor busca una instancia libre o arranca una nueva, ejecuta la función y devuelve el resultado. La primera ejecución tras un rato sin uso tarda algo más (<b>arranque en frío</b>). Las funciones no guardan estado entre ejecuciones y tienen límites de duración (en AWS Lambda, 15 minutos como máximo), así que encajan en tareas cortas.</li>
-<li><b>Se paga</b> por ejecución y por el tiempo de cómputo consumido. Si no hay eventos, el coste es prácticamente cero.</li>
-<li><b>Claves técnicas</b>: cada instancia atiende una petición a la vez, y hay un límite de ejecuciones simultáneas por cuenta. El arranque en frío se puede reducir manteniendo instancias preparadas (concurrencia aprovisionada), aunque eso se paga aparte. Muchos disparadores entregan los eventos <b>al menos una vez</b>, así que un mismo evento puede llegar repetido y la función tiene que ser <b>idempotente</b>: ejecutarla dos veces debe dar el mismo resultado que una. Con tráfico alto y constante, el pago por ejecución puede salir más caro que una máquina o un contenedor encendidos todo el día.</li>
+<li><b>Estructura</b>: la función (código, memoria y tiempo máximo), el <b>disparador</b> que la activa (una petición HTTP, un fichero subido a un bucket, un mensaje en una cola o una hora programada) y los servicios gestionados con los que trabaja.</li>
+<li><b>Funcionamiento</b>: llega el evento, el proveedor busca una instancia libre o arranca una nueva, ejecuta la función y devuelve el resultado. La primera ejecución tras un rato sin uso tarda más (<b>arranque en frío</b>). Las funciones no guardan estado y tienen un tiempo máximo (en AWS Lambda, 15 minutos), así que encajan en tareas cortas.</li>
+<li><b>Qué hace el DevOps</b>: despliega las funciones y sus disparadores como código (Terraform o AWS SAM), automatiza tareas de operación con ellas (limpiar imágenes antiguas del registro cada noche, avisar en el chat cuando falla un pipeline, procesar los ficheros que llegan a un bucket) y vigila sus límites. Los disparadores entregan los eventos al menos una vez, así que un evento puede llegar repetido y la función tiene que ser <b>idempotente</b>. Con tráfico alto y constante, pagar por ejecución puede salir más caro que un contenedor encendido todo el día.</li>
 <li><b>Ejemplos</b>: AWS Lambda, Azure Functions, Google Cloud Run functions.</li>
 </ul>
 
 <h3>5. SaaS: software como servicio</h3>
-<p>El proveedor ofrece una <b>aplicación completa, lista para usar</b>, que se ejecuta en su infraestructura. El cliente accede por el navegador, una aplicación móvil o una API, y solo gestiona sus datos, sus usuarios y algunos ajustes.</p>
+<p>El proveedor ofrece una <b>aplicación completa</b> que se usa por el navegador o por una API. El equipo solo gestiona sus datos, sus usuarios y su configuración.</p>
 <ul>
-<li><b>Estructura</b>: una aplicación <b>multitenencia</b>, en la que una sola instancia atiende a muchos clientes con sus datos separados, una capa de acceso con autenticación (a menudo con inicio de sesión único, SSO) y una API para integrarla con otros sistemas.</li>
-<li><b>Funcionamiento</b>: el cliente se da de alta, configura usuarios y permisos y empieza a usarla. El proveedor actualiza la aplicación para todos a la vez, sin que el cliente tenga que hacer nada.</li>
-<li><b>Se paga</b> con una suscripción, normalmente por usuario y mes o por uso.</li>
-<li><b>Claves técnicas</b>: la multitenencia admite varios diseños, desde una base de datos compartida en la que cada fila lleva el identificador del cliente hasta una instancia separada por cliente, más cara pero más aislada. En las empresas, los usuarios se gestionan desde su propio directorio con <b>SSO</b> (SAML u OpenID Connect) y se dan de alta y de baja automáticamente con <b>SCIM</b>. Antes de contratar conviene revisar el SLA, dónde se guardan los datos (por el RGPD) y cómo se exportan si un día se cambia de proveedor.</li>
-<li><b>Ejemplos</b>: Google Workspace, Microsoft 365, Salesforce, Slack. Y muchas herramientas DevOps del curso: GitHub, Docker Hub, SonarQube Cloud.</li>
+<li><b>Estructura</b>: una aplicación <b>multitenencia</b> (una sola instancia atiende a muchos clientes con los datos separados), una capa de acceso con autenticación y una API para integrarla con otros sistemas.</li>
+<li><b>Funcionamiento</b>: el cliente se da de alta, configura usuarios y permisos y la usa. El proveedor la actualiza para todos a la vez.</li>
+<li><b>Qué hace el DevOps</b>: buena parte de sus herramientas son SaaS: <b>GitHub</b>, Docker Hub, SonarQube Cloud, Datadog, Slack. Su trabajo es integrarlas por API y webhooks, controlar quién accede (inicio de sesión único, SSO, y bajas automáticas cuando alguien deja la empresa), guardar los secretos y tokens con el mínimo privilegio, y prever qué pasa si el servicio cae: revisar su SLA y tener un plan, por ejemplo un runner propio o una copia del registro de imágenes.</li>
+<li><b>Ejemplos</b>: GitHub, Docker Hub, Datadog, Google Workspace, Microsoft 365.</li>
 </ul>
 
 <h3>Actividades</h3>
@@ -161,6 +156,7 @@
 <ol class="casos">
 <li>Mañana se publica una vulnerabilidad grave en nginx. ¿Qué tendríais que hacer en cada uno de los tres modelos? ¿Quién se encarga de corregirla en cada caso?</li>
 <li>Vuestra web pasa de 10 visitas al día a 100.000. ¿Qué tendríais que hacer en cada modelo para que aguante?</li>
+<li>En una empresa, cada cambio de la página se publicaría solo al fusionarlo en <code>main</code>. ¿Qué tendría que hacer el pipeline en cada uno de los tres modelos?</li>
 </ol>
 </div>
 </section><section class="panel" role="tabpanel" id="p-p2" aria-labelledby="tab-p2" hidden>
@@ -169,80 +165,76 @@
 <p class="chips"><span class="ce" title="Se han comparado los principales servicios en la arquitectura de nube, identificando el alcance de cada uno de ellos.">CE 4e</span></p>
 <h3>Objetivos del punto</h3>
 <ul>
-<li>Comparar SaaS, PaaS, IaaS y serverless identificando el alcance de cada uno: qué ofrece, qué controla el cliente, cómo escala y cómo se paga.</li>
+<li>Comparar IaaS, PaaS, serverless y SaaS identificando el alcance de cada uno: qué ofrece, qué controla el equipo, cómo escala y cómo se paga.</li>
 <li>Situar los servicios de contenedores entre los modelos.</li>
-<li>Elegir el modelo de servicio adecuado para cada componente de un sistema real.</li>
+<li>Elegir el modelo de servicio adecuado para cada pieza de una plataforma DevOps.</li>
 </ul>
 
 <h3>1. Comparativa general</h3>
 <div class="tabla"><table>
 <tr><th>Aspecto</th><th>IaaS</th><th>PaaS</th><th>Serverless (FaaS)</th><th>SaaS</th></tr>
-<tr><td>Qué ofrece el proveedor</td><td>Máquinas, discos y redes virtuales</td><td>Plataforma para ejecutar tu aplicación</td><td>Ejecución de funciones ante eventos</td><td>Aplicación completa</td></tr>
-<tr><td>Qué aporta el cliente</td><td>SO, entorno, aplicación, datos, configuración de red</td><td>Código (o imagen) y configuración</td><td>Funciones y configuración</td><td>Datos, usuarios y configuración</td></tr>
-<tr><td>Unidad de despliegue</td><td>Máquina virtual</td><td>Aplicación</td><td>Función</td><td>(no se despliega nada)</td></tr>
+<tr><td>Qué ofrece el proveedor</td><td>Máquinas, discos y redes virtuales</td><td>Plataforma para ejecutar la aplicación</td><td>Ejecución de funciones ante eventos</td><td>Aplicación completa</td></tr>
+<tr><td>Qué aporta el equipo</td><td>Sistema operativo, entorno, aplicación, datos y red</td><td>Código (o imagen) y configuración</td><td>Funciones, disparadores y configuración</td><td>Datos, usuarios y configuración</td></tr>
+<tr><td>Unidad de despliegue</td><td>Máquina virtual (o su imagen)</td><td>Aplicación</td><td>Función</td><td>(no se despliega nada)</td></tr>
 <tr><td>Control</td><td>Máximo</td><td>Medio</td><td>Bajo</td><td>Mínimo</td></tr>
-<tr><td>Esfuerzo de operación</td><td>Alto</td><td>Bajo</td><td>Muy bajo</td><td>Casi nulo</td></tr>
-<tr><td>Flexibilidad técnica</td><td>Total (cualquier software)</td><td>Lenguajes y versiones soportados</td><td>Lenguajes soportados, tareas cortas, sin estado</td><td>Solo lo que ofrece la aplicación</td></tr>
-<tr><td>Escalado</td><td>Lo configura el cliente (grupos, balanceador)</td><td>Configurable, a menudo automático</td><td>Automático e instantáneo, hasta cero</td><td>Transparente</td></tr>
-<tr><td>Facturación</td><td>Por tiempo encendido de los recursos</td><td>Por instancia y tiempo</td><td>Por invocación y GB-s</td><td>Suscripción por usuario o por uso</td></tr>
-<tr><td>Tiempo hasta estar en marcha</td><td>Horas (o minutos con IaC)</td><td>Minutos</td><td>Minutos</td><td>Inmediato</td></tr>
-<tr><td>Dependencia del proveedor</td><td>Baja (una VM se mueve con relativa facilidad)</td><td>Media</td><td>Alta</td><td>Alta (datos y procesos)</td></tr>
-<tr><td>Perfil que lo usa</td><td>Administradores de sistemas, DevOps</td><td>Desarrolladores</td><td>Desarrolladores</td><td>Usuarios finales</td></tr>
-<tr><td>Ejemplos</td><td>EC2, Azure VM, Compute Engine, Proxmox</td><td>Elastic Beanstalk, App Service, App Engine, Heroku</td><td>Lambda, Azure Functions, Cloud Run functions</td><td>Microsoft 365, GitHub, Salesforce</td></tr>
+<tr><td>Trabajo de operación</td><td>Alto: parches, escalado, copias</td><td>Bajo: pipeline y configuración</td><td>Muy bajo: código y límites</td><td>Casi nulo: accesos e integraciones</td></tr>
+<tr><td>Escalado</td><td>Lo diseña el equipo (grupos y balanceador)</td><td>Configurable, a menudo automático</td><td>Automático, hasta cero</td><td>Transparente</td></tr>
+<tr><td>Se paga por</td><td>Tiempo encendido</td><td>Instancias y tiempo</td><td>Ejecuciones y tiempo de cómputo</td><td>Usuarios o uso</td></tr>
+<tr><td>Dependencia del proveedor</td><td>Baja</td><td>Media</td><td>Alta</td><td>Alta</td></tr>
+<tr><td>Herramientas DevOps típicas</td><td>Terraform, Ansible, imágenes</td><td>Pipeline de CI/CD, variables de entorno</td><td>Terraform o SAM, colas y eventos</td><td>API, webhooks, SSO</td></tr>
 </table></div>
 <figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 146" role="img" aria-label="Espectro de modelos" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-espectro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><path d="M40.0,110.0 L680.0,110.0" class="flecha " marker-end="url(#fl-espectro)"/><path d="M680.0,110.0 L40.0,110.0" class="flecha " marker-end="url(#fl-espectro)"/><rect x="12.0" y="16.0" width="132.0" height="66.0" rx="6" class="d-azul"/><text x="78.0" y="34.0" class="t tb" text-anchor="middle" dominant-baseline="middle">IaaS</text><text x="78.0" y="50.0" class="ts" text-anchor="middle" dominant-baseline="middle">máquinas</text><text x="78.0" y="66.0" class="ts" text-anchor="middle" dominant-baseline="middle">virtuales</text><rect x="154.0" y="16.0" width="132.0" height="66.0" rx="6" class="d-azul"/><text x="220.0" y="34.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Kubernetes</text><text x="220.0" y="50.0" class="t tb" text-anchor="middle" dominant-baseline="middle">gestionado</text><text x="220.0" y="66.0" class="ts" text-anchor="middle" dominant-baseline="middle">EKS, AKS, GKE</text><rect x="296.0" y="16.0" width="132.0" height="66.0" rx="6" class="d-verde"/><text x="362.0" y="34.0" class="t tb" text-anchor="middle" dominant-baseline="middle">PaaS</text><text x="362.0" y="50.0" class="ts" text-anchor="middle" dominant-baseline="middle">Beanstalk, Cloud</text><text x="362.0" y="66.0" class="ts" text-anchor="middle" dominant-baseline="middle">Run</text><rect x="438.0" y="16.0" width="132.0" height="66.0" rx="6" class="d-verde"/><text x="504.0" y="42.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Serverless</text><text x="504.0" y="58.0" class="ts" text-anchor="middle" dominant-baseline="middle">Lambda, Functions</text><rect x="580.0" y="16.0" width="132.0" height="66.0" rx="6" class="d-naranja"/><text x="646.0" y="42.0" class="t tb" text-anchor="middle" dominant-baseline="middle">SaaS</text><text x="646.0" y="58.0" class="ts" text-anchor="middle" dominant-baseline="middle">aplicación lista</text><text x="40.0" y="132.0" class="ts" text-anchor="start" dominant-baseline="middle">más control y más trabajo</text><text x="680.0" y="132.0" class="ts" text-anchor="end" dominant-baseline="middle">menos trabajo y más dependencia del proveedor</text></svg></div><figcaption>El espectro de los modelos de servicio: desde el máximo control (IaaS) hasta el mínimo esfuerzo de operación (SaaS).</figcaption></figure>
-<p>La idea que resume la tabla: <b>cuanto más arriba en la pila se sitúa el servicio, más rápido se empieza y menos se opera, pero menos se controla y más se depende del proveedor</b>. No hay un modelo mejor que otro, sino un modelo adecuado para cada necesidad.</p>
+<p>Cuanto más arriba en la pila está el servicio, antes se empieza y menos se opera, pero menos se controla y más se depende del proveedor. No hay un modelo mejor: hay uno adecuado para cada pieza.</p>
 
 <h3>2. ¿Y los contenedores?</h3>
-<p>Los servicios de contenedores no encajan limpiamente en la clasificación del NIST, que es de 2011, y por eso se habla de <b>CaaS</b> (<i>Containers as a Service</i>). Según cuánto gestione el proveedor, se acercan a un modelo u otro:</p>
+<p>Es la pregunta que más importa en este curso. Los servicios de contenedores no encajan limpiamente en los cuatro modelos, y por eso se habla de <b>CaaS</b> (contenedores como servicio). Según cuánto gestione el proveedor, se acercan a uno u otro:</p>
 <div class="tabla"><table>
-<tr><th>Servicio</th><th>Qué gestiona el cliente</th><th>Se acerca a</th></tr>
-<tr><td>Docker en una VM (lo que haremos en la unidad 7)</td><td>La VM, el SO, Docker y los contenedores</td><td>IaaS</td></tr>
+<tr><th>Servicio</th><th>Qué gestiona el equipo</th><th>Se acerca a</th></tr>
+<tr><td>Docker en una máquina virtual (unidad 7)</td><td>La máquina, el sistema operativo, Docker y los contenedores</td><td>IaaS</td></tr>
 <tr><td>Kubernetes gestionado (EKS, AKS, GKE)</td><td>Los nodos (en parte), los objetos de Kubernetes y los contenedores. El proveedor gestiona el plano de control</td><td>Entre IaaS y PaaS</td></tr>
-<tr><td>Orquestador del proveedor con servidores gestionados (ECS con Fargate)</td><td>Definiciones de tareas y servicios</td><td>PaaS</td></tr>
+<tr><td>Orquestador del proveedor sin servidores que gestionar (ECS con Fargate)</td><td>Las definiciones de tareas y servicios</td><td>PaaS</td></tr>
 <tr><td>Contenedores serverless (Cloud Run, Azure Container Apps)</td><td>Solo la imagen y la configuración. Escala a cero y se paga por uso</td><td>Serverless</td></tr>
 </table></div>
-<p>La gran ventaja de los contenedores es que <b>la misma imagen</b> puede ir por cualquiera de estos niveles, así que el modelo de servicio se puede cambiar sin rehacer la aplicación.</p>
+<p>La gran ventaja es que <b>la misma imagen sirve en todos estos niveles</b>: el pipeline la construye una vez, la publica en el registro y se puede desplegar en cualquiera de ellos. Cambiar de modelo de servicio no obliga a rehacer la aplicación, solo a cambiar dónde se despliega.</p>
 
 <h3>3. Cómo elegir el modelo de servicio</h3>
-<p>Para cada componente de un sistema, estas preguntas en orden ayudan a decidir:</p>
+<p>Para cada pieza de un sistema, estas preguntas en orden:</p>
 <ol>
-<li><b>¿Existe ya un SaaS que resuelva la necesidad</b> y cumpla los requisitos de seguridad y de datos? Si es así, suele ser lo más eficiente: no se desarrolla lo que se puede contratar.</li>
-<li><b>¿Es una tarea corta, disparada por eventos o con tráfico irregular?</b> → serverless.</li>
-<li><b>¿Es una aplicación web o una API estándar</b> en un lenguaje soportado? → PaaS o contenedores gestionados.</li>
-<li><b>¿Necesita control del sistema operativo, software especial o es una aplicación heredada?</b> → IaaS.</li>
-<li>Después conviene revisar el coste a la escala prevista, lo que sabe hacer el equipo, la dependencia del proveedor y los requisitos legales.</li>
+<li>¿Hay un SaaS que lo resuelva y cumpla los requisitos de seguridad y de datos? Entonces no se monta: se contrata.</li>
+<li>¿Es una tarea corta, disparada por eventos o con tráfico irregular? → Serverless.</li>
+<li>¿Es una aplicación web o una API que ya va en un contenedor? → PaaS o contenedores gestionados.</li>
+<li>¿Necesita control del sistema operativo, software especial o es una aplicación heredada? → IaaS.</li>
+<li>Después se revisa lo que sabe hacer el equipo, la dependencia del proveedor y los requisitos legales.</li>
 </ol>
-<p>Las arquitecturas reales <b>combinan modelos</b>. Por ejemplo, un sistema de cita previa de un centro de salud podría quedar así:</p>
+<p>Las plataformas reales combinan modelos. Por ejemplo, la de una tienda online con un equipo de cinco personas:</p>
 <div class="tabla"><table>
-<tr><th>Componente</th><th>Modelo</th><th>Por qué</th></tr>
-<tr><td>Correo y ofimática del personal</td><td>SaaS</td><td>Necesidad estándar, no hay nada que desarrollar</td></tr>
-<tr><td>Web y API de citas</td><td>PaaS o contenedores gestionados</td><td>Aplicación propia con tráfico continuo y picos</td></tr>
-<tr><td>Base de datos de citas</td><td>Base de datos gestionada</td><td>Copias y réplicas a cargo del proveedor</td></tr>
-<tr><td>Recordatorios diarios por SMS</td><td>Serverless programado</td><td>Tarea corta una vez al día</td></tr>
-<tr><td>Integración con un programa antiguo de historia clínica</td><td>IaaS</td><td>Software heredado con requisitos especiales</td></tr>
+<tr><th>Pieza</th><th>Modelo</th><th>Por qué</th></tr>
+<tr><td>Repositorio, revisión de código y CI</td><td>SaaS (GitHub y GitHub Actions)</td><td>Necesidad estándar, no hay nada que montar</td></tr>
+<tr><td>Tienda y API, en contenedores</td><td>Contenedores serverless o PaaS</td><td>Aplicación propia ya empaquetada, con picos de tráfico</td></tr>
+<tr><td>Base de datos de pedidos</td><td>Base de datos gestionada</td><td>Copias, réplicas y parches a cargo del proveedor</td></tr>
+<tr><td>Miniaturas de las fotos de producto al subirlas</td><td>Serverless con disparador en el bucket</td><td>Tarea corta que solo ocurre cuando llega un fichero</td></tr>
+<tr><td>Servidor de licencias de un programa de facturación antiguo</td><td>IaaS</td><td>Software heredado que necesita su propio sistema operativo</td></tr>
 </table></div>
 
 <h3>Actividades</h3>
 <div class="actividad">
-<h4>Actividad 2. Elegir el modelo para cada pieza</h4>
-<p><b>Para qué</b>: aplicar la comparativa a un caso real y justificar cada elección.</p>
-<p>Individual. Una cadena de cuatro gimnasios quiere llevar sus sistemas a la nube. Tiene una sola persona de informática y necesita:</p>
+<h4>Actividad 2. Elección del modelo de servicio para cada pieza de una plataforma</h4>
+<p><b>Para qué</b>: aplicar la comparativa a la plataforma que montaría un equipo DevOps y justificar cada elección.</p>
+<p>Una empresa de seis desarrolladores y una persona de DevOps hace una aplicación de reservas para peluquerías. Su plataforma tiene estas piezas:</p>
+<ol class="casos">
+<li><b>Código y pipeline</b>: el código, las revisiones y la integración continua. Nadie quiere instalar ni mantener servidores para esto.</li>
+<li><b>Construcción de imágenes pesadas</b>: el pipeline construye imágenes grandes que tardan 25 minutos en los runners gratuitos, y cada vez se hacen más builds al día.</li>
+<li><b>Aplicación web y API</b>: ya está en una imagen de contenedor. Mucho tráfico de 9 a 20 h y casi nada de noche.</li>
+<li><b>Recordatorio de citas</b>: un mensaje a cada cliente 24 horas antes de su cita.</li>
+<li><b>Base de datos</b>: PostgreSQL con las reservas. No puede perder datos.</li>
+<li><b>Monitorización y alertas</b>: métricas, registros y avisos al móvil de guardia si la API deja de responder.</li>
+</ol>
+<p>Completad una tabla con una fila por pieza: modelo de servicio, servicio concreto y por qué, en una línea. Después, responded:</p>
 <ul>
-<li>Correo, documentos y calendario para sus 25 empleados.</li>
-<li>Una web y una API propias para reservar clases. Tiene mucho tráfico de 7 a 9 de la mañana y casi ninguno de noche.</li>
-<li>Un correo de aviso a cada socio dos horas antes de su clase.</li>
-<li>Un programa antiguo que controla los tornos de entrada y que solo funciona en Windows Server 2016.</li>
-<li>La base de datos de socios y reservas, en PostgreSQL.</li>
+<li>¿Qué pieza dejaría de funcionar si GitHub se cae una mañana? ¿Y cuál seguiría funcionando? ¿Qué haríais para reducir ese riesgo?</li>
+<li>Si la aplicación pasara a tener tráfico alto y constante las 24 horas, ¿mantendríais el mismo modelo para ella? ¿Por qué?</li>
 </ul>
-<p>Completad esta tabla con una fila por necesidad:</p>
-<div class="tabla"><table>
-<tr><th>Necesidad</th><th>Modelo de servicio</th><th>Servicio concreto</th><th>Por qué (una línea)</th></tr>
-<tr><td>Correo y documentos</td><td></td><td></td><td></td></tr>
-<tr><td>…</td><td></td><td></td><td></td></tr>
-</table></div>
-<p>Para terminar, responded: si la web de reservas pasara a tener tráfico alto y constante las 24 horas, ¿mantendríais el mismo modelo? ¿Por qué?</p>
-<p class="entrega">Entrega en Aules: de la actividad 1, la captura de la parte A, los enlaces de las partes B y C, la tabla y las respuestas. De la actividad 2, la tabla y la respuesta.</p>
+<p class="entrega">Entrega en Aules: de la actividad 1, la captura de la parte A, los enlaces de las partes B y C, la tabla y las respuestas. De la actividad 2, la tabla y las respuestas.</p>
 </div>
 <div class="nota"><p><b>Para cerrar la unidad.</b> Kahoot de repaso de los dos puntos. Si os sobra tiempo, el cuestionario de práctica de la unidad en Aules os sirve para preparar el examen.</p></div>
 </section><section class="panel" role="tabpanel" id="p-recursos" aria-labelledby="tab-recursos" hidden>
