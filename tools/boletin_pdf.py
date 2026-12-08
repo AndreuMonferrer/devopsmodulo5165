@@ -41,16 +41,16 @@ if bloque.endswith('</div>'):
 # Chuleta de Recursos
 rec = t[t.index('id="p-recursos"'):]
 c_ini = rec.index(f"<h3>{chuleta}</h3>")
-c_fin = rec.index('</table></div>', c_ini) + len('</table></div>')
-tabla = rec[c_ini:c_fin].replace(f"<h3>{chuleta}</h3>", "")
+c_fin = rec.index('<h3>', c_ini + 5)
+tabla = rec[c_ini:c_fin].replace(f"<h3>{chuleta}</h3>", "").replace("<h4>", "<h3>").replace("</h4>", "</h3>")
 
 css = """
 @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
 body { font-family: Inter, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1a1a1a; }
 .cabecera { font-size: 8.5pt; color: #555; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 14px; }
 h1 { font-size: 17pt; margin: 0 0 4px; color: #000; }
-h2 { font-size: 13pt; margin: 0 0 8px; color: #000; break-before: page; }
-h4 { display: none; }
+h2 { font-size: 13pt; margin: 26px 0 8px; color: #000; break-after: avoid; padding-top: 10px; border-top: 2px solid #ccc; }
+h4 { display: none; } h3 { font-size: 11pt; margin: 12px 0 6px; color: #000; } pre { background:#f2f2f2; padding:6px 8px; border-radius:4px; font-size:8.8pt; white-space:pre-wrap; } pre code { background:none; padding:0 }
 p, li { text-align: justify; }
 code { font-family: 'DejaVu Sans Mono', monospace; font-size: 8.8pt; background: #f2f2f2; padding: 0 3px; border-radius: 3px; }
 ol.casos { list-style: none; counter-reset: c; padding: 0; }
@@ -61,7 +61,7 @@ ol.casos > li::before { content: counter(c, lower-alpha) ")"; position: absolute
 table { border-collapse: collapse; width: 100%; font-size: 8.8pt; }
 th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
 th { background: #eee; }
-tr { break-inside: avoid; }
+tr { break-inside: avoid; } table, pre, .tabla { break-inside: avoid; } h3, p:has(> b:only-child) { break-after: avoid; }
 .entrega { margin-top: 14px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; }
 .respuestas { margin-top: 6px; }
 """
@@ -71,7 +71,7 @@ html = f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>{cs
 <p class="cabecera" style="border:0;margin:0 0 10px">{titulo}</p>
 {bloque}
 {f'<div class="entrega"><b>Entrega.</b> {entrega.group(1).replace("Entrega en Aules: ", "En Aules: ")}</div>' if entrega else ''}
-<h2>Chuleta: {chuleta}</h2>
+<h2>{chuleta}</h2>
 {tabla}
 </body></html>"""
 
