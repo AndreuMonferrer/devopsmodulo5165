@@ -34,7 +34,7 @@
 <h3>1. Quién gestiona cada capa</h3>
 <p>Los modelos de servicio se distinguen con una sola pregunta: <b>qué capas de la pila gestiona el proveedor y cuáles el equipo que despliega</b>. Para un DevOps es la pregunta clave, porque todo lo que queda en el lado del cliente es trabajo suyo: automatizarlo, mantenerlo y protegerlo.</p>
 <div class="tabla"><table>
-<tr><th>Capa</th><th>On premise</th><th>IaaS</th><th>PaaS</th><th>Serverless (FaaS)</th><th>SaaS</th></tr>
+<tr><th>Capa</th><th>On premise</th><th>IaaS</th><th>PaaS</th><th>Serverless (FaaS, funciones como servicio)</th><th>SaaS</th></tr>
 <tr><td>Datos y usuarios</td><td>Cliente</td><td>Cliente</td><td>Cliente</td><td>Cliente</td><td>Cliente</td></tr>
 <tr><td>Aplicación</td><td>Cliente</td><td>Cliente</td><td>Cliente</td><td>Cliente (solo funciones)</td><td><b>Proveedor</b></td></tr>
 <tr><td>Entorno de ejecución y middleware</td><td>Cliente</td><td>Cliente</td><td><b>Proveedor</b></td><td><b>Proveedor</b></td><td><b>Proveedor</b></td></tr>
@@ -50,12 +50,12 @@
 <p><b>Estructura</b></p>
 <div class="tabla"><table>
 <tr><th>Pieza</th><th>Qué es</th><th>Detalle técnico</th></tr>
-<tr><td>Instancia</td><td>Máquina virtual sobre el hipervisor del proveedor</td><td>Se elige un tipo según CPU, memoria y red. Se crea siempre a partir de una <b>imagen</b> (en AWS, una AMI) con el sistema operativo ya instalado</td></tr>
-<tr><td>Almacenamiento de bloque</td><td>El disco de la instancia</td><td>Es un volumen de red independiente de la máquina: sobrevive si se para, se puede mover a otra y se copia con <b>instantáneas</b> (en AWS, EBS)</td></tr>
-<tr><td>Almacenamiento de objetos</td><td>Ficheros a los que se accede por HTTP</td><td>Prácticamente ilimitado y muy duradero. Se usa para copias, estáticos y registros (en AWS, S3)</td></tr>
-<tr><td>Red virtual</td><td>La red privada del cliente dentro del proveedor</td><td>Subredes públicas y privadas, tablas de rutas, puerta de enlace a Internet y NAT (en AWS, una VPC)</td></tr>
-<tr><td>Cortafuegos</td><td>Filtrado del tráfico</td><td>Los <b>grupos de seguridad</b> se aplican a cada instancia y recuerdan las conexiones (con estado). Las ACL de red se aplican a la subred y no las recuerdan (sin estado)</td></tr>
-<tr><td>Balanceador</td><td>Reparte el tráfico entre instancias</td><td>De capa 4 (TCP) o de capa 7 (HTTP, con reglas por ruta y certificados TLS). Comprueba la salud de cada instancia y deja de enviar tráfico a las que fallan</td></tr>
+<tr><td>Instancia</td><td>Máquina virtual sobre el hipervisor del proveedor</td><td>Se elige un tipo según CPU, memoria y red. Se crea siempre a partir de una <b>imagen</b> (en AWS, una AMI, Amazon Machine Image) con el sistema operativo ya instalado</td></tr>
+<tr><td>Almacenamiento de bloque</td><td>El disco de la instancia</td><td>Es un volumen de red independiente de la máquina: sobrevive si se para, se puede mover a otra y se copia con <b>instantáneas</b> (en AWS, EBS, Elastic Block Store)</td></tr>
+<tr><td>Almacenamiento de objetos</td><td>Ficheros a los que se accede por HTTP</td><td>Prácticamente ilimitado y muy duradero. Se usa para copias, estáticos y registros (en AWS, S3, Simple Storage Service)</td></tr>
+<tr><td>Red virtual</td><td>La red privada del cliente dentro del proveedor</td><td>Subredes públicas y privadas, tablas de rutas, puerta de enlace a Internet y NAT, la traducción de direcciones que deja salir a Internet a las máquinas sin IP pública (en AWS, una VPC, Virtual Private Cloud)</td></tr>
+<tr><td>Cortafuegos</td><td>Filtrado del tráfico</td><td>Los <b>grupos de seguridad</b> se aplican a cada instancia y recuerdan las conexiones (con estado). Las ACL de red (listas de control de acceso) se aplican a la subred y no las recuerdan (sin estado)</td></tr>
+<tr><td>Balanceador</td><td>Reparte el tráfico entre instancias</td><td>De capa 4 (TCP) o de capa 7 (HTTP, con reglas por ruta y certificados TLS, el cifrado de HTTPS). Comprueba la salud de cada instancia y deja de enviar tráfico a las que fallan</td></tr>
 </table></div>
 <p><b>Funcionamiento</b></p>
 <p>Para lanzar una instancia se indican la imagen, el tipo, la subred, el grupo de seguridad y la clave SSH. En el primer arranque, <b>cloud-init</b> ejecuta los <i>user data</i>, un script que permite dejarla configurada sin entrar en ella. A partir de ahí tiene un ciclo de vida propio:</p>
@@ -65,7 +65,7 @@
 <li><b>Escalado horizontal</b>: un <b>grupo de autoescalado</b> crea y destruye instancias idénticas a partir de una plantilla de lanzamiento, según una métrica (por ejemplo, CPU por encima del 70 %). El balanceador reparte el tráfico entre ellas y las comprobaciones de salud sustituyen las que fallan.</li>
 <li><b>Alta disponibilidad</b>: se reparten las instancias entre varias <b>zonas de disponibilidad</b>, centros de datos separados de la misma región. Si cae una zona, el balanceador sigue enviando tráfico a la otra. Nada de esto viene hecho: lo diseña el cliente.</li>
 </ul>
-<p>Ejemplos: Amazon EC2, Azure Virtual Machines y Google Compute Engine.</p>
+<p>Ejemplos: Amazon EC2 (Elastic Compute Cloud), Azure Virtual Machines y Google Compute Engine.</p>
 <p>Todo esto no se hace a mano: se crea con Terraform y se configura con Ansible, lo que haréis en las unidades 6 y 7.</p>
 
 <h3>3. PaaS: plataforma como servicio</h3>
@@ -90,7 +90,7 @@
 <li>La plataforma puede parar, mover o multiplicar las instancias en cualquier momento, así que la aplicación tiene que ser <b>sin estado</b>: las sesiones van a una caché, los ficheros a almacenamiento de objetos y los datos a la base de datos. Son las reglas de la metodología <b>twelve-factor</b>, que también piden registros por la salida estándar y arranques y paradas rápidos.</li>
 <li>Limitaciones: solo los lenguajes y versiones que soporta la plataforma, sin acceso de administrador ni software del sistema propio, y más dependencia del proveedor.</li>
 </ul>
-<p>Ejemplos: AWS Elastic Beanstalk, Azure App Service, Google App Engine y Heroku. Una base de datos gestionada, como Amazon RDS, aplica la misma idea: el proveedor parchea, hace las copias y mantiene la réplica.</p>
+<p>Ejemplos: AWS Elastic Beanstalk, Azure App Service, Google App Engine y Heroku. Una base de datos gestionada, como Amazon RDS (Relational Database Service), aplica la misma idea: el proveedor parchea, hace las copias y mantiene la réplica.</p>
 <p>El trabajo del equipo es conectar el pipeline con la plataforma y preparar la aplicación para que no tenga estado.</p>
 
 <h3>4. Serverless: funciones como servicio</h3>
@@ -120,10 +120,10 @@
 <figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 190" role="img" aria-label="Estructura de un SaaS multitenencia" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-saas-tenant" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="200" y="10" width="320" height="170" rx="8" class="d-grupo-azul"/><text x="212" y="26" class="tt">Aplicación del proveedor</text><rect x="220" y="40" width="280" height="50" rx="6" class="d-verde"/><text x="360.0" y="65.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Una instancia, muchos clientes</text><rect x="220" y="105" width="130" height="55" rx="6" class="d-gris"/><text x="285.0" y="123.5" class="t tb" text-anchor="middle" dominant-baseline="middle">Datos A</text><text x="285.0" y="143.5" class="ts" text-anchor="middle" dominant-baseline="middle">tenant A</text><rect x="370" y="105" width="130" height="55" rx="6" class="d-gris"/><text x="435.0" y="123.5" class="t tb" text-anchor="middle" dominant-baseline="middle">Datos B</text><text x="435.0" y="143.5" class="ts" text-anchor="middle" dominant-baseline="middle">tenant B</text><rect x="10" y="30" width="150" height="60" rx="6" class="d-azul"/><text x="85.0" y="51.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Directorio</text><text x="85.0" y="71.0" class="ts" text-anchor="middle" dominant-baseline="middle">SSO y SCIM</text><rect x="10" y="110" width="150" height="60" rx="6" class="d-azul"/><text x="85.0" y="140.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Usuarios</text><rect x="560" y="30" width="150" height="60" rx="6" class="d-morado"/><text x="635.0" y="51.0" class="t tb" text-anchor="middle" dominant-baseline="middle">API</text><text x="635.0" y="71.0" class="ts" text-anchor="middle" dominant-baseline="middle">integraciones</text><rect x="560" y="110" width="150" height="60" rx="6" class="d-morado"/><text x="635.0" y="131.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Webhooks</text><text x="635.0" y="151.0" class="ts" text-anchor="middle" dominant-baseline="middle">avisos de eventos</text><path d="M162,60 L218,60" class="flecha" marker-end="url(#fl-saas-tenant)"/><path d="M162,140 L218,80" class="flecha" marker-end="url(#fl-saas-tenant)"/><path d="M502,60 L558,60" class="flecha" marker-end="url(#fl-saas-tenant)"/><path d="M502,80 L558,140" class="flecha" marker-end="url(#fl-saas-tenant)"/></svg></div><figcaption>Una sola aplicación atiende a todas las empresas con los datos separados. La empresa conecta su directorio de usuarios y sus sistemas por API y webhooks.</figcaption></figure>
 <ul>
 <li><b>Multitenencia</b>: una sola aplicación atiende a todas las empresas (los <i>tenants</i>). Los datos se separan con un identificador de cliente en cada registro, con un esquema por cliente o, en los planes más caros, con una base de datos propia. Lo primero es más barato y lo último aísla más.</li>
-<li><b>Identidad</b>: las empresas conectan su directorio de usuarios. Con <b>SSO</b> (SAML u OpenID Connect) se entra con la cuenta corporativa, y con <b>SCIM</b> las altas y bajas del directorio se aplican solas en el SaaS.</li>
+<li><b>Identidad</b>: las empresas conectan su directorio de usuarios. Con <b>SSO</b> (Single Sign-On, inicio de sesión único) se entra con la cuenta corporativa, mediante los protocolos SAML u OpenID Connect. Con <b>SCIM</b> (System for Cross-domain Identity Management) las altas y bajas del directorio se aplican solas en el SaaS.</li>
 <li><b>Integración</b>: una API para automatizarlo y <b>webhooks</b>, avisos HTTP que el SaaS envía cuando ocurre algo (un push, un pull request, una alerta).</li>
 <li><b>Actualizaciones</b>: el proveedor despliega versiones nuevas para todos a la vez, a menudo varias veces al día, sin intervención del cliente.</li>
-<li><b>Contrato</b>: el SLA fija la disponibilidad comprometida, y la exportación de datos y su ubicación (por el RGPD) se revisan antes de contratar.</li>
+<li><b>Contrato</b>: el SLA (acuerdo de nivel de servicio) fija la disponibilidad comprometida, y la exportación de datos y su ubicación (por el RGPD, Reglamento General de Protección de Datos) se revisan antes de contratar.</li>
 </ul>
 <p>Ejemplos: GitHub, Docker Hub, Datadog, Microsoft 365 y Google Workspace. Buena parte de las herramientas de un equipo DevOps son SaaS.</p>
 <p>El trabajo es integrarlo, controlar quién accede y tener un plan B por si cae.</p>
@@ -132,7 +132,7 @@
 <p>Elegir un modelo es elegir qué trabajo hace el equipo y qué trabajo compra. En la práctica, el día a día de un DevOps cambia así:</p>
 <div class="tabla"><table>
 <tr><th>Tarea</th><th>IaaS</th><th>PaaS</th><th>Serverless</th><th>SaaS</th></tr>
-<tr><td>Crear la infraestructura</td><td>Red, cortafuegos, máquinas y balanceador con Terraform</td><td>La aplicación y sus servicios vinculados, también como código</td><td>Funciones, disparadores y permisos con Terraform o AWS SAM</td><td>Alta de la organización</td></tr>
+<tr><td>Crear la infraestructura</td><td>Red, cortafuegos, máquinas y balanceador con Terraform</td><td>La aplicación y sus servicios vinculados, también como código</td><td>Funciones, disparadores y permisos con Terraform o AWS SAM (Serverless Application Model, la herramienta de AWS para desplegar funciones como código)</td><td>Alta de la organización</td></tr>
 <tr><td>Configurar</td><td>El sistema y el software con Ansible o una imagen preparada</td><td>Variables de entorno y secretos</td><td>Variables de entorno y memoria</td><td>Usuarios, permisos e integraciones</td></tr>
 <tr><td>Desplegar</td><td>El pipeline actualiza las máquinas o las sustituye</td><td>El pipeline crea una release</td><td>El pipeline publica una versión y mueve el alias</td><td>No aplica</td></tr>
 <tr><td>Escalar</td><td>Grupo de autoescalado diseñado por el equipo</td><td>Número de instancias o reglas</td><td>Automático, hasta el límite de concurrencia</td><td>No aplica</td></tr>
