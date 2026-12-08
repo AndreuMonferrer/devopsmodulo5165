@@ -66,6 +66,7 @@
 <li><b>Alta disponibilidad</b>: se reparten las instancias entre varias <b>zonas de disponibilidad</b>, centros de datos separados de la misma región. Si cae una zona, el balanceador sigue enviando tráfico a la otra. Nada de esto viene hecho: lo diseña el cliente.</li>
 </ul>
 <p>Ejemplos: Amazon EC2, Azure Virtual Machines y Google Compute Engine.</p>
+<p><b>En el trabajo</b>: todo esto no se hace a mano: se crea con Terraform y se configura con Ansible, lo que haréis en las unidades 6 y 7.</p>
 
 <h3>3. PaaS: plataforma como servicio</h3>
 <p>El proveedor gestiona también el sistema operativo y el entorno de ejecución. El cliente entrega <b>código o una imagen de contenedor</b> y la plataforma se encarga de construirlo, ejecutarlo, publicarlo y escalarlo. Nadie del equipo entra en ningún servidor.</p>
@@ -90,6 +91,7 @@
 <li>Limitaciones: solo los lenguajes y versiones que soporta la plataforma, sin acceso de administrador ni software del sistema propio, y más dependencia del proveedor.</li>
 </ul>
 <p>Ejemplos: AWS Elastic Beanstalk, Azure App Service, Google App Engine y Heroku. Una base de datos gestionada, como Amazon RDS, aplica la misma idea: el proveedor parchea, hace las copias y mantiene la réplica.</p>
+<p><b>En el trabajo</b>: el trabajo del equipo es conectar el pipeline con la plataforma y preparar la aplicación para que no tenga estado.</p>
 
 <h3>4. Serverless: funciones como servicio</h3>
 <p>Un paso más: el cliente no despliega una aplicación que está siempre en marcha, sino <b>funciones</b> que solo se ejecutan cuando ocurre un evento. Sin eventos no hay nada funcionando y prácticamente no hay coste.</p>
@@ -110,6 +112,7 @@
 <li><b>Límites</b>: sin estado entre invocaciones y con un tiempo máximo (en Lambda, 15 minutos). Encaja en tareas cortas y tráfico irregular. Con tráfico alto y constante, un contenedor siempre encendido suele salir más barato.</li>
 </ul>
 <p>Ejemplos: AWS Lambda, Azure Functions y Google Cloud Run functions.</p>
+<p><b>En el trabajo</b>: las funciones se despliegan como código, se escriben idempotentes y se vigilan los arranques en frío y los reintentos.</p>
 
 <h3>5. SaaS: software como servicio</h3>
 <p>El proveedor entrega una <b>aplicación terminada</b>. El cliente no despliega nada: se da de alta, configura y la usa por el navegador o por su API.</p>
@@ -123,6 +126,7 @@
 <li><b>Contrato</b>: el SLA fija la disponibilidad comprometida, y la exportación de datos y su ubicación (por el RGPD) se revisan antes de contratar.</li>
 </ul>
 <p>Ejemplos: GitHub, Docker Hub, Datadog, Microsoft 365 y Google Workspace. Buena parte de las herramientas de un equipo DevOps son SaaS.</p>
+<p><b>En el trabajo</b>: el trabajo es integrarlo, controlar quién accede y tener un plan B por si cae.</p>
 
 <h3>6. El trabajo de operación en cada modelo</h3>
 <p>Elegir un modelo es elegir qué trabajo hace el equipo y qué trabajo compra. En la práctica, el día a día de un DevOps cambia así:</p>
