@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RA3. Modelos de despliegue de nube | Módulo 5165</title>
-<link rel="stylesheet" href="assets/estilos.css?v=11">
+<link rel="stylesheet" href="assets/estilos.css?v=12">
 <script src="assets/tema.js?v=5"></script>
 </head><body style="--ra:#3b7a57">
 <header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="calendario.html">Calendario</a><a href="ra1.html">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html" aria-current="page">RA3</a><a href="ra4.html">RA4</a><a href="ra5.html">RA5</a><a href="ra6.html">RA6</a><a href="ra7.html">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
@@ -897,94 +897,88 @@
 
 <h3>Actividad</h3>
 <div class="actividad">
-<h4>Actividad 1. Elección del modelo de despliegue</h4>
-<p>Cada alumno tiene asignada una de estas organizaciones. Decide el modelo de despliegue de cada una de sus tres cargas. Si en alguna carga quedan varias opciones, elige la que mejor cubre lo que más importa a la organización. Después, en la corrección en común, cada uno explica su organización al resto.</p>
-<p><b>A. Cadena de clínicas de fisioterapia</b></p>
-<ul>
-<li>Organización:
-<ul>
+<h4>Actividad 1. Elección del modelo de despliegue <span class="dur">10 minutos</span></h4>
+<ol class="pasos">
+<li><b>Mira qué organización te ha tocado</b> (A, B, C, D o E).</li>
+<li><b>Decide el modelo de despliegue de cada una de sus tres cargas</b> con los tres pasos:</li>
+</ol>
+<div class="formula">Clasifica los datos <span class="igual">→</span> Descarta lo que no cumple <span class="igual">→</span> Elige</div>
+<ol class="pasos" start="3" style="counter-reset:caso 2">
+<li><b>¿Te quedan varias opciones?</b> Quédate con la que mejor cubre lo que más le importa a esa organización.</li>
+<li><b>Rellena esta tabla.</b> En la corrección en común la explicarás al resto.</li>
+</ol>
+<div class="tabla"><table>
+<tr><th>Carga</th><th>Modelo elegido</th><th>Por qué (una frase)</th></tr>
+<tr class="sin"><td>1.</td><td></td><td></td></tr>
+<tr class="sin"><td>2.</td><td></td><td></td></tr>
+<tr class="sin"><td>3.</td><td></td><td></td></tr>
+</table></div>
+<section class="org">
+<h5><span class="letra">A</span>Cadena de clínicas de fisioterapia</h5>
+<div class="org-cuerpo">
+<div><p class="org-tit">Cómo es</p><ul>
 <li>Empresa privada con 4 clínicas y 30 empleados.</li>
 <li>No tiene personal de informática: una empresa externa viene un día a la semana.</li>
 <li>Un servidor de 2018 en un armario de la clínica principal. No hay CPD.</li>
 <li>Prefiere pagar una cuota mensual antes que hacer una inversión grande.</li>
 <li>Todas las clínicas tienen fibra de 600 Mb/s.</li>
-</ul></li>
-<li>Cargas de trabajo:
-<ol>
-<li><b>Web con reserva de citas</b>: información de las clínicas y citas con nombre, teléfono y correo. Más reservas los lunes por la mañana.</li>
-<li><b>Historias clínicas</b>: programa de gestión clínica instalado en el servidor de 2018, con los diagnósticos, los tratamientos y la evolución de cada paciente. El fabricante ofrece la misma aplicación en su propia nube, con servidores en España.</li>
-<li><b>Copias de seguridad</b>: ahora, un disco externo que alguien conecta los viernes.</li>
-</ol></li>
-</ul>
-<p><b>B. Ayuntamiento de 18.000 habitantes</b></p>
-<ul>
-<li>Organización:
-<ul>
+</ul></div>
+<div><p class="org-tit">Sus tres cargas</p><ol class="cargas"><li><b>Web con reserva de citas</b><span>Información de las clínicas y citas con nombre, teléfono y correo. Más reservas los lunes por la mañana.</span></li><li><b>Historias clínicas</b><span>Programa de gestión clínica instalado en el servidor de 2018, con los diagnósticos, los tratamientos y la evolución de cada paciente. El fabricante ofrece la misma aplicación en su propia nube, con servidores en España.</span></li><li><b>Copias de seguridad</b><span>Ahora, un disco externo que alguien conecta los viernes.</span></li></ol></div>
+</div>
+</section>
+<section class="org">
+<h5><span class="letra">B</span>Ayuntamiento de 18.000 habitantes</h5>
+<div class="org-cuerpo">
+<div><p class="org-tit">Cómo es</p><ul>
 <li>Administración pública: debe cumplir el ENS, con sistemas de categoría media.</li>
 <li>Dos técnicos informáticos.</li>
 <li>Un CPD pequeño con servidores de 2017, al final de su vida útil.</li>
 <li>Poco presupuesto para inversiones.</li>
 <li>La Diputación ofrece a los ayuntamientos de la provincia, y solo a ellos, una plataforma de administración electrónica certificada en el ENS de categoría media.</li>
-</ul></li>
-<li>Cargas de trabajo:
-<ol>
-<li><b>Sede electrónica y registro</b>: trámites con certificado digital. Guarda nombre, DNI y los documentos que aporta la ciudadanía.</li>
-<li><b>Padrón y tributos</b>: programa de un fabricante instalado en el CPD. El fabricante ofrece la misma aplicación en su nube, que no está certificada en el ENS. Picos de uso en los plazos de pago.</li>
-<li><b>Web municipal</b>: noticias, agenda y avisos. Muchas visitas en fiestas y cuando hay avisos por lluvias.</li>
-</ol></li>
-</ul>
-<p><b>C. Distribuidora de alimentación</b></p>
-<ul>
-<li>Organización:
-<ul>
+</ul></div>
+<div><p class="org-tit">Sus tres cargas</p><ol class="cargas"><li><b>Sede electrónica y registro</b><span>Trámites con certificado digital. Guarda nombre, DNI y los documentos que aporta la ciudadanía.</span></li><li><b>Padrón y tributos</b><span>Programa de un fabricante instalado en el CPD. El fabricante ofrece la misma aplicación en su nube, que no está certificada en el ENS. Picos de uso en los plazos de pago.</span></li><li><b>Web municipal</b><span>Noticias, agenda y avisos. Muchas visitas en fiestas y cuando hay avisos por lluvias.</span></li></ol></div>
+</div>
+</section>
+<section class="org">
+<h5><span class="letra">C</span>Distribuidora de alimentación</h5>
+<div class="org-cuerpo">
+<div><p class="org-tit">Cómo es</p><ul>
 <li>Empresa con dos almacenes y 150 empleados, que reparte cada mañana a bares y restaurantes de la provincia.</li>
 <li>Tres técnicos de sistemas.</li>
 <li>Una sala de servidores en el almacén principal, renovada en 2022.</li>
 <li>Cada almacén tiene una sola línea de Internet. Este año se ha caído tres veces, una de ellas durante medio día.</li>
 <li>Puede invertir si la inversión está justificada.</li>
-</ul></li>
-<li>Cargas de trabajo:
-<ol>
-<li><b>ERP</b>: pedidos, stock, facturación y nóminas. Lo usan los lectores de códigos de barras de los almacenes: si se para, no sale ningún camión.</li>
-<li><b>Tienda online para clientes</b>: los bares hacen sus pedidos, sobre todo el domingo por la noche y el lunes a primera hora.</li>
-<li><b>Copias de seguridad</b>: ahora, en un disco que está en la misma sala de servidores.</li>
-</ol></li>
-</ul>
-<p><b>D. Despacho de abogados</b></p>
-<ul>
-<li>Organización:
-<ul>
+</ul></div>
+<div><p class="org-tit">Sus tres cargas</p><ol class="cargas"><li><b>ERP</b><span>Pedidos, stock, facturación y nóminas. Lo usan los lectores de códigos de barras de los almacenes: si se para, no sale ningún camión.</span></li><li><b>Tienda online para clientes</b><span>Los bares hacen sus pedidos, sobre todo el domingo por la noche y el lunes a primera hora.</span></li><li><b>Copias de seguridad</b><span>Ahora, en un disco que está en la misma sala de servidores.</span></li></ol></div>
+</div>
+</section>
+<section class="org">
+<h5><span class="letra">D</span>Despacho de abogados</h5>
+<div class="org-cuerpo">
+<div><p class="org-tit">Cómo es</p><ul>
 <li>35 personas en dos oficinas, una en Valencia y otra en Madrid.</li>
 <li>Un único informático.</li>
 <li>Un servidor de 2016 en la oficina de Valencia, con el correo y los documentos.</li>
 <li>Desde Madrid trabajan con los documentos de Valencia por una VPN que va lenta.</li>
 <li>Un cliente importante, un banco, exige por contrato que sus documentos se guarden en la UE.</li>
-</ul></li>
-<li>Cargas de trabajo:
-<ol>
-<li><b>Correo</b>: servidor de correo propio, instalado en el servidor de 2016.</li>
-<li><b>Expedientes</b>: 3 TB de documentos de los casos (contratos, demandas y datos de los clientes) que se consultan desde las dos oficinas.</li>
-<li><b>Web del despacho</b>: presentación, áreas de trabajo y formulario de contacto.</li>
-</ol></li>
-</ul>
-<p><b>E. Empresa de software de reservas para hoteles</b></p>
-<ul>
-<li>Organización:
-<ul>
+</ul></div>
+<div><p class="org-tit">Sus tres cargas</p><ol class="cargas"><li><b>Correo</b><span>Servidor de correo propio, instalado en el servidor de 2016.</span></li><li><b>Expedientes</b><span>3 TB de documentos de los casos (contratos, demandas y datos de los clientes) que se consultan desde las dos oficinas.</span></li><li><b>Web del despacho</b><span>Presentación, áreas de trabajo y formulario de contacto.</span></li></ol></div>
+</div>
+</section>
+<section class="org">
+<h5><span class="letra">E</span>Empresa de software de reservas para hoteles</h5>
+<div class="org-cuerpo">
+<div><p class="org-tit">Cómo es</p><ul>
 <li>25 empleados: ocho desarrolladores y una persona de sistemas.</li>
 <li>Su plataforma la usan 300 hoteles para gestionar sus reservas.</li>
 <li>Hoy todo funciona en servidores dedicados alquilados a un proveedor de alojamiento. El contrato acaba dentro de seis meses.</li>
 <li>El uso se triplica en Semana Santa y en verano.</li>
 <li>Los pagos de las reservas los cobra cada hotel con su propia pasarela.</li>
-</ul></li>
-<li>Cargas de trabajo:
-<ol>
-<li><b>Plataforma de reservas</b>: datos de los huéspedes (nombre, DNI y teléfono). Tiene que estar disponible las 24 horas.</li>
-<li><b>Entorno de pruebas</b>: los desarrolladores lo usan en horario de oficina para probar cada cambio antes de publicarlo.</li>
-<li><b>Informes para los hoteles</b>: cada noche calcula la ocupación y los precios recomendados de cada hotel.</li>
-</ol></li>
-</ul>
-<p class="entrega">Entrega en Aules: el modelo elegido para cada carga de tu organización.</p>
+</ul></div>
+<div><p class="org-tit">Sus tres cargas</p><ol class="cargas"><li><b>Plataforma de reservas</b><span>Datos de los huéspedes (nombre, DNI y teléfono). Tiene que estar disponible las 24 horas.</span></li><li><b>Entorno de pruebas</b><span>Los desarrolladores lo usan en horario de oficina para probar cada cambio antes de publicarlo.</span></li><li><b>Informes para los hoteles</b><span>Cada noche calcula la ocupación y los precios recomendados de cada hotel.</span></li></ol></div>
+</div>
+</section>
+<p class="entrega">Entrega en Aules: la tabla de tu organización.</p>
 </div>
 
 <h3>Preguntas de repaso</h3>
