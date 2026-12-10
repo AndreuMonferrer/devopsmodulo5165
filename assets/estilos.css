@@ -249,3 +249,6 @@ main.con-indice{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:2.5re
 .msj pre{margin:.25rem 0 0;white-space:pre-wrap;word-break:break-word}
 
 .actividad h5{font-size:1rem;margin:1.4rem 0 .2rem}
+details.org{background:#fff;border:1px solid var(--linea);margin:.5rem 0;padding:.6rem 1rem}
+details.org[open]{padding-bottom:.4rem}
+details.org[open] summary{margin-bottom:.4rem}
