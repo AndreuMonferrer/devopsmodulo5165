@@ -897,15 +897,15 @@
 
 <h3>Actividad</h3>
 <div class="actividad">
-<h4>Actividad 1. Elección del modelo de despliegue <span class="dur">10 minutos</span></h4>
-<p>Cada uno tiene asignada una de estas organizaciones. Para cada una de sus tres cargas:</p>
+<h4>Actividad 1. Elección del modelo de despliegue <span class="dur">25 minutos</span></h4>
+<p>Resuelve las tres organizaciones. Para cada una de sus tres cargas:</p>
 <ol>
 <li><b>Clasifica</b> los datos que maneja.</li>
 <li><b>Descarta</b> los modelos de despliegue que no cumplen.</li>
 <li><b>Elige</b> entre los que quedan: el que mejor cubre lo que más le importa a la organización.</li>
 <li><b>Justifica</b> la elección en una frase.</li>
 </ol>
-<p>Entrégalo con este formato:</p>
+<p>Haz una tabla como esta para cada organización:</p>
 <div class="tabla"><table>
 <tr><th>Carga</th><th>Datos</th><th>Descarto</th><th>Elijo</th><th>Por qué</th></tr>
 <tr class="sin"><td>1.</td><td></td><td></td><td></td><td></td></tr>
@@ -914,39 +914,23 @@
 </table></div>
 <p><b>Modelo global:</b> …</p>
 <details class="org">
-<summary>A. Cadena de clínicas de fisioterapia</summary>
+<summary>A. Empresa de software de reservas para hoteles</summary>
 <ul>
-<li>Empresa privada con 4 clínicas y 30 empleados.</li>
-<li>No tiene personal de informática: una empresa externa viene un día a la semana.</li>
-<li>Un servidor de 2018 en un armario de la clínica principal. No hay CPD.</li>
-<li>Prefiere pagar una cuota mensual antes que hacer una inversión grande.</li>
-<li>Todas las clínicas tienen fibra de 600 Mb/s.</li>
+<li>25 empleados: ocho desarrolladores y una persona de sistemas.</li>
+<li>Su plataforma la usan 300 hoteles para gestionar sus reservas.</li>
+<li>Hoy todo funciona en servidores dedicados alquilados a un proveedor de alojamiento. El contrato acaba dentro de seis meses.</li>
+<li>El uso se triplica en Semana Santa y en verano.</li>
+<li>Los pagos de las reservas los cobra cada hotel con su propia pasarela.</li>
 </ul>
 <p>Cargas:</p>
 <ol>
-<li><b>Web con reserva de citas</b>: información de las clínicas y citas con nombre, teléfono y correo. Más reservas los lunes por la mañana.</li>
-<li><b>Historias clínicas</b>: programa de gestión clínica instalado en el servidor de 2018, con los diagnósticos, los tratamientos y la evolución de cada paciente. El fabricante ofrece la misma aplicación en su propia nube, con servidores en España.</li>
-<li><b>Copias de seguridad</b>: ahora, un disco externo que alguien conecta los viernes.</li>
+<li><b>Plataforma de reservas</b>: datos de los huéspedes (nombre, DNI y teléfono). Tiene que estar disponible las 24 horas.</li>
+<li><b>Entorno de pruebas</b>: los desarrolladores lo usan en horario de oficina para probar cada cambio antes de publicarlo.</li>
+<li><b>Informes para los hoteles</b>: cada noche calcula la ocupación y los precios recomendados de cada hotel.</li>
 </ol>
 </details>
 <details class="org">
-<summary>B. Ayuntamiento de 18.000 habitantes</summary>
-<ul>
-<li>Administración pública: debe cumplir el ENS, con sistemas de categoría media.</li>
-<li>Dos técnicos informáticos.</li>
-<li>Un CPD pequeño con servidores de 2017, al final de su vida útil.</li>
-<li>Poco presupuesto para inversiones.</li>
-<li>La Diputación ofrece a los ayuntamientos de la provincia, y solo a ellos, una plataforma de administración electrónica certificada en el ENS de categoría media.</li>
-</ul>
-<p>Cargas:</p>
-<ol>
-<li><b>Sede electrónica y registro</b>: trámites con certificado digital. Guarda nombre, DNI y los documentos que aporta la ciudadanía.</li>
-<li><b>Padrón y tributos</b>: programa de un fabricante instalado en el CPD. El fabricante ofrece la misma aplicación en su nube, que no está certificada en el ENS. Picos de uso en los plazos de pago.</li>
-<li><b>Web municipal</b>: noticias, agenda y avisos. Muchas visitas en fiestas y cuando hay avisos por lluvias.</li>
-</ol>
-</details>
-<details class="org">
-<summary>C. Distribuidora de alimentación</summary>
+<summary>B. Distribuidora de alimentación</summary>
 <ul>
 <li>Empresa con dos almacenes y 150 empleados, que reparte cada mañana a bares y restaurantes de la provincia.</li>
 <li>Tres técnicos de sistemas.</li>
@@ -962,38 +946,22 @@
 </ol>
 </details>
 <details class="org">
-<summary>D. Despacho de abogados</summary>
+<summary>C. Ayuntamiento de 18.000 habitantes</summary>
 <ul>
-<li>35 personas en dos oficinas, una en Valencia y otra en Madrid.</li>
-<li>Un único informático.</li>
-<li>Un servidor de 2016 en la oficina de Valencia, con el correo y los documentos.</li>
-<li>Desde Madrid trabajan con los documentos de Valencia por una VPN que va lenta.</li>
-<li>Un cliente importante, un banco, exige por contrato que sus documentos se guarden en la UE.</li>
+<li>Administración pública: debe cumplir el ENS, con sistemas de categoría media.</li>
+<li>Dos técnicos informáticos.</li>
+<li>Un CPD pequeño con servidores de 2017, al final de su vida útil.</li>
+<li>Poco presupuesto para inversiones.</li>
+<li>La Diputación ofrece a los ayuntamientos de la provincia, y solo a ellos, una plataforma de administración electrónica certificada en el ENS de categoría media.</li>
 </ul>
 <p>Cargas:</p>
 <ol>
-<li><b>Correo</b>: servidor de correo propio, instalado en el servidor de 2016.</li>
-<li><b>Expedientes</b>: 3 TB de documentos de los casos (contratos, demandas y datos de los clientes) que se consultan desde las dos oficinas.</li>
-<li><b>Web del despacho</b>: presentación, áreas de trabajo y formulario de contacto.</li>
+<li><b>Sede electrónica y registro</b>: trámites con certificado digital. Guarda nombre, DNI y los documentos que aporta la ciudadanía.</li>
+<li><b>Padrón y tributos</b>: programa de un fabricante instalado en el CPD. El fabricante ofrece la misma aplicación en su nube, que no está certificada en el ENS. Picos de uso en los plazos de pago.</li>
+<li><b>Web municipal</b>: noticias, agenda y avisos. Muchas visitas en fiestas y cuando hay avisos por lluvias.</li>
 </ol>
 </details>
-<details class="org">
-<summary>E. Empresa de software de reservas para hoteles</summary>
-<ul>
-<li>25 empleados: ocho desarrolladores y una persona de sistemas.</li>
-<li>Su plataforma la usan 300 hoteles para gestionar sus reservas.</li>
-<li>Hoy todo funciona en servidores dedicados alquilados a un proveedor de alojamiento. El contrato acaba dentro de seis meses.</li>
-<li>El uso se triplica en Semana Santa y en verano.</li>
-<li>Los pagos de las reservas los cobra cada hotel con su propia pasarela.</li>
-</ul>
-<p>Cargas:</p>
-<ol>
-<li><b>Plataforma de reservas</b>: datos de los huéspedes (nombre, DNI y teléfono). Tiene que estar disponible las 24 horas.</li>
-<li><b>Entorno de pruebas</b>: los desarrolladores lo usan en horario de oficina para probar cada cambio antes de publicarlo.</li>
-<li><b>Informes para los hoteles</b>: cada noche calcula la ocupación y los precios recomendados de cada hotel.</li>
-</ol>
-</details>
-<p class="entrega">Entrega en Aules: la tabla de tu organización y su modelo global.</p></div>
+<p class="entrega">Entrega en Aules: las tres tablas, cada una con su modelo global.</p></div>
 
 <h3>Preguntas de repaso</h3>
 <ol>
