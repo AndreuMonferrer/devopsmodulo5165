@@ -898,10 +898,10 @@
 <h3>Actividad</h3>
 <div class="actividad">
 <h4>Actividad 1. Elección del modelo de despliegue <span class="dur">25 minutos</span></h4>
-<p>Resuelve las tres organizaciones. Para cada una de sus tres cargas:</p>
+<p>Cada organización tiene tres <b>cargas</b>: las aplicaciones o servicios que hay que decidir dónde se despliegan. Para cada carga:</p>
 <ol>
-<li><b>Clasifica</b> los datos que maneja.</li>
-<li><b>Descarta</b> los modelos de despliegue que no cumplen.</li>
+<li><b>Clasifica</b> sus datos: público, interno, confidencial o especialmente protegido.</li>
+<li><b>Descarta</b> las opciones que no pueden ser: nube pública, nube privada (en CPD propio o alojada) o nube comunitaria.</li>
 <li><b>Elige</b> entre los que quedan: el que mejor cubre lo que más le importa a la organización.</li>
 <li><b>Justifica</b> la elección en una frase.</li>
 </ol>
@@ -915,6 +915,7 @@
 <p><b>Modelo global:</b> …</p>
 <details class="org">
 <summary>A. Empresa de software de reservas para hoteles</summary>
+<p>La organización:</p>
 <ul>
 <li>25 empleados: ocho desarrolladores y una persona de sistemas.</li>
 <li>Su plataforma la usan 300 hoteles para gestionar sus reservas.</li>
@@ -922,7 +923,7 @@
 <li>El uso se triplica en Semana Santa y en verano.</li>
 <li>Los pagos de las reservas los cobra cada hotel con su propia pasarela.</li>
 </ul>
-<p>Cargas:</p>
+<p>Sus tres cargas:</p>
 <ol>
 <li><b>Plataforma de reservas</b>: datos de los huéspedes (nombre, DNI y teléfono). Tiene que estar disponible las 24 horas.</li>
 <li><b>Entorno de pruebas</b>: los desarrolladores lo usan en horario de oficina para probar cada cambio antes de publicarlo.</li>
@@ -931,6 +932,7 @@
 </details>
 <details class="org">
 <summary>B. Distribuidora de alimentación</summary>
+<p>La organización:</p>
 <ul>
 <li>Empresa con dos almacenes y 150 empleados, que reparte cada mañana a bares y restaurantes de la provincia.</li>
 <li>Tres técnicos de sistemas.</li>
@@ -938,7 +940,7 @@
 <li>Cada almacén tiene una sola línea de Internet. Este año se ha caído tres veces, una de ellas durante medio día.</li>
 <li>Puede invertir si la inversión está justificada.</li>
 </ul>
-<p>Cargas:</p>
+<p>Sus tres cargas:</p>
 <ol>
 <li><b>ERP</b>: pedidos, stock, facturación y nóminas. Lo usan los lectores de códigos de barras de los almacenes: si se para, no sale ningún camión.</li>
 <li><b>Tienda online para clientes</b>: los bares hacen sus pedidos, sobre todo el domingo por la noche y el lunes a primera hora.</li>
@@ -947,6 +949,7 @@
 </details>
 <details class="org">
 <summary>C. Ayuntamiento de 18.000 habitantes</summary>
+<p>La organización:</p>
 <ul>
 <li>Administración pública: debe cumplir el ENS, con sistemas de categoría media.</li>
 <li>Dos técnicos informáticos.</li>
@@ -954,7 +957,7 @@
 <li>Poco presupuesto para inversiones.</li>
 <li>La Diputación ofrece a los ayuntamientos de la provincia, y solo a ellos, una plataforma de administración electrónica certificada en el ENS de categoría media.</li>
 </ul>
-<p>Cargas:</p>
+<p>Sus tres cargas:</p>
 <ol>
 <li><b>Sede electrónica y registro</b>: trámites con certificado digital. Guarda nombre, DNI y los documentos que aporta la ciudadanía.</li>
 <li><b>Padrón y tributos</b>: programa de un fabricante instalado en el CPD. El fabricante ofrece la misma aplicación en su nube, que no está certificada en el ENS. Picos de uso en los plazos de pago.</li>
