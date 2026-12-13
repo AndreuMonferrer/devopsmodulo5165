@@ -148,39 +148,11 @@
 <h4>Actividad 1. La misma web, tres modelos</h4>
 <p><b>Para qué</b>: comprobar con las manos que el trabajo que os toca cambia según el modelo. Publicáis la misma página de tres formas y hacéis el mismo cambio en las tres: lo único que cambia es quién hace el trabajo.</p>
 <p>Dos de las tres partes son simulaciones: la A no es IaaS de verdad (no alquiláis ninguna máquina a un proveedor, es un contenedor en vuestro portátil), pero el trabajo que hacéis es el mismo que en una máquina de IaaS. La B es un PaaS muy simple: GitHub Pages solo sirve páginas estáticas, sin código de servidor ni configuración. La C sí es serverless de verdad.</p>
-<p>Necesitáis Docker, una cuenta de GitHub y Firefox. Cread un archivo <code>index.html</code> con este código. Tiene un botón que cambia los colores y muestra desde dónde se sirve la página: así se ve la diferencia entre los tres modelos.</p>
+<p>Necesitáis Docker, una cuenta de GitHub y Firefox. Cread un archivo <code>index.html</code> con este código:</p>
 <pre class="copiable"><code>&lt;!DOCTYPE html&gt;
-&lt;html lang="es"&gt;
-&lt;head&gt;
-&lt;meta charset="utf-8"&gt;
-&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
-&lt;title&gt;Actividad 1&lt;/title&gt;
-&lt;style&gt;
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; color: #fff;
-         background: linear-gradient(135deg, #1e3a8a, #7c3aed, #db2777); background-size: 300% 300%; animation: fondo 10s ease infinite; }
-  @keyframes fondo { 50% { background-position: 100% 100%; } }
-  .tarjeta { background: rgba(255, 255, 255, 0.15); padding: 2.5rem 3rem; border-radius: 1.5rem; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); }
-  #donde { font-family: monospace; background: rgba(0, 0, 0, 0.3); padding: 0.2rem 0.6rem; border-radius: 0.4rem; }
-  button { margin-top: 1rem; padding: 0.7rem 1.5rem; border: 0; border-radius: 999px; font-size: 1rem; font-weight: bold; color: #7c3aed; cursor: pointer; }
-&lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-&lt;div class="tarjeta"&gt;
-  &lt;h1&gt;Actividad 1&lt;/h1&gt;
-  &lt;p&gt;Esta página se sirve desde &lt;span id="donde"&gt;&lt;/span&gt;&lt;/p&gt;
-  &lt;button onclick="cambiarColor()"&gt;Cambiar color&lt;/button&gt;
-  &lt;p id="contador"&gt;&lt;/p&gt;
-&lt;/div&gt;
-&lt;script&gt;
-  document.getElementById("donde").textContent = location.host || "un archivo del portátil";
-  let veces = 0;
-  function cambiarColor() {
-    veces++;
-    document.body.style.filter = "hue-rotate(" + veces * 45 + "deg)";
-    document.getElementById("contador").textContent = "Has pulsado " + veces + (veces == 1 ? " vez" : " veces");
-  }
-&lt;/script&gt;
-&lt;/body&gt;
+&lt;html&gt;
+&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Mi web&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;&lt;h1&gt;Esto es una web&lt;/h1&gt;&lt;/body&gt;
 &lt;/html&gt;</code></pre>
 
 <p><b>A. Simulación de IaaS: un Ubuntu vacío que montáis vosotros</b></p>
@@ -211,7 +183,7 @@
 </ul>
 
 <p><b>D. Publicar un cambio</b></p>
-<p>Cambiad el título a <i>Actividad 1, versión 2</i> y publicadlo en los tres modelos.</p>
+<p>Cambiad el título a <i>Esto es una web, versión 2</i> y publicadlo en los tres modelos.</p>
 
 <p><b>E. Comparar</b></p>
 <div class="tabla"><table>
