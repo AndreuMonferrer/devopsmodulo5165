@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RA4. Modelos de servicio en la nube | Módulo 5165</title>
-<link rel="stylesheet" href="assets/estilos.css?v=15">
+<link rel="stylesheet" href="assets/estilos.css?v=16">
 <script src="assets/tema.js?v=5"></script>
 </head><body style="--ra:#6f7f24">
 <header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="ra1.html">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html">RA3</a><a href="ra4.html" aria-current="page">RA4</a><a href="ra5.html">RA5</a><a href="ra6.html">RA6</a><a href="ra7.html">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
@@ -147,10 +147,40 @@
 <div class="actividad">
 <h4>Actividad 1. La misma web, tres modelos</h4>
 <p><b>Para qué</b>: ver qué hacéis vosotros y qué hace el proveedor en IaaS, PaaS y serverless, publicando la misma página de las tres formas.</p>
-<p>Necesitáis Docker, una cuenta de GitHub y Firefox. Cread un archivo <code>index.html</code> con vuestro nombre:</p>
-<pre><code>&lt;!DOCTYPE html&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Mi web&lt;/title&gt;&lt;/head&gt;
-&lt;body&gt;&lt;h1&gt;Web de Nombre Apellido&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;</code></pre>
+<p>Necesitáis Docker, una cuenta de GitHub y Firefox. Cread un archivo <code>index.html</code> con este código y poned vuestro nombre en el título. Tiene un botón que cambia los colores y muestra desde dónde se sirve la página: así se ve la diferencia entre los tres modelos.</p>
+<pre class="copiable"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;Mi web&lt;/title&gt;
+&lt;style&gt;
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif; color: #fff;
+         background: linear-gradient(135deg, #1e3a8a, #7c3aed, #db2777); background-size: 300% 300%; animation: fondo 10s ease infinite; }
+  @keyframes fondo { 50% { background-position: 100% 100%; } }
+  .tarjeta { background: rgba(255, 255, 255, 0.15); padding: 2.5rem 3rem; border-radius: 1.5rem; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); }
+  #donde { font-family: monospace; background: rgba(0, 0, 0, 0.3); padding: 0.2rem 0.6rem; border-radius: 0.4rem; }
+  button { margin-top: 1rem; padding: 0.7rem 1.5rem; border: 0; border-radius: 999px; font-size: 1rem; font-weight: bold; color: #7c3aed; cursor: pointer; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class="tarjeta"&gt;
+  &lt;h1&gt;Web de Nombre Apellido&lt;/h1&gt;
+  &lt;p&gt;Esta página se sirve desde &lt;span id="donde"&gt;&lt;/span&gt;&lt;/p&gt;
+  &lt;button onclick="cambiarColor()"&gt;Cambiar color&lt;/button&gt;
+  &lt;p id="contador"&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;script&gt;
+  document.getElementById("donde").textContent = location.host || "un archivo del portátil";
+  let veces = 0;
+  function cambiarColor() {
+    veces++;
+    document.body.style.filter = "hue-rotate(" + veces * 45 + "deg)";
+    document.getElementById("contador").textContent = "Has pulsado " + veces + (veces == 1 ? " vez" : " veces");
+  }
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
 
 <p><b>A. IaaS: un Ubuntu vacío que montáis vosotros</b></p>
 <ul>
@@ -180,7 +210,7 @@
 </ul>
 
 <p><b>D. Publicar un cambio</b></p>
-<p>Cambiad el título a <i>Web de Nombre Apellido · versión 2</i> y publicadlo en los tres modelos.</p>
+<p>Cambiad el título a <i>Web de Nombre Apellido, versión 2</i> y publicadlo en los tres modelos.</p>
 
 <p><b>E. Comparar</b></p>
 <div class="tabla"><table>
@@ -340,6 +370,6 @@
 <tr><td>CaaS</td><td>Containers as a Service: ejecutar contenedores sin gestionar los servidores (Fargate, Cloud Run, Azure Container Apps).</td></tr>
 </table></div>
 </section></div></main>
-<script src="assets/pestanas.js?v=5"></script>
+<script src="assets/pestanas.js?v=6"></script>
 <footer class="pie">Módulo 5165. Metodología DevOps: preparación de entornos de despliegue. Curso de especialización en Despliegue de productos software en contenedores. IES Caminàs, curso 2026-2027.</footer>
 </body></html>

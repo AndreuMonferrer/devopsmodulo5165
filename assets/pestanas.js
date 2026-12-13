@@ -101,3 +101,30 @@
   window.addEventListener('load', () => window.scrollTo(0, 0));
   window.scrollTo(0, 0);
 })();
+
+// Botón para copiar los bloques de código marcados con la clase "copiable"
+document.querySelectorAll("pre.copiable").forEach(function (pre) {
+  var boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "boton-copiar";
+  boton.textContent = "Copiar";
+  boton.addEventListener("click", function () {
+    var texto = pre.querySelector("code").innerText;
+    var hecho = function () {
+      boton.textContent = "Copiado";
+      setTimeout(function () { boton.textContent = "Copiar"; }, 1500);
+    };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(texto).then(hecho);
+    } else {
+      var area = document.createElement("textarea");
+      area.value = texto;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+      hecho();
+    }
+  });
+  pre.appendChild(boton);
+});
