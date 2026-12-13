@@ -252,6 +252,6 @@ main.con-indice{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:2.5re
 details.org{background:var(--fondo);color:var(--texto);border:1px solid var(--linea);margin:.5rem 0;padding:.6rem 1rem}
 details.org[open]{padding-bottom:.4rem}
 details.org[open] summary{margin-bottom:.4rem}
-pre.copiable{position:relative;padding-top:2.6rem}
-.boton-copiar{position:absolute;top:.5rem;right:.5rem;font:inherit;font-size:.8rem;font-weight:600;padding:.25rem .8rem;border:1px solid var(--linea);border-radius:999px;background:var(--ra,#3f7fad);color:#fff;cursor:pointer}
+pre.copiable{margin-bottom:.4rem}
+.boton-copiar{display:block;margin:0 0 1rem auto;font:inherit;font-size:.8rem;font-weight:600;padding:.25rem .8rem;border:1px solid var(--linea);border-radius:999px;background:var(--ra,#3f7fad);color:#fff;cursor:pointer}
 .boton-copiar:hover{filter:brightness(1.1)}
