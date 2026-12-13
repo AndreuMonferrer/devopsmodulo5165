@@ -126,5 +126,5 @@ document.querySelectorAll("pre.copiable").forEach(function (pre) {
       hecho();
     }
   });
-  pre.appendChild(boton);
+  pre.after(boton);
 });
