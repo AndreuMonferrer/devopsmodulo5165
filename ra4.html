@@ -229,15 +229,16 @@
 <p>Cuanto más arriba en la pila está el servicio, antes se empieza y menos se opera, pero menos se controla y más se depende del proveedor. No hay un modelo mejor: hay uno adecuado para cada pieza.</p>
 
 <h3>2. ¿Y los contenedores?</h3>
-<p>Es la pregunta que más importa en este curso. Los servicios de contenedores no encajan limpiamente en los cuatro modelos, y por eso se habla de <b>CaaS</b> (contenedores como servicio). Según cuánto gestione el proveedor, se acercan a uno u otro:</p>
+<p>Una aplicación metida en una imagen de contenedor se puede ejecutar de cuatro formas. La imagen es la misma en todas; lo que cambia es de qué se encarga el proveedor y qué nos toca a nosotros:</p>
 <div class="tabla"><table>
-<tr><th>Servicio</th><th>Qué gestiona el equipo</th><th>Se acerca a</th></tr>
-<tr><td>Docker en una máquina virtual (unidad 7)</td><td>La máquina, el sistema operativo, Docker y los contenedores</td><td>IaaS</td></tr>
-<tr><td>Kubernetes gestionado (EKS, AKS, GKE)</td><td>Los nodos (en parte), los objetos de Kubernetes y los contenedores. El proveedor gestiona el plano de control</td><td>Entre IaaS y PaaS</td></tr>
-<tr><td>Orquestador del proveedor sin servidores que gestionar (ECS con Fargate)</td><td>Las definiciones de tareas y servicios</td><td>PaaS</td></tr>
-<tr><td>Contenedores serverless (Cloud Run, Azure Container Apps)</td><td>Solo la imagen y la configuración. Escala a cero y se paga por uso</td><td>Serverless</td></tr>
+<tr><th>Modelo</th><th>Ejemplos</th><th>Lo pone el proveedor</th><th>Nos toca</th></tr>
+<tr><td><b>IaaS</b>: Docker en una máquina virtual</td><td>EC2, Azure VM</td><td>El hardware y la máquina virtual</td><td>El sistema operativo, Docker, arrancar los contenedores y escalarlos</td></tr>
+<tr><td><b>CaaS</b>: Kubernetes gestionado</td><td>EKS, AKS, GKE</td><td>Kubernetes ya montado y mantenido: reparte los contenedores entre las máquinas y los reinicia si fallan</td><td>Las máquinas del clúster y decir a Kubernetes qué contenedores ejecutar</td></tr>
+<tr><td><b>PaaS</b>: plataforma con contenedores</td><td>Azure App Service</td><td>Las máquinas, el sistema, el HTTPS y el escalado</td><td>La imagen y la configuración: número de copias y variables</td></tr>
+<tr><td><b>Serverless</b>: contenedores serverless</td><td>Cloud Run, Azure Container Apps</td><td>Todo: arranca con cada petición, escala solo y se apaga si no hay nadie. Se paga por uso</td><td>La imagen y poca configuración</td></tr>
 </table></div>
-<p>La gran ventaja es que <b>la misma imagen sirve en todos estos niveles</b>: el pipeline la construye una vez, la publica en el registro y se puede desplegar en cualquiera de ellos. Cambiar de modelo de servicio no obliga a rehacer la aplicación, solo a cambiar dónde se despliega.</p>
+<p><b>CaaS</b> (contenedores como servicio) se sitúa <b>entre IaaS y PaaS</b>: seguimos teniendo máquinas, como en IaaS, pero el reparto y el cuidado de los contenedores ya es un servicio, como en PaaS. Kubernetes es el programa que hace ese reparto; lo veréis más adelante.</p>
+<p>La gran ventaja es que <b>la misma imagen sirve en todas estas formas</b>: se construye una vez, se publica en un registro y se puede llevar a cualquiera de ellas. Cambiar de modelo no obliga a rehacer la aplicación, solo a cambiar dónde se ejecuta.</p>
 
 <h3>3. Cómo elegir el modelo de servicio</h3>
 <p>Para cada pieza de un sistema, estas preguntas en orden:</p>
