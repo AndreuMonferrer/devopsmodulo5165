@@ -5,11 +5,11 @@
 <link rel="stylesheet" href="assets/estilos.css?v=15">
 <script src="assets/tema.js?v=5"></script>
 </head><body style="--ra:#2f5d8a">
-<header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="calendario.html">Calendario</a><a href="ra1.html" aria-current="page">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html">RA3</a><a href="ra4.html">RA4</a><a href="ra5.html">RA5</a><a href="ra6.html">RA6</a><a href="ra7.html">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
+<header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="ra1.html" aria-current="page">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html">RA3</a><a href="ra4.html">RA4</a><a href="ra5.html">RA5</a><a href="ra6.html">RA6</a><a href="ra7.html">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
 <h1>Unidad 1. Metodologías de desarrollo de software</h1><p>De la cascada a DevOps: cómo se organiza el trabajo para entregar software.</p></div></header>
 <nav class="pestanas"><div class="dentro" role="tablist" aria-label="Puntos de la unidad 1"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-p1" data-panel="p1">1. Ciclo de vida y cascada</button><button role="tab" id="tab-p2" data-panel="p2">2. Ágil y Scrum</button><button role="tab" id="tab-p3" data-panel="p3">3. Kanban, XP y Lean</button><button role="tab" id="tab-p4" data-panel="p4">4. DevOps y CI/CD</button><button role="tab" id="tab-p5" data-panel="p5">5. Contenedores en CI/CD</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
 <main class="con-indice"><details class="indice" id="indice" open><summary>Índice del punto</summary><ol></ol></details><div class="contenido"><section class="panel" role="tabpanel" id="p-presentacion" aria-labelledby="tab-presentacion" hidden>
-<p class="meta">Unidad 1 de 7 · 5 puntos · 10 horas · del 2 oct al 23 oct</p>
+<p class="meta">Unidad 1 de 7 · 5 puntos · 10 horas</p>
 <h2>Resultado de aprendizaje 1</h2>
 <p class="ra-texto">Reconoce las metodologías de desarrollo de software, contraponiendo las metodologías tradicionales y las ágiles.</p>
 <p>Antes de preparar entornos de despliegue hay que entender para qué se preparan. Esta unidad recorre cómo han cambiado los equipos su forma de trabajar: la cascada, que planifica todo al principio. Las metodologías ágiles, que entregan en ciclos cortos, y DevOps, que lleva esa agilidad hasta la puesta en producción. Terminamos con el despliegue en contenedores dentro de un flujo CI/CD, que es el hilo conductor de todo el curso.</p>
@@ -27,7 +27,7 @@
 <p class="chips"><span class="ce" title="Se ha identificado la metodología de desarrollo en cascada (Waterfall), describiendo su organización y fases.">CE 1a</span></p>
 <h3>Objetivos del punto</h3>
 <ul>
-<li>Conocer la organización del módulo, el calendario, la forma de evaluar y el caso Cita Previa que nos acompañará todo el curso.</li>
+<li>Conocer la organización del módulo, la forma de evaluar y el caso Cita Previa que nos acompañará todo el curso.</li>
 <li>Explicar qué es el ciclo de vida del software y qué decide una metodología de desarrollo.</li>
 <li>Describir las fases del modelo en cascada, sus entregables, sus roles y cómo se organiza un proyecto que lo sigue.</li>
 <li>Reconocer en qué situaciones la cascada funciona y en cuáles fracasa, y conocer las variantes que intentaron corregirla.</li>
@@ -40,7 +40,7 @@
 <li><b>Dónde se despliega (unidades 2, 3 y 4).</b> Infraestructura propia y en la nube, modelos de despliegue (pública, privada, híbrida, multinube) y modelos de servicio (SaaS, PaaS, IaaS, serverless).</li>
 <li><b>Cómo se prepara el entorno (unidades 5, 6 y 7).</b> Repositorios con control de acceso y validaciones automáticas, infraestructura como código con Terraform y automatización de la configuración y el despliegue con Ansible.</li>
 </ol>
-<p>En la pestaña <a href="calendario.html">Calendario</a> tenéis en qué fecha trabajamos cada punto. Cada punto de esta web tiene la teoría completa, pensada para que podáis leerla con calma, y las actividades que haremos en clase con el tiempo previsto para cada una.</p>
+<p>En la pestaña  tenéis en qué fecha trabajamos cada punto. Cada punto de esta web tiene la teoría completa, pensada para que podáis leerla con calma, y las actividades que haremos en clase con el tiempo previsto para cada una.</p>
 
 <h4>El caso del curso: Cita Previa</h4>
 <p>Para que todo tenga un hilo conductor, trabajaremos sobre un proyecto ficticio: la <b>Conselleria de Sanitat</b> encarga una aplicación web, <b>Cita Previa</b>, para que los pacientes pidan, consulten y anulen citas con su médico de familia. La aplicación tendrá una parte web para pacientes, una parte de gestión para el personal del centro de salud y una API que usarán otras aplicaciones (por ejemplo, la app móvil). En la unidad 1 la usaremos para comparar metodologías; en las unidades 2-4 para decidir dónde desplegarla; y en las unidades 5-7 desplegaremos de verdad una versión sencilla en contenedores (<code>cita-previa-app</code>).</p>

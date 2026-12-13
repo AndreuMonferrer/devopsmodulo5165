@@ -5,7 +5,6 @@ Apuntes y actividades del módulo 5165 del curso de especialización en Desplieg
 Sitio publicado: https://andreumonferrer.github.io/devopsmodulo5165/
 
 - `index.html`: portada con las 7 unidades.
-- `calendario.html`: calendario del curso por meses (festivos, vacaciones y Magdalena) y fecha de cada punto.
 - `ra1.html` … `ra7.html`: una unidad por resultado de aprendizaje, una pestaña por punto con la teoría, las actividades (con su duración) y preguntas de repaso.
 - `assets/`: estilos y script de pestañas compartidos.
 
