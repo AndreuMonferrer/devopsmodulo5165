@@ -1,1445 +1,459 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RA6. Entornos de revisión y producción con infraestructura como código | Módulo 5165</title>
+<title>RA6. Infraestructura como código | Módulo 5165</title>
 <link rel="stylesheet" href="assets/estilos.css?v=17">
 <script src="assets/tema.js?v=5"></script>
 </head><body style="--ra:#a8502a">
 <header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="ra1.html">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html">RA3</a><a href="ra4.html">RA4</a><a href="ra5.html">RA5</a><a href="ra6.html" aria-current="page">RA6</a><a href="ra7.html">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
-<h1>Unidad 6. Entornos de revisión y producción con infraestructura como código</h1><p>Describir la infraestructura en ficheros y dejar que un flujo de trabajo la cree.</p></div></header>
-<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Puntos de la unidad 6"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-p1" data-panel="p1">1. Terraform</button><button role="tab" id="tab-p2" data-panel="p2">2. Parámetros por entorno</button><button role="tab" id="tab-p3" data-panel="p3">3. Seguridad por entorno</button><button role="tab" id="tab-p4" data-panel="p4">4. Crear entornos</button><button role="tab" id="tab-p5" data-panel="p5">5. Flujo CI/CD</button><button role="tab" id="tab-p6" data-panel="p6">6. Verificación</button><button role="tab" id="tab-p7" data-panel="p7">7. AWS</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
-<main class="con-indice"><details class="indice" id="indice" open><summary>Índice del punto</summary><ol></ol></details><div class="contenido"><section class="panel" role="tabpanel" id="p-presentacion" aria-labelledby="tab-presentacion" hidden>
-<p class="meta">Unidad 6 de 7 · 7 puntos · 14 horas</p>
+<h1>Unidad 6. Infraestructura como código</h1><p>Describir los entornos en ficheros y dejar que un flujo de trabajo los cree y los compruebe.</p></div></header>
+<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Actividades de la unidad 6"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-a1" data-panel="a1">1. Primer servidor</button><button role="tab" id="tab-a2" data-panel="a2">2. Entornos y seguridad</button><button role="tab" id="tab-a3" data-panel="a3">3. Flujo de trabajo</button><button role="tab" id="tab-a4" data-panel="a4">4. Verificación</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
+<main class="con-indice"><details class="indice" id="indice" open><summary>Índice</summary><ol></ol></details><div class="contenido"><section class="panel" role="tabpanel" id="p-presentacion" aria-labelledby="tab-presentacion" hidden>
+<p class="meta">Unidad 6 de 7, 4 actividades</p>
 <h2>Resultado de aprendizaje 6</h2>
 <p class="ra-texto">Crea o, en su caso, configura entornos de revisión y/o producción, mediante ficheros de parámetros y creando flujos de trabajo, siguiendo procedimientos, estándares y políticas de seguridad digital, para validar el despliegue.</p>
-<p>En la unidad 2 creamos máquinas a mano, con clics. Ahora describimos la infraestructura en ficheros con Terraform y dejamos que un flujo de trabajo la cree, igual en revisión que en producción, con credenciales de mínimo privilegio. La plataforma es el Docker de vuestro portátil, gestionado con el proveedor <code>kreuzwerker/docker</code>: cada entorno tendrá su red, su volumen y sus contenedores. Con una nube o una plataforma de virtualización como Proxmox, el flujo, los ficheros de parámetros y las buenas prácticas serían los mismos. Solo cambia el recurso que se crea, y en el punto 7 lo comprobaréis llevando la infraestructura a AWS con las credenciales del Learner Lab.</p>
-<p>Todo se guarda en una carpeta <code>infra/</code> del repositorio de la unidad 5:</p>
-<pre><code>cita-previa-app/
-├── infra/
-│   ├── versions.tf        # versión de Terraform y proveedores
-│   ├── variables.tf       # parámetros de entrada
-│   ├── main.tf            # recursos
-│   ├── outputs.tf         # datos de salida (IP, nombres)
-│   ├── revision.tfvars    # valores del entorno de revisión
-│   ├── produccion.tfvars  # valores del entorno de producción
-│   └── verificar.sh       # comprobaciones tras el despliegue
-├── infra-aws/             # la infraestructura en AWS (punto 7)
-├── .github/workflows/infraestructura.yml
-└── SEGURIDAD.md           # matriz de accesos por entorno</code></pre>
+<p>En la unidad 5 los servidores de revisión y producción se crearon a mano. Aquí se describen con Terraform: los mismos ficheros para los dos entornos, un fichero de parámetros para cada uno, sus reglas de seguridad y un flujo de GitHub Actions que crea la infraestructura con las credenciales de AWS Academy y la verifica después.</p>
 <h3>Criterios de evaluación</h3>
-<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Puntos</th></tr><tr><td><b>6a)</b></td><td>Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.</td><td><a href="#p1">1</a>, <a href="#p2">2</a>, <a href="#p7">7</a></td></tr><tr><td><b>6b)</b></td><td>Se han creado flujos de trabajo para el despliegue del entorno hardware, usando las credenciales proporcionadas y aplicando las configuraciones definidas.</td><td><a href="#p5">5</a></td></tr><tr><td><b>6c)</b></td><td>Se han configurado unas definiciones técnicas de uso de control y de seguridad digital para cada entorno, especificando roles de acceso del usuario, roles de acceso del código, acceso al almacenamiento, acceso a las API, entre otros recursos.</td><td><a href="#p3">3</a></td></tr><tr><td><b>6d)</b></td><td>Se ha creado la infraestructura definida en los ficheros al efecto dentro de la plataforma, usando las credenciales facilitadas, para su posterior integración en los flujos de trabajo.</td><td><a href="#p4">4</a>, <a href="#p7">7</a></td></tr><tr><td><b>6e)</b></td><td>Se ha verificado la infraestructura creada después del despliegue, comprobando que se obtiene acceso a todos los recursos de infraestructura.</td><td><a href="#p6">6</a>, <a href="#p7">7</a></td></tr></table></div>
-<h3>Puntos de la unidad</h3>
-<div class="tabla"><table><tr><th>Nº</th><th>Punto</th><th>CE</th></tr><tr><td><a href="#p1">1</a></td><td>Infraestructura como código: primeros ficheros con Terraform</td><td>a</td></tr><tr><td><a href="#p2">2</a></td><td>Ficheros de parámetros por entorno y definición de la infraestructura</td><td>a</td></tr><tr><td><a href="#p3">3</a></td><td>Seguridad por entorno: roles, tokens, almacenamiento y API</td><td>c</td></tr><tr><td><a href="#p4">4</a></td><td>Crear la infraestructura en la plataforma</td><td>d</td></tr><tr><td><a href="#p5">5</a></td><td>Flujo de trabajo para desplegar la infraestructura</td><td>b</td></tr><tr><td><a href="#p6">6</a></td><td>Verificar la infraestructura desplegada</td><td>e</td></tr><tr><td><a href="#p7">7</a></td><td>La misma infraestructura en AWS</td><td>a, d, e</td></tr></table></div>
+<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Actividad</th></tr><tr><td><b>6a)</b></td><td>Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.</td><td><a href="#a1">1</a>, <a href="#a2">2</a></td></tr><tr><td><b>6b)</b></td><td>Se han creado flujos de trabajo para el despliegue del entorno hardware, usando las credenciales proporcionadas y aplicando las configuraciones definidas.</td><td><a href="#a3">3</a></td></tr><tr><td><b>6c)</b></td><td>Se han configurado unas definiciones técnicas de uso de control y de seguridad digital para cada entorno, especificando roles de acceso del usuario, roles de acceso del código, acceso al almacenamiento, acceso a las API, entre otros recursos.</td><td><a href="#a2">2</a></td></tr><tr><td><b>6d)</b></td><td>Se ha creado la infraestructura definida en los ficheros al efecto dentro de la plataforma, usando las credenciales facilitadas, para su posterior integración en los flujos de trabajo.</td><td><a href="#a1">1</a>, <a href="#a3">3</a></td></tr><tr><td><b>6e)</b></td><td>Se ha verificado la infraestructura creada después del despliegue, comprobando que se obtiene acceso a todos los recursos de infraestructura.</td><td><a href="#a4">4</a></td></tr></table></div>
+<h3>Actividades de la unidad</h3>
+<div class="tabla"><table><tr><th>Nº</th><th>Actividad</th><th>CE</th></tr><tr><td><a href="#a1">1</a></td><td>Crear un servidor en AWS con Terraform</td><td>a, d</td></tr><tr><td><a href="#a2">2</a></td><td>Definir los entornos de revisión y producción con parámetros y reglas de seguridad</td><td>a, c</td></tr><tr><td><a href="#a3">3</a></td><td>Crear la infraestructura desde un flujo de trabajo con credenciales</td><td>b, d</td></tr><tr><td><a href="#a4">4</a></td><td>Verificar la infraestructura después de cada despliegue</td><td>e</td></tr></table></div>
 <h3>Evaluación</h3>
-<p>La unidad pesa un <b>20 %</b> de la nota del módulo y se evalúa al <b>100 % con trabajo práctico</b> en el repositorio:</p>
-<div class="tabla"><table><tr><th>CE</th><th>Evidencia</th><th>Peso</th></tr>
-<tr><td>6a</td><td>Ficheros Terraform correctos, parametrizados, formateados y validados</td><td>25 %</td></tr>
-<tr><td>6b</td><td>Workflow con plan en el pull request y aplicación por entorno con las credenciales como secretos</td><td>20 %</td></tr>
-<tr><td>6c</td><td><code>SEGURIDAD.md</code> y configuración real de roles, tokens y almacenamiento por entorno</td><td>20 %</td></tr>
-<tr><td>6d</td><td>Infraestructura creada en la plataforma (Docker y AWS) con las credenciales facilitadas</td><td>15 %</td></tr>
-<tr><td>6e</td><td>Script y registro de verificación tras el despliegue</td><td>20 %</td></tr></table></div>
-</section><section class="panel" role="tabpanel" id="p-p1" aria-labelledby="tab-p1" hidden>
-<p class="meta">Unidad 6 · 1. Terraform · 2 horas</p>
-<h2>Infraestructura como código: primeros ficheros con Terraform</h2>
-<p class="chips"><span class="ce" title="Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.">CE 6a</span></p>
-<h3>Objetivos del punto</h3>
-<ul>
-<li>Explicar qué es la infraestructura como código (IaC) y el hardware definido por software (SDH), y qué problemas resuelven.</li>
-<li>Conocer la arquitectura de Terraform/OpenTofu: núcleo, proveedores, registro y estado.</li>
-<li>Escribir ficheros en HCL: bloques, recursos, fuentes de datos, variables, salidas, expresiones y dependencias.</li>
-<li>Aplicar el ciclo <code>init</code>, <code>plan</code>, <code>apply</code>, <code>destroy</code> y entender la idempotencia y la desviación (drift).</li>
-<li>Crear, modificar y destruir la infraestructura de <code>cita-previa-app</code> con el proveedor de Docker.</li>
-</ul>
-
-<h3>1. De los clics al código</h3>
-<p>En las unidades 2 a 4 creamos máquinas, redes y buckets con la consola: pulsando botones. Funciona para aprender, pero en un entorno real tiene problemas graves:</p>
-<ul>
-<li><b>No es repetible</b>: montar el entorno de producción igual que el de revisión depende de que alguien recuerde y repita cada clic.</li>
-<li><b>No deja rastro</b>: no se sabe quién cambió qué ni por qué.</li>
-<li><b>No escala</b>: crear 50 máquinas a mano es lento y propenso a errores.</li>
-<li><b>No se puede revisar</b> antes de aplicarlo.</li>
-<li><b>Recuperarse de un desastre</b> exige reconstruirlo todo de memoria.</li>
-</ul>
-<p>La <b>infraestructura como código</b> (IaC) consiste en <b>definir la infraestructura en ficheros de texto</b> que se guardan en un repositorio Git, se revisan en pull requests, se prueban y se aplican automáticamente con una herramienta. Se trata a la infraestructura como al software: con control de versiones, revisión, pruebas y CI/CD.</p>
-<h4>Beneficios</h4>
-<ul>
-<li><b>Reproducibilidad</b>: el mismo código crea entornos idénticos (revisión y producción iguales en forma).</li>
-<li><b>Trazabilidad</b>: el historial de Git dice quién cambió qué, cuándo y por qué.</li>
-<li><b>Revisión</b>: los cambios de infraestructura pasan por pull request y se ve el plan antes de aplicarlos.</li>
-<li><b>Velocidad</b>: crear o destruir un entorno completo lleva minutos.</li>
-<li><b>Documentación viva</b>: el código describe exactamente lo que hay.</li>
-<li><b>Recuperación ante desastres</b>: reconstruir desde el código.</li>
-</ul>
-<h4>Hardware definido por software (SDH)</h4>
-<p>La IaC es posible porque el hardware actual está <b>definido por software</b>: la CPU, la memoria, los discos y las tarjetas de red de una máquina virtual no son piezas físicas que haya que instalar, sino parámetros que se configuran a través de una API. Lo mismo ocurre con las redes (SDN, redes definidas por software) y el almacenamiento (SDS). Cuando todo el CPD se gestiona así se habla de <b>centro de datos definido por software</b> (SDDC). El criterio de evaluación lo menciona expresamente: los ficheros de Terraform que escribiremos para Proxmox (punto 2) son la <b>definición del hardware</b> de nuestras máquinas en el lenguaje de la plataforma.</p>
-<h4>Enfoques de IaC</h4>
-<ul>
-<li><b>Declarativo</b> (Terraform, CloudFormation, Bicep): se describe el estado final deseado y la herramienta calcula las acciones.</li>
-<li><b>Imperativo</b> (scripts con la CLI, SDK): se escriben los pasos. Hay que controlar a mano si algo ya existe.</li>
-<li><b>Con lenguajes de programación</b> (Pulumi, AWS CDK): declarativo por debajo, pero escrito en Python, TypeScript o Go.</li>
-</ul>
-<p>Y según qué gestionan: <b>aprovisionamiento</b> de recursos (Terraform: crea la VM) frente a <b>gestión de la configuración</b> (Ansible: instala y configura el software dentro de la VM, unidad 7).</p>
-
-<h3>2. Terraform y OpenTofu</h3>
-<p><b>Terraform</b> (HashiCorp, 2014) es la herramienta de IaC multiplataforma más extendida. En 2023 cambió su licencia a BSL (no libre), y la comunidad creó el fork <b>OpenTofu</b>, libre y mantenido por la Linux Foundation. Son compatibles en lo que veremos: podéis usar <code>terraform</code> o <code>tofu</code> indistintamente.</p>
-<h4>Arquitectura</h4>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 240" role="img" aria-label="Arquitectura de Terraform" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-terraform" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12.0" y="60.0" width="130.0" height="64.0" rx="6" class="d-gris"/><text x="77.0" y="77.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Ficheros .tf</text><text x="77.0" y="93.0" class="ts" text-anchor="middle" dominant-baseline="middle">HCL: lo que</text><text x="77.0" y="109.0" class="ts" text-anchor="middle" dominant-baseline="middle">queremos</text><rect x="190.0" y="50.0" width="160.0" height="84.0" rx="6" class="d-morado"/><text x="270.0" y="85.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Núcleo de Terraform</text><text x="270.0" y="101.0" class="ts" text-anchor="middle" dominant-baseline="middle">grafo · plan · apply</text><rect x="400.0" y="60.0" width="140.0" height="64.0" rx="6" class="d-azul"/><text x="470.0" y="77.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Proveedor</text><text x="470.0" y="93.0" class="ts" text-anchor="middle" dominant-baseline="middle">docker, proxmox,</text><text x="470.0" y="109.0" class="ts" text-anchor="middle" dominant-baseline="middle">aws</text><rect x="590.0" y="60.0" width="118.0" height="64.0" rx="6" class="d-verde"/><text x="649.0" y="84.0" class="t" text-anchor="middle" dominant-baseline="middle">API de la</text><text x="649.0" y="100.0" class="t" text-anchor="middle" dominant-baseline="middle">plataforma</text><path d="M200,178 A70.0,8 0 0 1 340,178 L340,222 A70.0,8 0 0 1 200,222 z" class="d-amarillo"/><path d="M200,178 A70.0,8 0 0 0 340,178" class="d-amarillo" fill="none"/><text x="270.0" y="200.0" class="t" text-anchor="middle" dominant-baseline="middle">terraform.tfstate</text><path d="M144.0,92.0 L188.0,92.0" class="flecha " marker-end="url(#fl-terraform)"/><path d="M352.0,92.0 L398.0,92.0" class="flecha " marker-end="url(#fl-terraform)"/><path d="M542.0,92.0 L588.0,92.0" class="flecha " marker-end="url(#fl-terraform)"/><path d="M270.0,136.0 L270.0,168.0" class="flecha " marker-end="url(#fl-terraform)" marker-start="url(#fl-terraform)"/><rect x="214.6" y="143.0" width="110.8" height="18" rx="3" class="fondo-etiqueta"/><text x="270.0" y="152.0" class="te" text-anchor="middle" dominant-baseline="middle">lo que ya existe</text></svg></div><figcaption>Cómo trabaja Terraform: compara lo declarado en los ficheros con lo que recuerda el estado y lo que hay en la plataforma, y llama a la API para igualarlos.</figcaption></figure>
-<ul>
-<li><b>Núcleo</b>: lee los ficheros, construye un <b>grafo de dependencias</b> entre recursos, compara el estado deseado con el conocido y calcula qué crear, cambiar o destruir.</li>
-<li><b>Proveedores</b>: plugins que traducen los recursos a llamadas a la API de cada plataforma. Hay miles en el <b>Registry</b> (registry.terraform.io. OpenTofu tiene el suyo compatible). Cada uno documenta sus recursos y argumentos.</li>
-<li><b>Estado</b> (<code>terraform.tfstate</code>): fichero JSON que relaciona cada recurso del código con el objeto real (su identificador) y guarda sus atributos. Terraform lo necesita para saber qué gestiona. <b>Puede contener datos sensibles</b> (IP, contraseñas generadas): nunca se sube a Git. En equipos se guarda en un <b>backend remoto</b> con <b>bloqueo</b> (S3, Azure Storage, GitLab, Terraform Cloud) para que dos personas no lo modifiquen a la vez.</li>
-</ul>
-
-<h3>3. El lenguaje HCL</h3>
-<p>HCL (<i>HashiCorp Configuration Language</i>) se organiza en <b>bloques</b> con un tipo, etiquetas y un cuerpo con <b>argumentos</b>:</p>
-<pre><code>tipo_de_bloque "etiqueta1" "etiqueta2" {
-  argumento = valor
-  bloque_anidado {
-    otro = "valor"
-  }
-}</code></pre>
-<div class="tabla"><table>
-<tr><th>Bloque</th><th>Para qué</th><th>Ejemplo</th></tr>
-<tr><td><code>terraform</code></td><td>Versión de Terraform, proveedores requeridos, backend</td><td><code>required_providers { docker = {...} }</code></td></tr>
-<tr><td><code>provider</code></td><td>Configuración del proveedor (URL de la API, credenciales)</td><td><code>provider "docker" {}</code></td></tr>
-<tr><td><code>resource</code></td><td>Un objeto que Terraform crea y gestiona</td><td><code>resource "docker_container" "web" {...}</code></td></tr>
-<tr><td><code>data</code></td><td>Consulta información que ya existe, sin gestionarla</td><td><code>data "docker_network" "bridge" {...}</code></td></tr>
-<tr><td><code>variable</code></td><td>Parámetro de entrada</td><td><code>variable "puerto" { type = number }</code></td></tr>
-<tr><td><code>output</code></td><td>Valor de salida para personas o para otros procesos</td><td><code>output "url" { value = ... }</code></td></tr>
-<tr><td><code>locals</code></td><td>Valores calculados reutilizables</td><td><code>locals { nombre = "cp-${var.entorno}" }</code></td></tr>
-<tr><td><code>module</code></td><td>Reutilizar un conjunto de ficheros</td><td><code>module "red" { source = "./modulos/red" }</code></td></tr>
-</table></div>
-<h4>Referencias, expresiones y dependencias</h4>
-<ul>
-<li>Un recurso se referencia como <code>TIPO.NOMBRE.ATRIBUTO</code>: <code>docker_image.app.image_id</code>. Las variables como <code>var.nombre</code>, los locales como <code>local.nombre</code>.</li>
-<li>Interpolación en cadenas: <code>"cita-previa-${var.entorno}"</code>.</li>
-<li>Tipos: <code>string</code>, <code>number</code>, <code>bool</code>, <code>list(...)</code>, <code>map(...)</code>, <code>object({...})</code>.</li>
-<li>Funciones: <code>upper()</code>, <code>join()</code>, <code>length()</code>, <code>lookup()</code>...; condicional <code>cond ? a : b</code>.</li>
-<li><code>count</code> y <code>for_each</code> crean varias instancias de un recurso.</li>
-<li><b>Dependencias implícitas</b>: si un recurso usa un atributo de otro, Terraform sabe que debe crearlo después. Las <b>explícitas</b> se declaran con <code>depends_on</code> (raramente necesario).</li>
-</ul>
-
-<h3>4. El ciclo de trabajo</h3>
-<div class="tabla"><table>
-<tr><th>Orden</th><th>Qué hace</th></tr>
-<tr><td><code>terraform init</code></td><td>Descarga los proveedores, prepara el backend. Crea <code>.terraform/</code> y el fichero de bloqueo de versiones <code>.terraform.lock.hcl</code> (este sí se sube a Git).</td></tr>
-<tr><td><code>terraform fmt</code></td><td>Da formato estándar a los ficheros.</td></tr>
-<tr><td><code>terraform validate</code></td><td>Comprueba la sintaxis y la coherencia sin conectarse a la plataforma.</td></tr>
-<tr><td><code>terraform plan</code></td><td>Consulta el estado real y muestra qué haría: <code>+</code> crear, <code>~</code> modificar, <code>-</code> destruir, <code>-/+</code> reemplazar. No cambia nada.</td></tr>
-<tr><td><code>terraform apply</code></td><td>Calcula el plan, pide confirmación y lo ejecuta. Con <code>terraform plan -out=x.tfplan</code> + <code>terraform apply x.tfplan</code> se aplica exactamente el plan revisado.</td></tr>
-<tr><td><code>terraform output</code></td><td>Muestra las salidas.</td></tr>
-<tr><td><code>terraform state list</code> / <code>show</code></td><td>Consulta lo que hay en el estado.</td></tr>
-<tr><td><code>terraform destroy</code></td><td>Destruye todo lo gestionado por esa configuración.</td></tr>
-</table></div>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 106" role="img" aria-label="Ciclo de Terraform" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-tf_ciclo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12.0" y="12.0" width="112.0" height="82.0" rx="6" class="d-gris"/><text x="68.0" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">init</text><text x="68.0" y="54.0" class="ts" text-anchor="middle" dominant-baseline="middle">proveedores y</text><text x="68.0" y="70.0" class="ts" text-anchor="middle" dominant-baseline="middle">backend</text><rect x="158.0" y="12.0" width="112.0" height="82.0" rx="6" class="d-gris"/><text x="214.0" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">fmt y validate</text><text x="214.0" y="54.0" class="ts" text-anchor="middle" dominant-baseline="middle">formato y</text><text x="214.0" y="70.0" class="ts" text-anchor="middle" dominant-baseline="middle">sintaxis</text><rect x="304.0" y="12.0" width="112.0" height="82.0" rx="6" class="d-amarillo"/><text x="360.0" y="30.0" class="t tb" text-anchor="middle" dominant-baseline="middle">plan</text><text x="360.0" y="46.0" class="ts" text-anchor="middle" dominant-baseline="middle">+ crear · ~</text><text x="360.0" y="62.0" class="ts" text-anchor="middle" dominant-baseline="middle">cambiar · -</text><text x="360.0" y="78.0" class="ts" text-anchor="middle" dominant-baseline="middle">borrar</text><rect x="450.0" y="12.0" width="112.0" height="82.0" rx="6" class="d-verde"/><text x="506.0" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">apply</text><text x="506.0" y="54.0" class="ts" text-anchor="middle" dominant-baseline="middle">ejecuta el</text><text x="506.0" y="70.0" class="ts" text-anchor="middle" dominant-baseline="middle">plan</text><rect x="596.0" y="12.0" width="112.0" height="82.0" rx="6" class="d-azul"/><text x="652.0" y="46.0" class="t tb" text-anchor="middle" dominant-baseline="middle">output</text><text x="652.0" y="62.0" class="ts" text-anchor="middle" dominant-baseline="middle">IP, nombres</text><path d="M126.0,53.0 L156.0,53.0" class="flecha " marker-end="url(#fl-tf_ciclo)"/><path d="M272.0,53.0 L302.0,53.0" class="flecha " marker-end="url(#fl-tf_ciclo)"/><path d="M418.0,53.0 L448.0,53.0" class="flecha " marker-end="url(#fl-tf_ciclo)"/><path d="M564.0,53.0 L594.0,53.0" class="flecha " marker-end="url(#fl-tf_ciclo)"/></svg></div><figcaption>El ciclo de trabajo de Terraform. El plan se revisa siempre antes de aplicar.</figcaption></figure>
-<h4>Idempotencia y desviación</h4>
-<p>Si se aplica dos veces la misma configuración, la segunda vez no ocurre nada: el estado real ya coincide con el deseado (<b>idempotencia</b>). Si alguien cambia o borra algo a mano, el siguiente <code>plan</code> detecta la diferencia (<b>desviación</b>, <i>drift</i>) y propone corregirla. Por eso, en un entorno gestionado con IaC, <b>no se toca nada a mano</b>: cualquier cambio se hace en el código.</p>
-<h4>Modificar o reemplazar</h4>
-<p>Algunos cambios se pueden aplicar sobre el objeto existente (modificación en el sitio); otros obligan a destruirlo y crearlo de nuevo (reemplazo), porque la plataforma no permite cambiar ese atributo. El plan lo indica con <code># forces replacement</code>. Es importante leerlo: reemplazar una base de datos significa perder sus datos.</p>
-
-<h3>5. Primer ejemplo: Cita Previa con el proveedor Docker</h3>
-<p>Para aprender sin depender de la nube ni de Proxmox, usamos el proveedor <code>kreuzwerker/docker</code>, que gestiona el Docker del portátil. Los conceptos son exactamente los mismos.</p>
-<p class="fichero">infra-docker/main.tf</p>
-<pre><code>terraform {
-  required_version = "&gt;= 1.6"
+<p>La unidad pesa un <b>20 %</b> de la nota del módulo: <b>60 %</b> examen práctico, conjunto con la unidad 5, y <b>40 %</b> actividades.</p>
+</section><section class="panel" role="tabpanel" id="p-a1" aria-labelledby="tab-a1" hidden>
+<p class="meta">Unidad 6. Actividad 1</p>
+<h2>Crear un servidor en AWS con Terraform</h2>
+<p class="chips"><span class="ce" title="Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.">CE 6a</span><span class="ce" title="Se ha creado la infraestructura definida en los ficheros al efecto dentro de la plataforma, usando las credenciales facilitadas, para su posterior integración en los flujos de trabajo.">CE 6d</span></p>
+<p>En la unidad anterior creasteis los servidores a mano desde la consola. Ahora el mismo servidor se describe en ficheros, y Terraform lo crea, lo cambia y lo destruye. Todo se guarda en una carpeta <code>infra/</code> dentro de <code>api-citas</code>.</p>
+<h3>1. Preparar el portátil</h3>
+<p>Terraform se ejecuta como contenedor, sin instalarlo. Añadid este alias a <code>~/.bashrc</code> y abrid una terminal nueva:</p>
+<pre class="copiable"><code class="language-bash">alias terraform=&#39;docker run --rm -it -u &quot;$(id -u):$(id -g)&quot; -e HOME=/tmp \
+  -e AWS_SHARED_CREDENTIALS_FILE=/aws/credentials -e AWS_CONFIG_FILE=/aws/config \
+  -v &quot;$HOME/.aws:/aws:ro&quot; -v &quot;$PWD:/work&quot; -w /work hashicorp/terraform:1.10&#39;
+</code></pre>
+<p>Arrancad el Learner Lab, abrid <em>AWS Details</em> &gt; <em>AWS CLI: Show</em> y copiad su contenido en <code>~/.aws/credentials</code>. En <code>~/.aws/config</code>:</p>
+<pre class="copiable"><code class="language-ini">[default]
+region = us-east-1
+</code></pre>
+<p>Las credenciales caducan al terminar la sesión del laboratorio. Hay que copiarlas de nuevo cada vez.</p>
+<h3>2. Los ficheros</h3>
+<pre class="copiable"><code class="language-text">infra/
+├── versions.tf
+├── main.tf
+├── outputs.tf
+├── arranque.sh.tftpl
+└── claves/
+    ├── administrador.pub
+    └── despliegue_revision.pub
+</code></pre>
+<p>Copiad en <code>claves/</code> las claves públicas que generasteis en la unidad 5. Las públicas se pueden subir al repositorio. Las privadas, nunca.</p>
+<p><code>arranque.sh.tftpl</code> es el script de arranque de la unidad 5, con tres huecos que rellena Terraform: <code>${entorno}</code>, <code>${clave_administrador}</code> y <code>${clave_despliegue}</code>.</p>
+<p><code>versions.tf</code>:</p>
+<pre class="copiable"><code class="language-hcl">terraform {
+  required_version = &quot;&gt;= 1.10&quot;
   required_providers {
-    docker = {
-      source  = "kreuzwerker/docker"
-      version = "~&gt; 3.0"
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
     }
   }
 }
 
-provider "docker" {}                     # usa /var/run/docker.sock
-
-variable "entorno" {
-  type    = string
-  default = "revision"
+provider &quot;aws&quot; {
+  region = &quot;us-east-1&quot;
 }
-
-variable "puerto" {
-  type    = number
-  default = 8080
-}
-
-locals {
-  nombre = "cita-previa-${var.entorno}"
-}
-
-resource "docker_network" "red" {
-  name = "red-${local.nombre}"
-}
-
-resource "docker_image" "app" {
-  name         = "ghcr.io/ORGANIZACION/cita-previa-app:1.0.0"   # la imagen publicada en el punto 5 de la unidad 5
-  keep_locally = true
-}
-
-resource "docker_container" "app" {
-  name    = local.nombre
-  image   = docker_image.app.image_id       # dependencia implícita
-  restart = "unless-stopped"
-  env     = ["ENTORNO=${var.entorno}"]
-  memory  = 256                             # MB: el "hardware" del contenedor, definido en código
-  ports {
-    internal = 8000
-    external = var.puerto
-  }
-  networks_advanced {
-    name = docker_network.red.name
+</code></pre>
+<p><code>main.tf</code>:</p>
+<pre class="copiable"><code class="language-hcl">data &quot;aws_ami&quot; &quot;ubuntu&quot; {
+  most_recent = true
+  owners      = [&quot;099720109477&quot;]
+  filter {
+    name   = &quot;name&quot;
+    values = [&quot;ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*&quot;]
   }
 }
 
-output "url" {
-  value = "http://localhost:${var.puerto}/salud"
-}</code></pre>
-<p class="fichero">.gitignore</p>
-<pre><code>.terraform/
-*.tfstate
-*.tfstate.*
-*.tfplan
-crash.log</code></pre>
+resource &quot;aws_security_group&quot; &quot;web&quot; {
+  name = &quot;citas-prueba&quot;
 
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 1. Instalar Terraform u OpenTofu</h4>
-<p>En el portátil (Docker ya instalado desde la unidad 1):</p>
-<pre><code>wget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
-sudo apt update &amp;&amp; sudo apt install -y terraform
-terraform -version</code></pre>
-<p>Alternativa libre: <code>sudo snap install --classic opentofu</code> y usad <code>tofu</code> en lugar de <code>terraform</code>. Si vuestra versión de Ubuntu MATE no tiene paquetes en el repositorio, descargad el binario oficial.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 2. Crear la infraestructura</h4>
-<ol>
-<li>En <code>cita-previa-app</code>, en una rama <code>iac-docker</code>, cread la carpeta <code>infra-docker/</code> con <code>main.tf</code> (poned vuestra organización en la imagen) y el <code>.gitignore</code> en la raíz.</li>
-<li><code>terraform init</code>. Mirad qué ha creado en <code>.terraform/</code> y abrid <code>.terraform.lock.hcl</code>.</li>
-<li><code>terraform fmt</code> y <code>terraform validate</code>.</li>
-<li><code>terraform plan</code>: ¿cuántos recursos va a crear? ¿En qué orden? (Pista: <code>terraform graph</code> muestra el grafo.)</li>
-<li><code>terraform apply</code>, confirmad, y abrid la URL de la salida.</li>
-<li>Abrid <code>terraform.tfstate</code> y localizad el identificador del contenedor. Comparadlo con <code>docker ps</code>. Probad <code>terraform state list</code> y <code>terraform state show docker_container.app</code>.</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 3. Modificar, idempotencia y desviación</h4>
-<ol>
-<li>Ejecutad <code>terraform apply</code> otra vez sin cambiar nada. ¿Qué pasa? Explicad la idempotencia con este ejemplo.</li>
-<li>Cambiad la memoria a 512 y ejecutad <code>plan</code>: ¿modifica o reemplaza? Cambiad después el puerto externo: ¿y ahora? Aplicad.</li>
-<li>Aplicad con otro entorno sin tocar el código: <code>terraform apply -var entorno=produccion -var puerto=8090</code>. ¿Qué pasa con el contenedor de revisión? ¿Por qué? (Una misma configuración con un solo estado gestiona <b>una</b> instancia de la infraestructura. En el punto 2 veremos cómo tener varios entornos.)</li>
-<li><b>Desviación</b>: borrad el contenedor a mano (<code>docker rm -f cita-previa-produccion</code>) y ejecutad <code>plan</code>. Aplicad para recuperarlo. Después cambiadle a mano la memoria (<code>docker update --memory 128m --memory-swap 128m cita-previa-produccion</code>) y ejecutad <code>plan</code> de nuevo. ¿Detecta el cambio? Aplicad para volver al estado del código.</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 4. Destruir, reconstruir y documentar</h4>
-<ol>
-<li><code>terraform destroy</code>. Cronometrad un <code>apply</code> completo desde cero: esa es vuestra "recuperación ante desastres".</li>
-<li>Añadid un segundo contenedor con Redis (<code>redis:7-alpine</code>) en la misma red, sin puertos publicados, y una salida con su nombre. Aplicad.</li>
-<li>Escribid <code>infra-docker/README.md</code> explicando con vuestras palabras cada orden del ciclo, qué es el estado y qué habéis observado en la actividad 3. Subid la rama y abrid un pull request: comprobad que el estado <b>no</b> se ha subido.</li>
-</ol>
-<p class="entrega">Entrega: pull request con <code>infra-docker/</code>, <code>.gitignore</code>, <code>.terraform.lock.hcl</code> y el README.</p>
-</div>
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = &quot;tcp&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = &quot;tcp&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = &quot;-1&quot;
+    cidr_blocks = [&quot;0.0.0.0/0&quot;]
+  }
+}
 
-<h3>Preguntas de repaso</h3>
+resource &quot;aws_instance&quot; &quot;servidor&quot; {
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = &quot;t3.micro&quot;
+  key_name               = &quot;vockey&quot;
+  vpc_security_group_ids = [aws_security_group.web.id]
+  user_data = templatefile(&quot;${path.module}/arranque.sh.tftpl&quot;, {
+    entorno             = &quot;prueba&quot;
+    clave_administrador = file(&quot;${path.module}/claves/administrador.pub&quot;)
+    clave_despliegue    = file(&quot;${path.module}/claves/despliegue_revision.pub&quot;)
+  })
+  tags = { Name = &quot;citas-prueba&quot; }
+}
+
+resource &quot;aws_eip&quot; &quot;ip&quot; {
+  instance = aws_instance.servidor.id
+  domain   = &quot;vpc&quot;
+}
+</code></pre>
+<p><code>outputs.tf</code>:</p>
+<pre class="copiable"><code class="language-hcl">output &quot;ip&quot; {
+  value = aws_eip.ip.public_ip
+}
+</code></pre>
+<h3>3. El ciclo de Terraform</h3>
+<p>Dentro de <code>infra/</code>:</p>
+<pre class="copiable"><code class="language-bash">terraform init       # descarga el proveedor de AWS
+terraform fmt        # da formato a los ficheros
+terraform validate   # comprueba la sintaxis
+terraform plan       # muestra qué va a crear, sin tocar nada
+terraform apply      # lo crea
+</code></pre>
+<p>Cuando termine, entrad por SSH con <code>administrador</code> y con <code>despliegue</code> a la IP que muestra la salida, igual que en la unidad 5.</p>
+<h3>4. Cambiar y destruir</h3>
 <ol>
-<li>¿Qué problemas de crear infraestructura a mano resuelve la IaC?</li>
-<li>¿Qué es el hardware definido por software y por qué hace posible la IaC?</li>
-<li>¿Para qué sirve el estado de Terraform y por qué no se sube a Git?</li>
-<li>¿Qué diferencia hay entre modificar un recurso y reemplazarlo? ¿Cómo lo sabes antes de aplicar?</li>
-<li>¿Qué es la desviación (drift) y cómo la detecta Terraform?</li>
+<li>Añadid la etiqueta <code>Entorno = &quot;prueba&quot;</code> a la instancia. Lanzad <code>plan</code> y fijaos en si la va a modificar o a sustituir.</li>
+<li>Cambiad el tipo a <code>t3.small</code>. ¿Qué dice ahora el plan? Aplicadlo.</li>
+<li>Abrid el fichero <code>terraform.tfstate</code>. ¿Qué guarda y por qué no se debe subir al repositorio?</li>
+<li>Destruid todo con <code>terraform destroy</code> y comprobad en la consola que no queda nada.</li>
 </ol>
-</section><section class="panel" role="tabpanel" id="p-p2" aria-labelledby="tab-p2" hidden>
-<p class="meta">Unidad 6 · 2. Parámetros por entorno · 2 horas</p>
-<h2>Ficheros de parámetros por entorno y definición de la infraestructura</h2>
-<p class="chips"><span class="ce" title="Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.">CE 6a</span></p>
-<h3>Objetivos del punto</h3>
+<p>Añadid al <code>.gitignore</code> las líneas <code>.terraform/</code>, <code>*.tfstate</code> y <code>*.tfstate.backup</code>, y subid la carpeta <code>infra/</code> por pull request.</p>
+<div class="nota"><h3>Ampliación</h3>
+<ol>
+<li>Añadid una salida con el comando SSH completo para entrar como administrador.</li>
+<li>Lanzad <code>terraform graph</code> y explicad en qué orden crea Terraform los recursos y por qué.</li>
+<li>Borrad a mano el grupo de seguridad desde la consola (si os deja) o cambiadle una regla, y lanzad <code>terraform plan</code>. ¿Qué detecta?</li>
+</ol>
+</div><h3>Entrega</h3>
 <ul>
-<li>Parametrizar la infraestructura con variables tipadas y validadas, locales y salidas.</li>
-<li>Crear ficheros de parámetros (<code>.tfvars</code>) por entorno y separar el estado de cada entorno.</li>
-<li>Escribir la definición de la infraestructura de Cita Previa (red, volumen y contenedores) en el lenguaje del proveedor de Docker: hardware definido por software.</li>
+<li>Captura de <code>plan</code> y <code>apply</code> de la creación.</li>
+<li>Respuestas a las preguntas del apartado 4.</li>
+<li>Captura del <code>destroy</code> y de la consola vacía.</li>
+<li>Enlace a la pull request con la carpeta <code>infra/</code>.</li>
 </ul>
-
-<h3>1. Un código, varios entornos</h3>
-<p>Revisión y producción deben ser <b>iguales en forma</b> (mismo tipo de máquinas, misma red, mismo software) y <b>distintos en tamaño y datos</b> (producción tiene más máquinas, más memoria, otras credenciales). Si copiamos los ficheros para cada entorno, tarde o temprano divergen. La solución: <b>un único código parametrizado</b> y un <b>fichero de parámetros por entorno</b>.</p>
-<pre><code>infra/
-├── versions.tf        # versión de Terraform y proveedores
-├── variables.tf       # QUÉ se puede parametrizar (declaraciones)
-├── main.tf            # recursos, usando var.*
-├── outputs.tf         # qué datos se exponen
-├── revision.tfvars    # CUÁNTO en revisión (valores)
-└── produccion.tfvars  # CUÁNTO en producción (valores)</code></pre>
-
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 176" role="img" aria-label="Un código, varios entornos" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-entornos_tf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12.0" y="20.0" width="150.0" height="50.0" rx="6" class="d-azul"/><text x="87.0" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">revision.tfvars</text><text x="87.0" y="54.0" class="ts" text-anchor="middle" dominant-baseline="middle">1 réplica · 256 MB</text><rect x="12.0" y="110.0" width="150.0" height="50.0" rx="6" class="d-naranja"/><text x="87.0" y="128.0" class="t tb" text-anchor="middle" dominant-baseline="middle">produccion.tfvars</text><text x="87.0" y="144.0" class="ts" text-anchor="middle" dominant-baseline="middle">2 réplicas · 512 MB</text><rect x="230.0" y="55.0" width="180.0" height="70.0" rx="6" class="d-morado"/><text x="320.0" y="75.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Código común</text><text x="320.0" y="91.0" class="ts" text-anchor="middle" dominant-baseline="middle">variables.tf · main.tf ·</text><text x="320.0" y="107.0" class="ts" text-anchor="middle" dominant-baseline="middle">outputs.tf</text><path d="M452,22 A66.0,8 0 0 1 584,22 L584,62 A66.0,8 0 0 1 452,62 z" class="d-azul"/><path d="M452,22 A66.0,8 0 0 0 584,22" class="d-azul" fill="none"/><text x="518.0" y="42.0" class="t" text-anchor="middle" dominant-baseline="middle">revision.tfstate</text><path d="M452,118 A66.0,8 0 0 1 584,118 L584,158 A66.0,8 0 0 1 452,158 z" class="d-naranja"/><path d="M452,118 A66.0,8 0 0 0 584,118" class="d-naranja" fill="none"/><text x="518.0" y="138.0" class="t" text-anchor="middle" dominant-baseline="middle">produccion.tfstate</text><rect x="612.0" y="20.0" width="96.0" height="44.0" rx="6" class="d-azul"/><text x="660.0" y="34.0" class="t" text-anchor="middle" dominant-baseline="middle">pool</text><text x="660.0" y="50.0" class="t" text-anchor="middle" dominant-baseline="middle">revision</text><rect x="612.0" y="116.0" width="96.0" height="44.0" rx="6" class="d-naranja"/><text x="660.0" y="130.0" class="t" text-anchor="middle" dominant-baseline="middle">pool</text><text x="660.0" y="146.0" class="t" text-anchor="middle" dominant-baseline="middle">produccion</text><path d="M164.0,45.0 L196.0,45.0 L196.0,90.0 L228.0,90.0" class="flecha " marker-end="url(#fl-entornos_tf)"/><path d="M164.0,135.0 L196.0,135.0 L196.0,90.0 L228.0,90.0" class="flecha " marker-end="url(#fl-entornos_tf)"/><path d="M412.0,90.0 L431.0,90.0 L431.0,42.0 L450.0,42.0" class="flecha " marker-end="url(#fl-entornos_tf)"/><path d="M412.0,90.0 L431.0,90.0 L431.0,138.0 L450.0,138.0" class="flecha " marker-end="url(#fl-entornos_tf)"/><path d="M586.0,42.0 L610.0,42.0" class="flecha " marker-end="url(#fl-entornos_tf)"/><path d="M586.0,138.0 L610.0,138.0" class="flecha " marker-end="url(#fl-entornos_tf)"/></svg></div><figcaption>Un único código y un fichero de parámetros y un estado por entorno: revisión y producción son iguales en forma y distintos en tamaño.</figcaption></figure>
-<h3>2. Variables en profundidad</h3>
-<pre><code>variable "replicas" {
-  description = "Número de réplicas de la aplicación"
-  type        = number
-  default     = 1
-  validation {
-    condition     = var.replicas &gt;= 1 &amp;&amp; var.replicas &lt;= 4
-    error_message = "Entre 1 y 4 réplicas por entorno."
-  }
-}
-
-variable "registro_token" {
-  type      = string
-  sensitive = true          # no se muestra en plan, apply ni output
-}</code></pre>
+</section><section class="panel" role="tabpanel" id="p-a2" aria-labelledby="tab-a2" hidden>
+<p class="meta">Unidad 6. Actividad 2</p>
+<h2>Definir los entornos de revisión y producción con parámetros y reglas de seguridad</h2>
+<p class="chips"><span class="ce" title="Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.">CE 6a</span><span class="ce" title="Se han configurado unas definiciones técnicas de uso de control y de seguridad digital para cada entorno, especificando roles de acceso del usuario, roles de acceso del código, acceso al almacenamiento, acceso a las API, entre otros recursos.">CE 6c</span></p>
+<p>Revisión y producción deben ser iguales en su forma y distintos solo en lo que se decide: tamaño, quién entra y cómo se protegen los datos. Para eso se usan los mismos ficheros con un fichero de parámetros por entorno. Al terminar, estos servidores sustituyen a los que creasteis a mano en la unidad 5.</p>
+<h3>1. Estado compartido</h3>
+<p>El estado no puede quedarse en un portátil: lo necesitan el compañero y, en la próxima actividad, GitHub Actions.</p>
 <ul>
-<li><b>type</b>: evita errores (un texto donde se espera un número).</li>
-<li><b>validation</b>: reglas de negocio comprobadas en <code>plan</code>, antes de tocar nada.</li>
-<li><b>default</b>: si no tiene, la variable es obligatoria.</li>
-<li><b>sensitive</b>: oculta el valor en la salida. Ojo: <b>sí se guarda en el estado</b>.</li>
+<li>Cread a mano en la consola un bucket de S3 para el estado, por ejemplo <code>tfstate-NOMBRE-ORGANIZACION</code>, con el acceso público bloqueado y el control de versiones activado.</li>
+<li>Añadid a <code>versions.tf</code>, dentro del bloque <code>terraform</code>:</li>
 </ul>
-<h4>De dónde toman valor las variables</h4>
-<p>De menor a mayor prioridad (la última gana):</p>
-<ol>
-<li>El <code>default</code> de la declaración.</li>
-<li>Variables de entorno <code>TF_VAR_nombre</code> (ideal para secretos: <code>export TF_VAR_registro_token=...</code>).</li>
-<li>El fichero <code>terraform.tfvars</code> y los <code>*.auto.tfvars</code>, cargados automáticamente.</li>
-<li>Los ficheros indicados con <code>-var-file=revision.tfvars</code>.</li>
-<li>Los valores de <code>-var nombre=valor</code> en la línea de órdenes.</li>
-</ol>
-<h4>Locales y salidas</h4>
-<pre><code>locals {
-  prefijo  = "cp-${var.entorno}"
-  etiquetas = ["citaprevia", var.entorno, "terraform"]
-}
-
-output "contenedores" {
-  description = "Nombres de los contenedores de la aplicación, para Ansible"
-  value       = docker_container.app[*].name
-}</code></pre>
-<p>Las <b>salidas</b> son el punto de unión con el resto del proceso: el workflow (punto 5), el script de verificación (punto 6) y Ansible (unidad 7) las leerán con <code>terraform output -json</code>.</p>
-
-<h3>3. Un estado por entorno</h3>
-<p>Si revisión y producción comparten el fichero de estado, aplicar uno destruye el otro (lo visteis en el punto 1). Cada entorno necesita <b>su propio estado</b>. Opciones:</p>
+<pre class="copiable"><code class="language-hcl">  backend &quot;s3&quot; {
+    bucket       = &quot;tfstate-NOMBRE-ORGANIZACION&quot;
+    key          = &quot;citas/terraform.tfstate&quot;
+    region       = &quot;us-east-1&quot;
+    use_lockfile = true
+  }
+</code></pre>
+<ul>
+<li>Cread un espacio de trabajo por entorno:</li>
+</ul>
+<pre class="copiable"><code class="language-bash">terraform init
+terraform workspace new revision
+terraform workspace new produccion
+</code></pre>
+<h3>2. Parámetros</h3>
+<p><code>variables.tf</code> con estas variables: <code>entorno</code>, <code>tipo_instancia</code>, <code>clave_despliegue</code> (ruta del fichero <code>.pub</code>) y <code>versionado_copias</code> (verdadero o falso).</p>
 <div class="tabla"><table>
-<tr><th>Opción</th><th>Cómo</th><th>Valoración</th></tr>
-<tr><td>Ruta de estado por entorno</td><td><code>backend "local" {}</code> y <code>terraform init -reconfigure -backend-config="path=$HOME/tfstate/revision.tfstate"</code></td><td>Sencillo y explícito. Lo usaremos.</td></tr>
-<tr><td>Workspaces</td><td><code>terraform workspace new produccion</code>; un estado por workspace</td><td>Cómodo, pero es fácil equivocarse de workspace activo.</td></tr>
-<tr><td>Carpetas por entorno con módulos</td><td><code>entornos/revision/main.tf</code> llama a <code>module "cita_previa"</code></td><td>Lo más habitual en proyectos grandes. Más ficheros.</td></tr>
-<tr><td>Backend remoto por entorno</td><td>S3, Azure Storage, GitLab... con bloqueo</td><td>Lo profesional en equipos.</td></tr>
-</table></div>
-
-<h3>4. La definición de Cita Previa por entorno</h3>
-<p>Ahora sí, escribimos la infraestructura completa de Cita Previa en la carpeta <code>infra/</code>, que usaremos hasta el final de la unidad. La plataforma es el Docker del portátil, gestionado con el proveedor <code>kreuzwerker/docker</code> (punto 1). Cada entorno tendrá su <b>red</b> virtual, un <b>volumen</b> para los datos, un contenedor de Redis y N réplicas de la aplicación con la memoria limitada.</p>
-<p class="fichero">infra/versions.tf</p>
-<pre><code>terraform {
-  required_version = "&gt;= 1.6"
-  required_providers {
-    docker = {
-      source  = "kreuzwerker/docker"
-      version = "~&gt; 3.0" # la versión exacta queda fijada en .terraform.lock.hcl
-    }
+<thead>
+<tr>
+<th>Parámetro</th>
+<th><code>revision.tfvars</code></th>
+<th><code>produccion.tfvars</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>entorno</code></td>
+<td><code>revision</code></td>
+<td><code>produccion</code></td>
+</tr>
+<tr>
+<td><code>tipo_instancia</code></td>
+<td><code>t3.micro</code></td>
+<td><code>t3.small</code></td>
+</tr>
+<tr>
+<td><code>clave_despliegue</code></td>
+<td><code>claves/despliegue_revision.pub</code></td>
+<td><code>claves/despliegue_produccion.pub</code></td>
+</tr>
+<tr>
+<td><code>versionado_copias</code></td>
+<td><code>false</code></td>
+<td><code>true</code></td>
+</tr>
+</tbody></table></div>
+<p>Sustituid en <code>main.tf</code> todos los valores fijos por variables. Los nombres de los recursos deben llevar el entorno, por ejemplo <code>citas-${var.entorno}</code>, y todos los recursos la etiqueta <code>Entorno</code>.</p>
+<h3>3. Seguridad de cada entorno</h3>
+<p>Añadid a <code>main.tf</code>:</p>
+<ul>
+<li><strong>Acceso a la API de metadatos:</strong> la instancia solo admite IMDSv2, la versión con token, que impide que una petición falsificada robe credenciales.</li>
+</ul>
+<pre class="copiable"><code class="language-hcl">  metadata_options {
+    http_tokens = &quot;required&quot;
   }
-  backend "local" {} # la ruta del estado se pasa en init
-}
-
-provider "docker" {} # usa /var/run/docker.sock</code></pre>
-<p class="fichero">infra/variables.tf</p>
-<pre><code>variable "entorno" {
-  type = string # con la validación del apartado 2
-}
-
-variable "replicas" {
-  description = "Número de contenedores de la aplicación"
-  type        = number
-  default     = 1
-}
-
-variable "memoria" {
-  description = "Memoria máxima de cada réplica, en MB"
-  type        = number
-  default     = 256
-}
-
-variable "puerto_base" {
-  description = "Puerto del host de la primera réplica; las demás usan los siguientes"
-  type        = number
-}
-
-variable "imagen" {
-  type    = string
-  default = "ghcr.io/ORGANIZACION/cita-previa-app"
-}
-
-variable "version_imagen" {
-  type = string
-}</code></pre>
-<p class="fichero">infra/main.tf</p>
-<pre><code>locals {
-  prefijo = "cp-${var.entorno}"
-}
-
-# La "red virtual" del entorno
-resource "docker_network" "red" {
-  name = "${local.prefijo}-red"
-  labels {
-    label = "entorno"
-    value = var.entorno
-  }
-}
-
-# El "disco" del entorno
-resource "docker_volume" "datos" {
-  name = "${local.prefijo}-datos"
-}
-
-resource "docker_image" "app" {
-  name         = "${var.imagen}:${var.version_imagen}"
-  keep_locally = true
-}
-
-resource "docker_image" "redis" {
-  name         = "redis:7-alpine"
-  keep_locally = true
-}
-
-resource "docker_container" "redis" {
-  name    = "${local.prefijo}-redis"
-  image   = docker_image.redis.image_id
-  restart = "unless-stopped"
-  memory  = 128
-  volumes {
-    volume_name    = docker_volume.datos.name
-    container_path = "/data"
-  }
-  networks_advanced {
-    name = docker_network.red.name
-  }
-}
-
-resource "docker_container" "app" {
-  count   = var.replicas
-  name    = "${local.prefijo}-app-${count.index + 1}"
-  image   = docker_image.app.image_id
-  restart = "unless-stopped"
-  memory  = var.memoria # MB
-  env     = ["ENTORNO=${var.entorno}"]
-  ports {
-    internal = 8000
-    external = var.puerto_base + count.index
-  }
-  networks_advanced {
-    name = docker_network.red.name
-  }
-  labels {
-    label = "proyecto"
-    value = "citaprevia"
-  }
-  labels {
-    label = "entorno"
-    value = var.entorno
-  }
-}</code></pre>
-<p class="fichero">infra/outputs.tf</p>
-<pre><code>output "urls" {
-  description = "URL de salud de cada réplica"
-  value       = [for i in range(var.replicas) : "http://localhost:${var.puerto_base + i}/salud"]
-}
-
-output "contenedores" {
-  description = "Nombres de los contenedores de la aplicación, para Ansible (unidad 7)"
-  value       = docker_container.app[*].name
-}
-
-output "red" {
-  value = docker_network.red.name
-}</code></pre>
-<p>Observad que cada bloque describe una pieza de "hardware" definida por software: la red virtual, el disco (volumen), la memoria máxima de cada contenedor y los puertos. Es la <b>definición de la infraestructura en el lenguaje propio de la plataforma</b>. Con el proveedor de una nube (<code>hashicorp/aws</code>) o de Proxmox (<code>bpg/proxmox</code>), los bloques serían máquinas virtuales con núcleos, memoria y disco, pero la forma de trabajar (variables, <code>.tfvars</code>, estado por entorno, <code>plan</code> y <code>apply</code>) es exactamente la misma.</p>
-<p class="fichero">infra/revision.tfvars y produccion.tfvars</p>
-<pre><code># revision.tfvars
-entorno        = "revision"
-replicas       = 1
-memoria        = 256
-puerto_base    = 8080
-version_imagen = "1.0.0"
-
-# produccion.tfvars
-entorno        = "produccion"
-replicas       = 2
-memoria        = 512
-puerto_base    = 9080
-version_imagen = "1.0.0"</code></pre>
-<div class="aviso"><p><b>Nunca</b> pongáis un secreto (contraseñas, tokens) en un <code>.tfvars</code> que se sube al repositorio: se pasa como variable de entorno <code>TF_VAR_nombre</code>. En el punto 3 añadiremos así la credencial del registro de imágenes.</p></div>
-
-<h3>5. Módulos (introducción)</h3>
-<p>Un <b>módulo</b> es una carpeta de ficheros <code>.tf</code> que se reutiliza con parámetros, como una función. Cuando el código crece, se extraen módulos (<code>modulos/vm-web</code>, <code>modulos/red</code>) y cada entorno los llama con sus valores. Hay módulos públicos en el Registry para casi todo, aunque conviene revisarlos antes de usarlos igual que cualquier dependencia (unidad 5, punto 5).</p>
-
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 1. Parametrizar la versión de Docker</h4>
-<ol>
-<li>En <code>infra-docker/</code>, separad el código en <code>versions.tf</code>, <code>variables.tf</code>, <code>main.tf</code> y <code>outputs.tf</code>.</li>
-<li>Añadid variables para el entorno (con validación), el puerto, la memoria, la versión de la imagen y el número de réplicas (usad <code>count</code> para crear N contenedores con puertos consecutivos).</li>
-<li>Cread <code>revision.tfvars</code> (1 réplica, 256 MB, puerto 8080) y <code>produccion.tfvars</code> (2 réplicas, 512 MB, puertos desde 9080).</li>
-<li>Aplicad los dos entornos con estados separados:
-<pre><code>terraform init -reconfigure -backend-config="path=$HOME/tfstate/docker-revision.tfstate"
+</code></pre>
+<ul>
+<li><strong>Almacenamiento:</strong> un bucket <code>citas-copias-ENTORNO-NOMBRE</code> para las copias de seguridad de cada entorno, con el acceso público bloqueado, cifrado y, solo en producción, con versiones. Recursos: <code>aws_s3_bucket</code>, <code>aws_s3_bucket_public_access_block</code>, <code>aws_s3_bucket_server_side_encryption_configuration</code> y <code>aws_s3_bucket_versioning</code>.</li>
+<li><strong>Red:</strong> cada entorno con su propio grupo de seguridad.</li>
+</ul>
+<p>Y cread <code>SEGURIDAD.md</code> en la raíz del repositorio con una tabla por entorno que recoja:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Quién o qué accede</th>
+<th>Con qué permiso</th>
+<th>Dónde está definido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Código (<code>api-citas</code>)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Servidor por SSH</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Docker del servidor</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Bucket de copias</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>API de AWS</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Despliegue</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>En la columna «Dónde está definido», indicad el fichero o la pantalla exacta: la regla de GitHub, el entorno de GitHub, <code>main.tf</code>, el script de arranque.</p>
+<h3>4. Crear los dos entornos</h3>
+<pre class="copiable"><code class="language-bash">terraform workspace select revision
 terraform apply -var-file=revision.tfvars
-terraform init -reconfigure -backend-config="path=$HOME/tfstate/docker-produccion.tfstate"
-terraform apply -var-file=produccion.tfvars</code></pre>
-(añadid <code>backend "local" {}</code> en el bloque <code>terraform</code>). Comprobad con <code>docker ps</code> que conviven.</li>
-<li>Probad la validación con <code>-var entorno=pruebas</code>.</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 2. Definir la infraestructura de Cita Previa</h4>
+terraform workspace select produccion
+terraform apply -var-file=produccion.tfvars
+</code></pre>
+<p>Después:</p>
 <ol>
-<li>Cread la carpeta <code>infra/</code> con los ficheros del apartado 4 (poned vuestra organización en la variable <code>imagen</code>) y los dos <code>.tfvars</code>.</li>
-<li>Añadid validaciones: <code>memoria</code> entre 128 y 2048, <code>replicas</code> entre 1 y 4, <code>puerto_base</code> entre 1024 y 65000, y <code>version_imagen</code> con formato de versión semántica (pista: <code>can(regex("^[0-9]+[.][0-9]+[.][0-9]+$", var.version_imagen))</code>).</li>
-<li><code>terraform init -backend-config="path=$HOME/tfstate/revision.tfstate"</code>, <code>terraform fmt -check</code> y <code>terraform validate</code>.</li>
-<li><code>terraform plan -var-file=revision.tfvars</code>. ¿Cuántos recursos va a crear? <b>No apliquéis todavía</b>: en el punto 3 prepararemos la seguridad de cada entorno y en el 4 crearemos la infraestructura.</li>
-<li>Cambiad al estado de producción (<code>terraform init -reconfigure -backend-config="path=$HOME/tfstate/produccion.tfstate"</code>) y comparad el plan de producción con el de revisión: ¿qué cambia? Comprobad que la validación rechaza <code>-var memoria=4096</code>.</li>
+<li>Actualizad la variable <code>HOST</code> de cada entorno de GitHub con las IP nuevas y lanzad el flujo de despliegue de la unidad 5 para comprobar que todo sigue funcionando.</li>
+<li>Borrad desde la consola las instancias creadas a mano en la unidad 5 y liberad sus IP elásticas.</li>
 </ol>
-</div>
-<div class="actividad">
-<h4>Actividad 3. Documentar los parámetros</h4>
-<p>En <code>infra/README.md</code>, añadid una tabla con cada variable: descripción, tipo, validación, valor en revisión, valor en producción y si es sensible y de dónde se obtiene. Explicad cómo se separa el estado de cada entorno. Subid todo en un pull request (sin estados ni secretos: comprobadlo con gitleaks antes del push).</p>
-<p class="entrega">Entrega: pull request con <code>infra-docker/</code> parametrizado e <code>infra/</code> con la definición de Cita Previa, los dos <code>.tfvars</code>, el plan de revisión (copiado en el PR) y el README.</p>
-</div>
-
-<h3>Preguntas de repaso</h3>
+<div class="nota"><h3>Ampliación</h3>
 <ol>
-<li>¿Por qué no se copian los ficheros de Terraform para cada entorno?</li>
-<li>¿En qué orden de prioridad toman valor las variables?</li>
-<li>¿Qué hace <code>sensitive = true</code> y qué no hace?</li>
-<li>¿Por qué cada entorno necesita su propio estado?</li>
-<li>¿Qué bloques de <code>infra/main.tf</code> definen "hardware" por software y qué pieza física sustituye cada uno?</li>
+<li>Añadid a cada bucket una regla de ciclo de vida que borre las copias de más de 30 días en revisión y de más de 90 en producción.</li>
+<li>Pasad Trivy en modo <code>config</code> sobre <code>infra/</code> y corregid lo que encuentre o justificad por qué no.</li>
+<li>¿Qué pasaría si alguien lanzara <code>apply</code> con <code>produccion.tfvars</code> estando en el espacio de trabajo <code>revision</code>? Proponed una forma de evitarlo con una <code>validation</code> en la variable <code>entorno</code>.</li>
 </ol>
-</section><section class="panel" role="tabpanel" id="p-p3" aria-labelledby="tab-p3" hidden>
-<p class="meta">Unidad 6 · 3. Seguridad por entorno · 2 horas</p>
-<h2>Seguridad por entorno: roles, tokens, almacenamiento y API</h2>
-<p class="chips"><span class="ce" title="Se han configurado unas definiciones técnicas de uso de control y de seguridad digital para cada entorno, especificando roles de acceso del usuario, roles de acceso del código, acceso al almacenamiento, acceso a las API, entre otros recursos.">CE 6c</span></p>
-<h3>Objetivos del punto</h3>
+</div><h3>Entrega</h3>
 <ul>
-<li>Definir para cada entorno los controles de uso y de seguridad: roles de acceso del usuario, roles de acceso del código, acceso al almacenamiento y acceso a las API.</li>
-<li>Conocer el modelo de seguridad de Docker y sus límites (el socket equivale a ser administrador) y cómo se endurecen los contenedores desde Terraform.</li>
-<li>Gestionar las credenciales sin exponerlas: variables de entorno, secretos de GitHub por entorno, tokens con caducidad y alcance mínimo, rotación y revocación.</li>
-<li>Documentar y configurar la seguridad de los entornos de revisión y producción de Cita Previa.</li>
+<li>Ficheros <code>variables.tf</code>, <code>revision.tfvars</code>, <code>produccion.tfvars</code> y <code>SEGURIDAD.md</code>.</li>
+<li>Captura del bucket de estado con los dos ficheros de estado.</li>
+<li>Captura de las dos instancias y de los dos buckets de copias en la consola.</li>
+<li>Captura del despliegue de la API funcionando en las IP nuevas.</li>
 </ul>
-
-<h3>1. Qué hay que controlar en cada entorno</h3>
-<p>El criterio de evaluación enumera los recursos cuyo acceso hay que definir para cada entorno. Los organizamos en cuatro preguntas:</p>
-<div class="tabla"><table>
-<tr><th>Acceso</th><th>Pregunta</th><th>En nuestro proyecto</th></tr>
-<tr><td><b>Roles de acceso del usuario</b></td><td>¿Qué personas pueden ver, cambiar o desplegar en cada entorno?</td><td>Equipos de GitHub y revisores obligatorios del entorno <code>produccion</code>; en el equipo donde corre Docker, solo operaciones y el usuario del runner están en el grupo <code>docker</code></td></tr>
-<tr><td><b>Roles de acceso del código</b></td><td>¿Con qué identidad y permisos actúan el pipeline, Terraform y los propios contenedores?</td><td>El runner con un usuario técnico propio; <code>GITHUB_TOKEN</code> con permisos mínimos; contenedores sin capacidades de Linux y sin escalada de privilegios</td></tr>
-<tr><td><b>Acceso al almacenamiento</b></td><td>¿Qué datos puede tocar cada entorno? ¿Dónde se guarda el estado y quién lo lee?</td><td>Un volumen por entorno, que solo monta su propio Redis. Estado fuera del repositorio con permisos 600</td></tr>
-<tr><td><b>Acceso a las API</b></td><td>¿Cómo se autentica, desde dónde y durante cuánto tiempo?</td><td>API de Docker solo por el socket local. Registro de imágenes con un token de solo lectura y con caducidad por entorno</td></tr>
-</table></div>
-<p>Los principios son los del punto 3 de la unidad 5: <b>mínimo privilegio</b>, <b>separación por entorno</b> (si se compromete revisión, producción no corre peligro), <b>identidades de máquina propias</b> y <b>auditoría</b>.</p>
-
-<h3>2. El modelo de seguridad de Docker</h3>
-<h4>El socket es la llave maestra</h4>
-<p>Terraform, el runner y la orden <code>docker</code> hablan con el motor a través de su API, en el socket <code>/var/run/docker.sock</code> (lo usamos directamente en la unidad 3). Docker <b>no tiene usuarios ni roles</b> en esa API: quien puede escribir en el socket puede hacer cualquier cosa, incluido arrancar un contenedor que monte el disco del equipo. La documentación oficial lo advierte: el grupo <code>docker</code> concede privilegios <b>equivalentes a root</b>. Consecuencias:</p>
-<ul>
-<li>Solo deben estar en el grupo <code>docker</code> las personas de operaciones y el usuario técnico del runner. Es nuestro "rol" de administración de la plataforma.</li>
-<li>La API <b>nunca</b> se expone por red sin TLS (el puerto 2375 sin cifrar es una puerta abierta). Para gestionar un Docker remoto se usa SSH (<code>docker context create remoto --docker "host=ssh://usuario@servidor"</code>) o TLS con certificados de cliente.</li>
-<li>Existe el <b>modo rootless</b>, en el que el motor corre sin privilegios de administrador, que reduce el impacto de un compromiso.</li>
-</ul>
-<p>Plataformas como Proxmox, Kubernetes o las nubes sí tienen usuarios, roles, rutas y tokens (unidad 5, punto 3 y unidad 3). Con Docker en un solo equipo, la separación por entorno la conseguimos con las piezas siguientes.</p>
-<h4>Separación por entorno</h4>
-<ul>
-<li><b>Red</b>: cada entorno tiene su red (<code>cp-revision-red</code>, <code>cp-produccion-red</code>). Los contenedores de redes definidas por el usuario distintas no pueden comunicarse entre sí ni resolver sus nombres.</li>
-<li><b>Almacenamiento</b>: cada entorno tiene su volumen y solo lo monta su contenedor de Redis.</li>
-<li><b>Estado</b>: un fichero de estado por entorno, con permisos 600.</li>
-<li><b>Credenciales</b>: un token del registro distinto para cada entorno, guardado en el entorno de GitHub correspondiente.</li>
-</ul>
-<h4>Endurecer los contenedores desde el código</h4>
-<p>Los permisos del <b>código que se ejecuta</b> también se definen en Terraform. Añadimos al recurso <code>docker_container.app</code>:</p>
-<pre><code>  # Sin capacidades especiales de Linux: la aplicación escucha en el 8000 y no las necesita
-  capabilities {
-    drop = ["ALL"]
-  }
-  # Ningún proceso puede ganar privilegios (por ejemplo, con un binario setuid)
-  security_opts = ["no-new-privileges:true"]</code></pre>
-<p>Antes de dar por buena una restricción, hay que comprobar que la aplicación sigue funcionando con ella (lo haremos en la actividad 2).</p>
-<h4>La credencial del registro</h4>
-<p>Si la imagen es privada, Docker necesita una credencial para descargarla. Se configura en el proveedor, leyendo el secreto de una variable sensible:</p>
-<pre><code>provider "docker" {
-  registry_auth {
-    address  = "ghcr.io"
-    username = var.registro_usuario
-    password = var.registro_token # TF_VAR_registro_token, nunca en un .tfvars
-  }
-}</code></pre>
-<p>En GitHub Container Registry, el token es un <i>personal access token</i> clásico con <b>solo</b> el permiso <code>read:packages</code> y con fecha de caducidad: si se filtra, permite descargar la imagen, pero no publicar una versión maliciosa.</p>
-
-<h3>3. El mismo modelo en la nube</h3>
-<p>En AWS, los permisos se expresan en <b>políticas</b> JSON asociadas a usuarios, grupos o <b>roles</b>. El principio es idéntico: acciones permitidas sobre recursos concretos y con condiciones. Por ejemplo, permitir gestionar instancias solo si llevan la etiqueta de su entorno:</p>
-<pre><code>{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Action": ["ec2:StartInstances", "ec2:StopInstances", "ec2:RebootInstances"],
-    "Resource": "arn:aws:ec2:eu-south-2:*:instance/*",
-    "Condition": { "StringEquals": { "aws:ResourceTag/entorno": "revision" } }
-  }]
-}</code></pre>
-<p>Y para el código, en lugar de claves de larga duración, se usan <b>roles asumibles</b> con credenciales temporales. Desde GitHub Actions, mediante <b>OIDC</b>, sin guardar ningún secreto.</p>
-
-<h3>4. Dónde vive cada credencial</h3>
-<div class="tabla"><table>
-<tr><th>Dónde</th><th>¿Se puede?</th><th>Motivo</th></tr>
-<tr><td>Ficheros <code>.tf</code> o <code>.tfvars</code> del repositorio</td><td>Nunca</td><td>Quedan en el historial de Git para siempre</td></tr>
-<tr><td>README, capturas, issues</td><td>Nunca</td><td>Son públicos</td></tr>
-<tr><td>Variable de entorno en local (<code>TF_VAR_registro_token</code>) cargada con <code>read -s</code></td><td>Sí</td><td>No queda en el historial de la terminal ni en disco</td></tr>
-<tr><td>Gestor de contraseñas personal</td><td>Sí</td><td>Cifrado</td></tr>
-<tr><td>Secretos de entorno de GitHub</td><td>Sí, para el pipeline</td><td>Cifrados, solo accesibles al trabajo de ese entorno, enmascarados en los registros</td></tr>
-<tr><td>Gestores de secretos (HashiCorp Vault/OpenBao, AWS Secrets Manager, Azure Key Vault) o ficheros cifrados (SOPS, Ansible Vault)</td><td>Sí</td><td>La opción profesional: centralizada, auditada, con rotación</td></tr>
-</table></div>
-<h4>El estado también es sensible</h4>
-<p>El estado de Terraform guarda los atributos de los recursos y puede contener valores sensibles. Protegedlo: fuera del repositorio, con permisos <code>600</code> y en una carpeta a la que solo accede el usuario del runner; en entornos profesionales, en un backend remoto cifrado y con control de acceso.</p>
-<h4>Ciclo de vida de las credenciales</h4>
-<ul>
-<li><b>Caducidad</b>: todo token debe caducar.</li>
-<li><b>Rotación</b>: sustituirlas periódicamente sin cortar el servicio (crear la nueva, actualizar el secreto, revocar la antigua).</li>
-<li><b>Revocación inmediata</b> ante cualquier sospecha de filtración.</li>
-<li><b>Inventario</b>: saber qué credenciales existen, de quién son y dónde se usan.</li>
-</ul>
-
-<h3>5. El documento de seguridad por entorno</h3>
-<p><code>SEGURIDAD.md</code> recoge las definiciones técnicas de control y seguridad de cada entorno, para que cualquiera pueda revisarlas:</p>
-<div class="tabla"><table>
-<tr><th>Control</th><th>Revisión</th><th>Producción</th></tr>
-<tr><td>Personas que despliegan</td><td>Equipo desarrollo y operaciones (automático al fusionar en main)</td><td>Solo con aprobación del equipo operaciones</td></tr>
-<tr><td>Personas con acceso a la plataforma (grupo <code>docker</code>)</td><td>Operaciones y el usuario <code>runner-cp</code></td><td>Igual</td></tr>
-<tr><td>Identidad del código</td><td>Runner autoalojado como <code>runner-cp</code>; <code>GITHUB_TOKEN</code> con <code>contents: read</code></td><td>Igual, en un trabajo que exige aprobación</td></tr>
-<tr><td>Contenedores</td><td>Sin capacidades, <code>no-new-privileges</code>, 256 MB</td><td>Igual, 512 MB por réplica</td></tr>
-<tr><td>Red</td><td><code>cp-revision-red</code>, puertos 8080+</td><td><code>cp-produccion-red</code>, puertos 9080+</td></tr>
-<tr><td>Almacenamiento</td><td>Volumen <code>cp-revision-datos</code>, solo lo monta su Redis</td><td>Volumen <code>cp-produccion-datos</code>, solo lo monta su Redis</td></tr>
-<tr><td>Estado de Terraform</td><td><code>~/tfstate/revision.tfstate</code> del usuario del runner, permisos 600</td><td><code>~/tfstate/produccion.tfstate</code>, permisos 600</td></tr>
-<tr><td>API de Docker</td><td>Solo por el socket local, nunca por red</td><td>Igual</td></tr>
-<tr><td>Registro de imágenes</td><td>Token <code>read:packages</code> de 90 días, secreto <code>REGISTRO_TOKEN</code> del entorno <code>revision</code></td><td>Token distinto, de 30 días, en el entorno <code>produccion</code></td></tr>
-</table></div>
-
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 1. SEGURIDAD.md</h4>
-<p>En parejas, redactad <code>SEGURIDAD.md</code> en la raíz del repositorio con la matriz del apartado 5 adaptada a vuestra pareja, y añadid: procedimiento de rotación de un token, procedimiento ante la filtración de una credencial y quién puede cambiar este documento (debe estar en CODEOWNERS de operaciones).</p>
-</div>
-<div class="actividad">
-<h4>Actividad 2. Configurar la seguridad de la plataforma</h4>
-<ol>
-<li><b>Usuario técnico</b>: cread el usuario que usará el runner en el punto 5 y dadle acceso a Docker, solo a él: <code>sudo adduser --disabled-password --gecos "" runner-cp</code> y <code>sudo usermod -aG docker runner-cp</code>. Comprobad quién está en el grupo con <code>getent group docker</code>.</li>
-<li><b>Contenedores endurecidos</b>: antes de tocar el código, comprobad que la aplicación arranca con las restricciones: <code>docker run --rm -d --name prueba-seg -p 8099:8000 --cap-drop ALL --security-opt no-new-privileges:true ghcr.io/ORGANIZACION/cita-previa-app:1.0.0</code> y <code>curl http://localhost:8099/salud</code>. Después borradlo (<code>docker rm -f prueba-seg</code>) y añadid los bloques del apartado 2 a <code>docker_container.app</code>.</li>
-<li><b>Imagen privada</b>: en GitHub, en el paquete <code>cita-previa-app</code>, cambiad la visibilidad a privada. Cread dos tokens clásicos (<i>Settings → Developer settings → Personal access tokens → Tokens (classic)</i>) con solo <code>read:packages</code>: uno de 90 días para revisión y otro de 30 para producción.</li>
-<li>Añadid al código el bloque <code>registry_auth</code> y las variables <code>registro_usuario</code> y <code>registro_token</code> (sensible). Cargad el token sin que quede en el historial (<code>read -s TF_VAR_registro_token; export TF_VAR_registro_token</code>) y ejecutad <code>terraform validate</code> y <code>terraform plan -var-file=revision.tfvars</code>.</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 3. Secretos por entorno y prueba de alcance</h4>
-<ol>
-<li>Guardad cada token como secreto <code>REGISTRO_TOKEN</code> en el entorno de GitHub correspondiente (<code>revision</code> y <code>produccion</code>).</li>
-<li>Comprobad el alcance del token de revisión: iniciad sesión con él (<code>echo "$TF_VAR_registro_token" | docker login ghcr.io -u USUARIO --password-stdin</code>), descargad la imagen (<code>docker pull</code>) y después intentad publicarla con otra etiqueta (<code>docker tag</code> y <code>docker push</code>). ¿Qué error da? Documentadlo en <code>SEGURIDAD.md</code>. Cerrad la sesión con <code>docker logout ghcr.io</code>.</li>
-<li>Comprobad los permisos de los ficheros de estado: <code>ls -l ~/tfstate</code> y <code>chmod 600 ~/tfstate/*.tfstate</code> (si aún no existen, anotadlo para el punto 4).</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 4. Simulacro de filtración</h4>
-<p>Pasad gitleaks por todo el historial del repositorio (<code>docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo -v</code>). Después, simulad que el token de revisión se ha publicado: ¿qué podría hacer un atacante con él y qué no? Seguid vuestro procedimiento: revocad el token en GitHub, cread uno nuevo, actualizad el secreto del entorno <code>revision</code> y comprobad que <code>docker login</code> falla con el antiguo y funciona con el nuevo. Anotad cuánto habéis tardado.</p>
-<p class="entrega">Entrega: <code>SEGURIDAD.md</code>, el código con los contenedores endurecidos y la credencial del registro, los secretos configurados en los entornos de GitHub y el resultado documentado de la prueba de alcance y del simulacro.</p>
-</div>
-
-<h3>Preguntas de repaso</h3>
-<ol>
-<li>¿Qué cuatro tipos de acceso hay que definir para cada entorno? Pon un ejemplo de cada uno en nuestro proyecto.</li>
-<li>¿Por qué estar en el grupo <code>docker</code> equivale a ser administrador del equipo?</li>
-<li>¿Qué hacen <code>capabilities { drop = ["ALL"] }</code> y <code>no-new-privileges</code>?</li>
-<li>¿Por qué el estado de Terraform debe protegerse aunque no se haya escrito ningún secreto en el código?</li>
-<li>¿Qué pasos hay que dar si se filtra una credencial?</li>
-</ol>
-</section><section class="panel" role="tabpanel" id="p-p4" aria-labelledby="tab-p4" hidden>
-<p class="meta">Unidad 6 · 4. Crear entornos · 2 horas</p>
-<h2>Crear la infraestructura en la plataforma</h2>
-<p class="chips"><span class="ce" title="Se ha creado la infraestructura definida en los ficheros al efecto dentro de la plataforma, usando las credenciales facilitadas, para su posterior integración en los flujos de trabajo.">CE 6d</span></p>
-<h3>Objetivos del punto</h3>
-<ul>
-<li>Crear en la plataforma la infraestructura definida en los ficheros, usando las credenciales facilitadas y un procedimiento seguro.</li>
-<li>Entender qué ocurre durante <code>apply</code>: grafo de dependencias, paralelismo y llamadas a la API de Docker.</li>
-<li>Gestionar los problemas habituales: aplicaciones parciales, recursos marcados para reemplazo, errores de la API, importación de recursos existentes.</li>
-<li>Proteger los recursos críticos con los metaargumentos <code>lifecycle</code>.</li>
-<li>Dejar la infraestructura lista, con sus salidas, para integrarla en los flujos de trabajo.</li>
-</ul>
-
-<h3>1. Del plan a la realidad: el procedimiento seguro</h3>
-<p>Hoy aplicamos la definición en la plataforma. En un entorno profesional, <code>apply</code> siempre sigue un procedimiento, porque un error puede borrar recursos en uso:</p>
-<ol>
-<li><b>Cargar las credenciales</b> sin que queden escritas en el historial ni en disco:
-<pre><code>export TF_VAR_registro_usuario=vuestro-usuario-de-github
-read -s TF_VAR_registro_token; export TF_VAR_registro_token</code></pre></li>
-<li><b>Inicializar</b> con el estado del entorno correcto (y comprobarlo dos veces):
-<pre><code>terraform init -reconfigure -backend-config="path=$HOME/tfstate/revision.tfstate"</code></pre></li>
-<li><b>Validar</b>: <code>terraform fmt -check</code> y <code>terraform validate</code>.</li>
-<li><b>Planificar y guardar el plan</b>:
-<pre><code>terraform plan -var-file=revision.tfvars -out=revision.tfplan</code></pre></li>
-<li><b>Revisar el plan</b>: número de recursos a crear, modificar y destruir. Si aparece algún <code>destroy</code> o <code>forces replacement</code> inesperado, <b>parar</b>.</li>
-<li><b>Aplicar exactamente ese plan</b>: <code>terraform apply revision.tfplan</code>. Si el estado ha cambiado desde que se calculó, Terraform lo rechaza.</li>
-<li><b>Consultar las salidas</b>: <code>terraform output</code> y <code>terraform output -json</code>.</li>
-<li><b>Verificar</b> (punto 6) y <b>documentar</b>.</li>
-</ol>
-
-<h3>2. Qué ocurre durante <code>apply</code></h3>
-<ol>
-<li>Terraform recorre el grafo de dependencias y lanza en paralelo las operaciones que no dependen unas de otras (por defecto, hasta 10 a la vez; <code>-parallelism=N</code> lo cambia). La red, el volumen y las dos imágenes no dependen entre sí, así que se crean a la vez; los contenedores esperan a que existan.</li>
-<li>El proveedor llama a la API de Docker: descarga las imágenes (usando la credencial del registro), crea la red y el volumen, y crea y arranca cada contenedor con su memoria, sus puertos, sus etiquetas y sus restricciones de seguridad.</li>
-<li>Terraform guarda en el estado cada recurso <b>a medida que se crea</b>, con los identificadores que devuelve Docker.</li>
-</ol>
-<p>Lo podéis ver en directo: en otra terminal, <code>docker events</code> muestra cada operación que recibe el motor (<i>pull</i>, <i>create</i>, <i>start</i>, <i>connect</i>...) mientras se ejecuta <code>apply</code>. Es el equivalente al registro de tareas de una plataforma de virtualización o al historial de actividad de una nube.</p>
-
-<h3>3. Cuando algo sale mal</h3>
-<div class="tabla"><table>
-<tr><th>Situación</th><th>Qué ha pasado</th><th>Qué hacer</th></tr>
-<tr><td>Error a mitad de <code>apply</code></td><td>Algunos recursos se crearon y están en el estado. Otros no</td><td>Corregir la causa y volver a ejecutar <code>plan</code>/<code>apply</code>: Terraform continúa desde donde se quedó</td></tr>
-<tr><td>Recurso marcado como <i>tainted</i></td><td>Se creó pero falló después; Terraform lo reemplazará en el próximo <code>apply</code></td><td>Revisar el plan; o forzar el reemplazo de uno concreto con <code>terraform apply -replace=RECURSO</code></td></tr>
-<tr><td>Error de autenticación al descargar la imagen</td><td>Token del registro incorrecto, caducado o sin <code>read:packages</code> (punto 3)</td><td>Comprobar el token y su caducidad; probarlo con <code>docker login ghcr.io</code></td></tr>
-<tr><td><code>permission denied</code> en el socket</td><td>El usuario que ejecuta Terraform no está en el grupo <code>docker</code></td><td>Comprobar con <code>id</code>; volver a iniciar sesión tras añadirlo al grupo</td></tr>
-<tr><td>Puerto ya en uso</td><td>Otro contenedor o programa ocupa el puerto del host</td><td>Liberarlo o cambiar <code>puerto_base</code> en el <code>.tfvars</code></td></tr>
-<tr><td>El estado está bloqueado</td><td>Otro proceso lo está usando (o uno anterior se interrumpió)</td><td>Esperar; solo si se está seguro, <code>terraform force-unlock ID</code></td></tr>
-<tr><td>Alguien creó a mano un recurso que debería gestionar Terraform</td><td>Existe en la plataforma pero no en el estado</td><td>Importarlo (apartado 4)</td></tr>
-</table></div>
-
-<h3>4. Importar recursos existentes</h3>
-<p>Cuando una organización adopta IaC, ya tiene infraestructura creada a mano. No hace falta destruirla: se <b>importa</b> al estado. Se escribe primero el bloque <code>resource</code> correspondiente y después:</p>
-<pre><code># Forma declarativa (Terraform ≥ 1.5): en un fichero .tf
-import {
-  to = docker_volume.heredado
-  id = "nombre-del-volumen" # el formato de ID lo indica la documentación de cada recurso
-}
-# terraform plan -generate-config-out=generado.tf propone el bloque resource a partir de lo real</code></pre>
-<p>Después, <code>plan</code> debe mostrar "sin cambios": el código describe exactamente lo que existe.</p>
-
-<h3>5. Proteger los recursos: <code>lifecycle</code></h3>
-<pre><code>resource "docker_volume" "datos" {
-  name = "${local.prefijo}-datos"
-  lifecycle {
-    prevent_destroy = true # el plan falla si algo implica destruirlo
-  }
-}
-
-resource "docker_container" "app" {
-  # ...
-  lifecycle {
-    create_before_destroy = false # en reemplazos, true crearía el nuevo antes de borrar el viejo
-    ignore_changes        = [labels] # no corregir cambios hechos fuera de Terraform en estos atributos
-  }
-}</code></pre>
-<ul>
-<li><code>prevent_destroy</code>: imprescindible en recursos con datos (volúmenes, bases de datos, discos de producción).</li>
-<li><code>create_before_destroy</code>: reduce cortes de servicio al reemplazar. Ojo: con contenedores no sirve si el nombre o el puerto del nuevo coinciden con los del viejo, porque no pueden existir los dos a la vez.</li>
-<li><code>ignore_changes</code>: para atributos que modifica otro sistema legítimamente. Usarlo con moderación: oculta desviaciones.</li>
-</ul>
-
-<h3>6. Las salidas como unión con el resto del proceso</h3>
-<p>Las salidas son la <b>interfaz</b> de la infraestructura: nombres de los contenedores, URL, red... El flujo de trabajo (punto 5), la verificación (punto 6) y Ansible (unidad 7) las leerán con <code>terraform output -json</code>. Por ejemplo, para comprobar todas las URL de un entorno:</p>
-<pre><code>terraform output -json urls | jq -r '.[]' | while read -r url; do
-  curl -s -o /dev/null -w "%{http_code} $url\n" "$url"
-done</code></pre>
-<p>Y para dejarlas guardadas como fichero que otras herramientas puedan leer:</p>
-<pre><code>terraform output -json &gt; salidas-revision.json</code></pre>
-
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 1. Crear el entorno de revisión</h4>
-<ol>
-<li>En una segunda terminal, dejad en marcha <code>docker events</code>.</li>
-<li>Seguid el procedimiento del apartado 1 para <code>revision</code> con vuestras credenciales. Guardad en <code>infra/registro-revision.txt</code> la salida del plan y del apply (sin secretos).</li>
-<li>Mirad la terminal de <code>docker events</code>: ¿en qué orden se han creado los recursos? ¿Cuáles se crearon en paralelo?</li>
-<li>Comprobad lo creado: <code>docker ps --filter label=entorno=revision</code>, <code>docker network inspect cp-revision-red</code> (¿qué contenedores están conectados?), <code>docker volume ls</code> y <code>docker stats --no-stream</code> (¿qué límite de memoria tiene cada contenedor?).</li>
-<li>Comprobad que el contenedor está endurecido: <code>docker inspect --format '{{.HostConfig.CapDrop}} {{.HostConfig.SecurityOpt}}' cp-revision-app-1</code>.</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 2. Salidas</h4>
-<p>Consultad las salidas con <code>terraform output</code> y <code>terraform output -json</code>. Usad el bucle del apartado 6 para comprobar que todas las URL responden 200. Guardad las salidas con <code>terraform output -json &gt; salidas-revision.json</code> y abridlo: este fichero lo leerá Ansible en la unidad 7. ¿Debe subirse al repositorio? Razonadlo (pista: ¿contiene algo sensible? ¿cambia con cada despliegue?).</p>
-</div>
-<div class="actividad">
-<h4>Actividad 3. Cambiar la infraestructura</h4>
-<ol>
-<li>Cambiad la memoria de revisión de 256 a 384 MB. Planificad: ¿modifica o reemplaza el contenedor? Aplicad y comprobad el nuevo límite con <code>docker stats --no-stream</code>.</li>
-<li>Cambiad <code>replicas</code> a 2. ¿Qué nombre y qué puerto recibe la nueva? ¿Afecta a la primera? Aplicad y comprobad las salidas. Volved a 1 y observad cuál se destruye.</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 4. Protección e importación</h4>
-<ol>
-<li>Añadid <code>prevent_destroy = true</code> al volumen y ejecutad <code>terraform plan -destroy -var-file=revision.tfvars</code>. ¿Qué mensaje da? Quitadlo después (en revisión queremos poder destruir; en producción lo dejaríamos).</li>
-<li>Explicad en el README (sin hacerlo) cómo importaríais un volumen que alguien hubiera creado a mano con <code>docker volume create</code>.</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 5. Documentar</h4>
-<p>Completad el <code>infra/README.md</code> con el procedimiento de despliegue paso a paso, las salidas obtenidas, capturas de <code>docker ps</code> y <code>docker events</code>, y los incidentes que hayáis tenido y cómo los resolvisteis. Subidlo en un pull request.</p>
-<p class="entrega">Entrega: infraestructura de revisión creada con vuestras credenciales, registro del plan y del apply, salidas y README. <b>No destruyáis la infraestructura de revisión</b>: la usaremos en los próximos puntos.</p>
-</div>
-<details><summary>Preparación previa (profesor)</summary>
-<p>Con los límites del <code>.tfvars</code>, los dos entornos suman como máximo unos 1,5 GB de RAM por portátil (revisión: 256 + 128 MB; producción: 2 × 512 + 128 MB); el consumo real es menor. Comprobar que la imagen de <code>cita-previa-app</code> de cada pareja está publicada y que tienen el token del registro del punto 3.</p>
-</details>
-
-<h3>Preguntas de repaso</h3>
-<ol>
-<li>¿Por qué se guarda el plan con <code>-out</code> y se aplica ese fichero?</li>
-<li>¿Qué recursos de <code>infra/main.tf</code> se pueden crear en paralelo y cuáles tienen que esperar? ¿Por qué?</li>
-<li>¿Qué ocurre si <code>apply</code> falla a mitad? ¿Se pierde lo que ya se había creado?</li>
-<li>¿Para qué sirve importar un recurso? ¿Qué debe mostrar el plan después?</li>
-<li>¿Qué hace <code>prevent_destroy</code> y en qué recursos lo usarías?</li>
-</ol>
-</section><section class="panel" role="tabpanel" id="p-p5" aria-labelledby="tab-p5" hidden>
-<p class="meta">Unidad 6 · 5. Flujo CI/CD · 2 horas</p>
-<h2>Flujo de trabajo para desplegar la infraestructura</h2>
-<p class="chips"><span class="ce" title="Se han creado flujos de trabajo para el despliegue del entorno hardware, usando las credenciales proporcionadas y aplicando las configuraciones definidas.">CE 6b</span></p>
-<h3>Objetivos del punto</h3>
-<ul>
-<li>Diseñar un flujo de trabajo de CI/CD para infraestructura: validar y planificar en cada pull request, aplicar por entornos al fusionar.</li>
-<li>Elegir entre runners de GitHub y runners autoalojados, y conocer los riesgos de seguridad de estos últimos.</li>
-<li>Usar las credenciales de cada entorno desde el flujo y exigir la aprobación de producción.</li>
-<li>Evitar ejecuciones simultáneas sobre el mismo estado y detectar desviaciones de forma programada.</li>
-<li>Poner en marcha el flujo <code>infraestructura.yml</code> para Cita Previa.</li>
-</ul>
-
-<h3>1. Por qué un flujo de trabajo para la infraestructura</h3>
-<p>En el punto 4 aplicamos Terraform desde el portátil. Funciona, pero depende de quién lo ejecuta, con qué versión, con qué credenciales y si revisó el plan. Llevarlo a un <b>flujo de trabajo automatizado</b> aporta lo mismo que la CI/CD al código de la aplicación:</p>
-<ul>
-<li>Todo cambio de infraestructura pasa por <b>pull request</b>, con su <b>plan</b> visible para quien revisa.</li>
-<li>Se aplica siempre <b>igual</b>, desde un entorno controlado, con las <b>credenciales del entorno</b> y nunca con las de una persona.</li>
-<li>Producción solo se modifica con <b>aprobación</b> y después de haber aplicado y verificado revisión.</li>
-<li>Queda <b>registro</b> de quién aprobó qué y cuándo.</li>
-</ul>
-<h4>Diseño del flujo</h4>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 206" role="img" aria-label="Workflow de infraestructura" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-workflow_iac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12.0" y="20.0" width="110.0" height="44.0" rx="6" class="d-gris"/><text x="67.0" y="42.0" class="t" text-anchor="middle" dominant-baseline="middle">Pull request</text><rect x="150.0" y="14.0" width="130.0" height="56.0" rx="6" class="d-azul"/><text x="215.0" y="27.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Validar</text><text x="215.0" y="43.0" class="ts" text-anchor="middle" dominant-baseline="middle">fmt, validate,</text><text x="215.0" y="59.0" class="ts" text-anchor="middle" dominant-baseline="middle">Trivy</text><rect x="308.0" y="20.0" width="130.0" height="44.0" rx="6" class="d-amarillo"/><text x="373.0" y="42.0" class="t" text-anchor="middle" dominant-baseline="middle">Plan de revisión</text><rect x="12.0" y="120.0" width="110.0" height="44.0" rx="6" class="d-gris"/><text x="67.0" y="134.0" class="t" text-anchor="middle" dominant-baseline="middle">Fusión en</text><text x="67.0" y="150.0" class="t" text-anchor="middle" dominant-baseline="middle">main</text><rect x="150.0" y="120.0" width="120.0" height="44.0" rx="6" class="d-verde"/><text x="210.0" y="134.0" class="t" text-anchor="middle" dominant-baseline="middle">Aplicar</text><text x="210.0" y="150.0" class="t" text-anchor="middle" dominant-baseline="middle">revisión</text><rect x="296.0" y="120.0" width="110.0" height="44.0" rx="6" class="d-verde"/><text x="351.0" y="142.0" class="t" text-anchor="middle" dominant-baseline="middle">Verificar</text><path d="M487.0,110 L542,142.0 L487.0,174 L432,142.0 z" class="d-amarillo"/><text x="487.0" y="135.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Aprobación</text><text x="487.0" y="151.0" class="ts" text-anchor="middle" dominant-baseline="middle">operaciones</text><rect x="568.0" y="120.0" width="140.0" height="44.0" rx="6" class="d-naranja"/><text x="638.0" y="134.0" class="t" text-anchor="middle" dominant-baseline="middle">Aplicar producción</text><text x="638.0" y="150.0" class="t" text-anchor="middle" dominant-baseline="middle">y verificar</text><path d="M124.0,42.0 L148.0,42.0" class="flecha " marker-end="url(#fl-workflow_iac)"/><path d="M282.0,42.0 L306.0,42.0" class="flecha " marker-end="url(#fl-workflow_iac)"/><path d="M124.0,142.0 L148.0,142.0" class="flecha " marker-end="url(#fl-workflow_iac)"/><path d="M272.0,142.0 L294.0,142.0" class="flecha " marker-end="url(#fl-workflow_iac)"/><path d="M408.0,142.0 L430.0,142.0" class="flecha " marker-end="url(#fl-workflow_iac)"/><path d="M544.0,142.0 L566.0,142.0" class="flecha " marker-end="url(#fl-workflow_iac)"/><text x="470.0" y="42.0" class="ts" text-anchor="start" dominant-baseline="middle">runner de GitHub (validar) y del aula (plan)</text><text x="360.0" y="196.0" class="ts" text-anchor="middle" dominant-baseline="middle">runner autoalojado del aula · secretos del entorno de cada trabajo</text></svg></div><figcaption>El flujo de la infraestructura: en el pull request se valida y se planifica. Al fusionar se aplica revisión, se verifica y producción espera aprobación.</figcaption></figure>
-
-<h3>2. Dónde se ejecuta: runners</h3>
-<div class="tabla"><table>
-<tr><th></th><th>Runner de GitHub</th><th>Runner autoalojado (<i>self-hosted</i>)</th></tr>
-<tr><td>Dónde está</td><td>Máquina efímera en la nube de GitHub</td><td>Una máquina vuestra (portátil, VM del aula)</td></tr>
-<tr><td>Ve el Docker del portátil</td><td>No</td><td>Sí</td></tr>
-<tr><td>Estado entre ejecuciones</td><td>Se borra todo al terminar</td><td>Persiste (útil para el estado local de Terraform)</td></tr>
-<tr><td>Mantenimiento</td><td>Ninguno</td><td>Actualizarlo, instalar herramientas, protegerlo</td></tr>
-<tr><td>Coste</td><td>Minutos gratuitos (ilimitados en repositorios públicos)</td><td>La máquina propia</td></tr>
-</table></div>
-<p>Nuestra plataforma es el Docker del portátil, que no es accesible desde Internet (ni debe serlo, punto 3), así que necesitamos un <b>runner autoalojado</b> en el propio portátil. El runner es un programa que se conecta a GitHub (conexión saliente, no hay que abrir puertos), espera trabajos etiquetados para él y los ejecuta en esa máquina.</p>
-<div class="aviso"><p><b>Riesgo de seguridad.</b> En un repositorio público, cualquiera puede abrir un pull request desde un fork. Si el workflow se ejecuta en vuestro runner, ejecutaría código ajeno en vuestro portátil, con acceso a Docker. Medidas: en <i>Settings → Actions → General</i>, exigir aprobación para ejecutar workflows de colaboradores externos. No usar el runner autoalojado en trabajos que se disparen desde forks. Ejecutarlo con un usuario sin privilegios. Y, si es posible, hacer el repositorio privado mientras dura la unidad. En entornos profesionales se usan runners efímeros (una máquina nueva por trabajo).</p></div>
-
-<h3>3. Credenciales, estado y concurrencia</h3>
-<ul>
-<li><b>Credenciales</b>: cada trabajo declara <code>environment: revision</code> o <code>environment: produccion</code> y recibe <code>secrets.REGISTRO_TOKEN</code> de ese entorno. El mismo nombre de secreto tiene valores distintos según el entorno (punto 3). Se pasa a Terraform como variable de entorno <code>TF_VAR_registro_token</code>. El usuario del registro no es secreto: se guarda como variable de entorno de GitHub (<code>vars.REGISTRO_USUARIO</code>).</li>
-<li><b>Estado</b>: al ser el runner persistente, el estado vive en <code>$HOME/tfstate/</code> de esa máquina, con permisos 600. En un entorno profesional se usaría un backend remoto con bloqueo (S3 con bloqueo, GitLab, Terraform Cloud) y cifrado.</li>
-<li><b>Concurrencia</b>: si dos personas fusionan a la vez, dos <code>apply</code> podrían ejecutarse sobre el mismo estado. <code>concurrency</code> los pone en cola:
-<pre><code>concurrency:
-  group: infraestructura
-  cancel-in-progress: false      # nunca cancelar un apply a medias</code></pre></li>
-<li><b>Versiones</b>: fijad la versión de Terraform en el runner (<code>required_version</code>) y la del proveedor (<code>.terraform.lock.hcl</code> en Git) para que el flujo sea reproducible.</li>
-</ul>
-
-<h3>4. El flujo completo</h3>
-<p class="fichero">.github/workflows/infraestructura.yml</p>
-<pre><code>name: Infraestructura
+</section><section class="panel" role="tabpanel" id="p-a3" aria-labelledby="tab-a3" hidden>
+<p class="meta">Unidad 6. Actividad 3</p>
+<h2>Crear la infraestructura desde un flujo de trabajo con credenciales</h2>
+<p class="chips"><span class="ce" title="Se han creado flujos de trabajo para el despliegue del entorno hardware, usando las credenciales proporcionadas y aplicando las configuraciones definidas.">CE 6b</span><span class="ce" title="Se ha creado la infraestructura definida en los ficheros al efecto dentro de la plataforma, usando las credenciales facilitadas, para su posterior integración en los flujos de trabajo.">CE 6d</span></p>
+<p>Hasta ahora <code>apply</code> se lanza desde un portátil. En un equipo eso no vale: nadie sabe qué se ha aplicado ni quién lo ha revisado. A partir de aquí la infraestructura solo cambia por pull request: en la pull request se ve el plan y al fusionar se aplica, primero en revisión y, con aprobación, en producción.</p>
+<h3>1. Credenciales</h3>
+<p>El flujo usa las credenciales del Learner Lab, guardadas como secretos del repositorio: <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code> y <code>AWS_SESSION_TOKEN</code>.</p>
+<p>Caducan con cada sesión, así que al empezar cada clase hay que actualizarlas. Desde la carpeta del repositorio, con la CLI de GitHub (<code>gh</code>):</p>
+<pre class="copiable"><code class="language-bash">gh secret set AWS_ACCESS_KEY_ID --body &quot;VALOR&quot;
+gh secret set AWS_SECRET_ACCESS_KEY --body &quot;VALOR&quot;
+gh secret set AWS_SESSION_TOKEN --body &quot;VALOR&quot;
+</code></pre>
+<h3>2. El flujo</h3>
+<p><code>.github/workflows/infraestructura.yml</code>:</p>
+<pre class="copiable"><code class="language-yaml">name: Infraestructura
 on:
   pull_request:
-    paths: ["infra/**"]
+    paths: [&quot;infra/**&quot;]
   push:
     branches: [main]
-    paths: ["infra/**"]
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: infraestructura
-  cancel-in-progress: false
+    paths: [&quot;infra/**&quot;]
+
+env:
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+  AWS_REGION: us-east-1
+
 defaults:
   run:
     working-directory: infra
 
 jobs:
-  validar:
-    runs-on: ubuntu-latest            # no necesita ver la plataforma
-    steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
-      - run: terraform fmt -check -recursive
-      - run: terraform init -backend=false
-      - run: terraform validate
-      - name: Seguridad de la configuración
-        run: docker run --rm -v "$PWD:/src" aquasec/trivy:latest config --exit-code 1 --severity HIGH,CRITICAL /src
-
-  plan-revision:
-    needs: validar
-    runs-on: [self-hosted, linux, aula]
-    environment: revision
-    env:
-      TF_VAR_registro_usuario: ${{ vars.REGISTRO_USUARIO }}
-      TF_VAR_registro_token: ${{ secrets.REGISTRO_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - run: terraform init -input=false -reconfigure -backend-config="path=$HOME/tfstate/revision.tfstate"
-      - run: terraform plan -input=false -var-file=revision.tfvars -out=revision.tfplan
-      - run: terraform show -no-color revision.tfplan &gt;&gt; "$GITHUB_STEP_SUMMARY"   # el plan en el resumen
-
-  aplicar-revision:
-    if: github.ref == 'refs/heads/main'
-    needs: plan-revision
-    runs-on: [self-hosted, linux, aula]
-    environment: revision
-    env:
-      TF_VAR_registro_usuario: ${{ vars.REGISTRO_USUARIO }}
-      TF_VAR_registro_token: ${{ secrets.REGISTRO_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - run: terraform init -input=false -reconfigure -backend-config="path=$HOME/tfstate/revision.tfstate"
-      - run: terraform apply -input=false -auto-approve -var-file=revision.tfvars
-      - run: ./verificar.sh revision
-
-  aplicar-produccion:
-    needs: aplicar-revision
-    runs-on: [self-hosted, linux, aula]
-    environment: produccion           # espera la aprobación del equipo operaciones
-    env:
-      TF_VAR_registro_usuario: ${{ vars.REGISTRO_USUARIO }}
-      TF_VAR_registro_token: ${{ secrets.REGISTRO_TOKEN }}
-    steps:
-      - uses: actions/checkout@v4
-      - run: terraform init -input=false -reconfigure -backend-config="path=$HOME/tfstate/produccion.tfstate"
-      - run: terraform plan -input=false -var-file=produccion.tfvars -out=produccion.tfplan
-      - run: terraform show -no-color produccion.tfplan &gt;&gt; "$GITHUB_STEP_SUMMARY"
-      - run: terraform apply -input=false produccion.tfplan
-      - run: ./verificar.sh produccion</code></pre>
-<p>Observad que el trabajo <code>validar</code> se ejecuta en un runner de GitHub (no necesita credenciales ni acceso a Docker del portátil) y los demás en el autoalojado, identificado con las etiquetas <code>self-hosted</code>, <code>linux</code> y <code>aula</code>.</p>
-<h4>Detección programada de desviaciones</h4>
-<pre><code># .github/workflows/desviacion.yml (extracto)
-on:
-  schedule:
-    - cron: "0 6 * * 1"
-jobs:
-  revisar:
+  plan:
+    if: github.event_name == &#39;pull_request&#39;
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         entorno: [revision, produccion]
-    runs-on: [self-hosted, linux, aula]
-    environment: ${{ matrix.entorno }}
-    env:
-      TF_VAR_registro_usuario: ${{ vars.REGISTRO_USUARIO }}
-      TF_VAR_registro_token: ${{ secrets.REGISTRO_TOKEN }}
-    defaults:
-      run:
-        working-directory: infra
     steps:
       - uses: actions/checkout@v4
-      - run: terraform init -input=false -reconfigure -backend-config="path=$HOME/tfstate/${{ matrix.entorno }}.tfstate"
-      - run: terraform plan -input=false -detailed-exitcode -var-file=${{ matrix.entorno }}.tfvars   # código 2 = hay desviación</code></pre>
-<p>Si hay desviación, el trabajo termina con código 2 y falla: GitHub avisa por correo. (Cuidado: con revisores obligatorios en <code>produccion</code>, este trabajo también esperaría aprobación; se puede crear un entorno <code>produccion-lectura</code> con un token de solo lectura, lo que además es mejor por mínimo privilegio.)</p>
-
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 1. Instalar el runner autoalojado</h4>
-<p>En el portátil de la pareja que aloja los entornos. <b>Importante</b>: el runner, los estados y los contenedores viven en ese portátil, así que la pareja debe usar el mismo equipo en los puntos 5 y 6 (pedídselo al profesor).</p>
-<ol>
-<li>Usad el usuario técnico <code>runner-cp</code> del punto 3, que ya está en el grupo <code>docker</code>. Comprobad que Terraform y <code>jq</code> están instalados para todos los usuarios (<code>which terraform jq</code>).</li>
-<li>En <i>Settings → Actions → Runners → New self-hosted runner</i> (Linux x64), seguid las órdenes como <code>runner-cp</code> (abrid su sesión con <code>sudo -iu runner-cp</code>). En la configuración, añadid la etiqueta <code>aula</code>.</li>
-<li>Salid de esa sesión (<code>exit</code>) e instaladlo como servicio para que arranque solo, desde la carpeta del runner: <code>sudo ./svc.sh install runner-cp &amp;&amp; sudo ./svc.sh start</code>. Comprobad en GitHub que aparece como <i>Idle</i>.</li>
-<li>En <i>Settings → Actions → General</i>, exigid aprobación para ejecutar workflows de colaboradores externos.</li>
-<li>Copiad los estados del punto 4 a <code>/home/runner-cp/tfstate/</code>, con propietario <code>runner-cp</code> y permisos 600 (<code>sudo install -o runner-cp -m 600 ...</code>). En cada entorno de GitHub, cread la variable <code>REGISTRO_USUARIO</code> con vuestro usuario.</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 2. El workflow</h4>
-<ol>
-<li>Cread <code>infra/verificar.sh</code> provisional (lo completaremos en el punto 6) que solo haga <code>terraform output</code>, y dadle permiso de ejecución (<code>git update-index --chmod=+x infra/verificar.sh</code>).</li>
-<li>Añadid <code>.github/workflows/infraestructura.yml</code>. Añadid <code>/.github/</code> e <code>/infra/</code> a CODEOWNERS de operaciones si no lo estaban.</li>
-<li>El trabajo <code>plan-revision</code> se ejecuta en los pull request, es decir, desde ramas distintas de <code>main</code>. En el punto 3 de la unidad 5 limitamos el entorno <code>revision</code> a <code>main</code>: cambiad esa regla para permitir todas las ramas (la protección fuerte está en <code>produccion</code>, que sigue limitado a <code>main</code> y con aprobación).</li>
-<li>Abrid un pull request con un cambio pequeño en <code>infra/</code> (por ejemplo, una etiqueta nueva en <code>labels</code> del contenedor). Comprobad que se ejecutan <code>validar</code> y <code>plan-revision</code> y que el plan aparece en el resumen de la ejecución.</li>
-<li>Si Trivy encuentra problemas de configuración, leedlos y decidid si corregirlos o justificar su exclusión.</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 3. Del pull request a producción</h4>
-<p>Pedid la revisión a vuestra pareja y fusionad. Seguid la ejecución: se aplica revisión, se verifica y producción queda <i>Waiting</i>. Aprobad desde la cuenta de operaciones y comprobad con <code>docker ps --filter label=entorno=produccion</code> que la infraestructura de producción se ha creado (o modificado). En la pestaña <i>Deployments</i> del repositorio, revisad el historial de cada entorno.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 4. Provocar fallos</h4>
-<p>Documentad en el README qué ocurre, en qué trabajo y con qué mensaje, cuando:</p>
-<ol class="casos">
-<li>El PR tiene un error de formato.</li>
-<li>El PR tiene un error de sintaxis.</li>
-<li>La validación de una variable no se cumple (por ejemplo, 8192 MB de memoria).</li>
-<li>El secreto de producción es incorrecto (cambiadlo temporalmente).</li>
-<li>El runner está apagado.</li>
-</ol>
-<p>Restaurad todo al terminar.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 5. Detección de desviaciones</h4>
-<p>Añadid <code>desviacion.yml</code> solo para revisión, lanzadlo a mano (añadid <code>workflow_dispatch</code>) y comprobad que termina bien. Después cambiad a mano la memoria del contenedor de revisión (<code>docker update --memory 128m --memory-swap 128m cp-revision-app-1</code>), volved a lanzarlo y comprobad que detecta la desviación. Corregidla volviendo a aplicar desde el flujo.</p>
-<p class="entrega">Entrega: runner configurado, workflow funcionando con plan en el PR, despliegue por entornos con credenciales propias y aprobación de producción, fallos documentados y detección de desviaciones.</p>
-</div>
-
-<h3>Preguntas de repaso</h3>
-<ol>
-<li>¿Qué aporta aplicar Terraform desde un flujo de trabajo en lugar de desde el portátil?</li>
-<li>¿Por qué necesitamos un runner autoalojado y qué riesgo supone en un repositorio público?</li>
-<li>¿Cómo consigue el flujo usar credenciales distintas en revisión y producción con el mismo nombre de secreto?</li>
-<li>¿Para qué sirve <code>concurrency</code> en este workflow y por qué <code>cancel-in-progress</code> es <code>false</code>?</li>
-<li>¿Qué significa el código de salida 2 de <code>terraform plan -detailed-exitcode</code>?</li>
-</ol>
-</section><section class="panel" role="tabpanel" id="p-p6" aria-labelledby="tab-p6" hidden>
-<p class="meta">Unidad 6 · 6. Verificación · 2 horas</p>
-<h2>Verificar la infraestructura desplegada</h2>
-<p class="chips"><span class="ce" title="Se ha verificado la infraestructura creada después del despliegue, comprobando que se obtiene acceso a todos los recursos de infraestructura.">CE 6e</span></p>
-<h3>Objetivos del punto</h3>
-<ul>
-<li>Explicar por qué "desplegado" no significa "funcionando" y qué niveles de verificación existen.</li>
-<li>Comprobar tras cada despliegue que se obtiene acceso a todos los recursos creados: cómputo, red, almacenamiento, credenciales y API.</li>
-<li>Conocer herramientas de verificación de infraestructura: scripts, bloques <code>check</code> de Terraform, Testinfra, Goss, InSpec.</li>
-<li>Integrar la verificación en el flujo de trabajo para que un fallo detenga el paso a producción, y dejar registro.</li>
-</ul>
-
-<h3>1. Desplegado no es lo mismo que funcionando</h3>
-<p>Que <code>terraform apply</code> termine con <i>Apply complete!</i> solo significa que <b>la API de la plataforma aceptó las peticiones</b>. Puede ocurrir que:</p>
-<ul>
-<li>el contenedor se haya creado pero se reinicie en bucle porque la aplicación falla al arrancar.</li>
-<li>la aplicación arranque pero no responda en <code>/salud</code> (por ejemplo, porque le falta una variable de entorno);</li>
-<li>un contenedor no esté en la red de su entorno, o pueda ver la del otro entorno.</li>
-<li>los límites de memoria o las restricciones de seguridad no se hayan aplicado como esperábamos.</li>
-<li>el volumen no esté montado o no se pueda escribir en él.</li>
-<li>haya puertos publicados que no deberían.</li>
-</ul>
-<p>Por eso, después de cada despliegue se <b>verifica</b> la infraestructura: se comprueba que cada recurso existe, es accesible con las credenciales previstas y tiene la configuración pedida. Si la verificación falla, el despliegue se considera fallido y no se continúa hacia producción.</p>
-
-<h3>2. Qué verificar</h3>
-<div class="tabla"><table>
-<tr><th>Nivel</th><th>Pregunta</th><th>Cómo comprobarlo</th></tr>
-<tr><td>Coherencia con el código</td><td>¿Lo real coincide con lo declarado?</td><td><code>terraform plan -detailed-exitcode</code> devuelve 0 (sin cambios)</td></tr>
-<tr><td>Existencia en la plataforma</td><td>¿Existen todos los recursos, con las etiquetas del entorno?</td><td><code>docker ps --filter label=entorno=revision</code>, <code>docker network ls</code>, <code>docker volume ls</code></td></tr>
-<tr><td>Ejecución</td><td>¿Están en marcha y estables?</td><td>Estado <code>running</code> y contador de reinicios a 0 en <code>docker inspect</code></td></tr>
-<tr><td>Acceso</td><td>¿Responde la aplicación por donde dicen las salidas?</td><td><code>curl</code> a cada URL de <code>terraform output urls</code>, esperando 200</td></tr>
-<tr><td>Recursos</td><td>¿La memoria coincide con los parámetros?</td><td><code>.HostConfig.Memory</code> de <code>docker inspect</code> comparado con el <code>.tfvars</code></td></tr>
-<tr><td>Red</td><td>¿Cada contenedor está en la red de su entorno?</td><td><code>.NetworkSettings.Networks</code> de <code>docker inspect</code></td></tr>
-<tr><td>Aislamiento y seguridad</td><td>¿Está separado del otro entorno? ¿Se aplicaron las restricciones?</td><td>Desde la red de revisión no se resuelven los nombres de producción; <code>CapDrop</code> y <code>SecurityOpt</code>; solo los puertos esperados (<code>docker port</code>)</td></tr>
-<tr><td>Almacenamiento</td><td>¿El volumen está montado y se puede escribir?</td><td>Escribir y borrar un fichero de prueba en <code>/data</code> del contenedor de Redis</td></tr>
-</table></div>
-
-<p>Una buena verificación es <b>automática</b> (se ejecuta sin intervención), <b>repetible</b> (se puede lanzar en cualquier momento), <b>rápida</b>, con un <b>resultado claro</b> (código de salida 0 si todo va bien, distinto de 0 si no) y que <b>deja registro</b>.</p>
-
-<h3>3. Herramientas</h3>
-<ul>
-<li><b>Scripts de Bash</b>: sencillos y sin dependencias. Los usaremos.</li>
-<li><b>Bloques <code>check</code> de Terraform</b> (≥ 1.5): aserciones que Terraform evalúa en cada <code>plan</code> y <code>apply</code>; si fallan, avisan (sin detener la aplicación). Útiles para comprobaciones de salud tras crear recursos:
-<pre><code>check "app_responde" {
-  data "http" "salud" {
-    url = "http://localhost:${var.puerto_base}/salud"
-  }
-  assert {
-    condition     = data.http.salud.status_code == 200
-    error_message = "La aplicación no responde en /salud"
-  }
-}</code></pre>
-(necesita el proveedor <code>hashicorp/http</code>; como la aplicación ya está desplegada, lo podéis añadir a <code>infra/</code>). También existen <code>precondition</code> y <code>postcondition</code> dentro de los recursos, y <code>terraform test</code> para pruebas de módulos.</li>
-<li><b>Testinfra</b> (Python/pytest), <b>Goss</b> (YAML) e <b>InSpec</b> (Ruby): marcos para describir el estado esperado de un servidor ("el paquete X está instalado", "el puerto 22 escucha", "el usuario existe") y comprobarlo.</li>
-<li><b>Terratest</b> (Go): pruebas de infraestructura que crean, verifican y destruyen entornos completos.</li>
-</ul>
-
-<h3>4. El script de verificación</h3>
-<p class="fichero">infra/verificar.sh</p>
-<pre><code>#!/usr/bin/env bash
-# Verifica la infraestructura de un entorno tras el despliegue.
-# Uso: ./verificar.sh revision|produccion
-set -uo pipefail
-ENTORNO=${1:?Uso: verificar.sh revision|produccion}
-VARS="$ENTORNO.tfvars"
-PREFIJO="cp-$ENTORNO"
-fallos=0
-ok()  { echo "OK    $*"; }
-mal() { echo "FALLO $*"; fallos=$((fallos+1)); }
-valor() { sed -n "s/^$1 *= *\"\{0,1\}\([^\"]*\)\"\{0,1\}.*/\1/p" "$VARS"; }
-
-echo "== Verificación de $ENTORNO ($(date -Iseconds))"
-
-# 1. Coherencia con el código
-terraform plan -input=false -detailed-exitcode -var-file="$VARS" &gt;/dev/null
-case $? in
-  0) ok "sin desviaciones respecto al código" ;;
-  2) mal "hay cambios pendientes: la realidad no coincide con el código" ;;
-  *) mal "error al ejecutar plan" ;;
-esac
-
-# 2. Existencia y ejecución, según los parámetros
-REPLICAS=$(valor replicas); MEMORIA=$(valor memoria)
-mapfile -t CONT &lt; &lt;(terraform output -json contenedores | jq -r '.[]')
-[ "${#CONT[@]}" -eq "$REPLICAS" ] &amp;&amp; ok "${#CONT[@]} réplicas (esperadas $REPLICAS)" || mal "${#CONT[@]} réplicas, esperadas $REPLICAS"
-for c in "${CONT[@]}" "$PREFIJO-redis"; do
-  estado=$(docker inspect -f '{{.State.Status}}' "$c" 2&gt;/dev/null)
-  [ "$estado" = "running" ] &amp;&amp; ok "$c en ejecución" || mal "$c estado: ${estado:-no existe}"
-done
-
-# 3. Recursos, red y seguridad de cada réplica
-for c in "${CONT[@]}"; do
-  mem=$(docker inspect -f '{{.HostConfig.Memory}}' "$c")
-  [ "$mem" = "$((MEMORIA * 1024 * 1024))" ] &amp;&amp; ok "$c memoria=$MEMORIA MB" || mal "$c memoria=$((mem / 1024 / 1024)) MB, esperados $MEMORIA"
-  docker inspect -f '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' "$c" | grep -qw "$PREFIJO-red" \
-    &amp;&amp; ok "$c conectado a $PREFIJO-red" || mal "$c no está en $PREFIJO-red"
-  docker inspect -f '{{.HostConfig.CapDrop}}' "$c" | grep -q ALL \
-    &amp;&amp; ok "$c sin capacidades" || mal "$c conserva capacidades de Linux"
-  docker inspect -f '{{.HostConfig.SecurityOpt}}' "$c" | grep -q no-new-privileges \
-    &amp;&amp; ok "$c con no-new-privileges" || mal "$c sin no-new-privileges"
-done
-
-# 4. Acceso: cada URL de las salidas responde
-for url in $(terraform output -json urls | jq -r '.[]'); do
-  codigo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$url")
-  [ "$codigo" = "200" ] &amp;&amp; ok "$url responde 200" || mal "$url responde ${codigo:-nada}"
-done
-
-# 5. Almacenamiento: el volumen está montado y se puede escribir
-docker inspect -f '{{range .Mounts}}{{.Name}} {{end}}' "$PREFIJO-redis" | grep -qw "$PREFIJO-datos" \
-  &amp;&amp; docker exec "$PREFIJO-redis" sh -c 'touch /data/.prueba &amp;&amp; rm /data/.prueba' \
-  &amp;&amp; ok "volumen $PREFIJO-datos montado y con escritura" || mal "volumen $PREFIJO-datos no disponible"
-
-# 6. Aislamiento: desde la red de este entorno no se ve el otro
-OTRO=$([ "$ENTORNO" = revision ] &amp;&amp; echo produccion || echo revision)
-if docker run --rm --network "$PREFIJO-red" busybox:1.36 ping -c1 -W1 "cp-$OTRO-redis" &gt;/dev/null 2&gt;&amp;1; then
-  mal "desde $PREFIJO-red se alcanza cp-$OTRO-redis (no debería)"
-else
-  ok "aislado de la red de $OTRO"
-fi
-
-echo "== $ENTORNO: $fallos fallos"
-exit $(( fallos &gt; 0 ))</code></pre>
-<p>Puntos a destacar: usa las <b>salidas de Terraform</b> y los <b>parámetros del entorno</b> para saber qué esperar. Se ejecuta con la <b>identidad del runner</b>, la misma que despliega. Devuelve un código de salida que el workflow interpreta, y su salida sirve de <b>registro</b>.</p>
-<h4>Guardar el registro</h4>
-<pre><code>      - run: ./verificar.sh revision | tee verificacion-revision.log
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - uses: hashicorp/setup-terraform@v3
         with:
-          name: verificacion-revision
-          path: infra/verificacion-revision.log</code></pre>
-<p>(Con <code>tee</code>, añadid <code>set -o pipefail</code> al paso, o usad <code>shell: bash</code>, que en GitHub Actions ya lo incluye, para que un fallo del script no quede oculto por <code>tee</code>.)</p>
-
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 1. Completar la verificación</h4>
-<ol>
-<li>Sustituid el <code>verificar.sh</code> provisional por el del apartado 4 y leedlo con calma: para cada bloque, anotad qué nivel de la tabla del apartado 2 comprueba.</li>
-<li>Añadid dos comprobaciones más: que el contador de reinicios de cada réplica es 0 (<code>docker inspect -f '{{.RestartCount}}'</code>) y que cada réplica publica <b>solo</b> el puerto esperado (<code>docker port</code>).</li>
-<li>Probadlo primero en local contra revisión, con vuestra copia del estado del punto 4 (si el flujo ha cambiado algo desde entonces, el bloque 1 os avisará de la desviación). Revisad cada línea y corregid lo que falle en la infraestructura, no en el script.</li>
-<li>Añadid el bloque <code>check</code> del apartado 3 a <code>infra/</code> y comprobad qué muestra <code>terraform plan</code>.</li>
-</ol>
-</div>
-<div class="actividad">
-<h4>Actividad 2. Integrarla en el flujo</h4>
-<p>Modificad los pasos de verificación de <code>infraestructura.yml</code> para guardar el registro como artefacto. Fusionad un cambio pequeño y comprobad que la verificación de revisión se ejecuta antes de la aprobación de producción, y que el registro se puede descargar.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 3. Provocar fallos</h4>
-<p>Comprobad que la verificación detecta cada problema y que un fallo en revisión <b>impide</b> llegar a producción:</p>
-<ol>
-<li>Parad una réplica de revisión (<code>docker stop cp-revision-app-1</code>) y lanzad el flujo.</li>
-<li>Arrancadla y borrad a mano el contenedor de Redis (<code>docker rm -f cp-revision-redis</code>). Lanzad la verificación: ¿qué comprobaciones fallan?</li>
-<li>Cambiad la memoria de una réplica a mano (<code>docker update --memory 128m --memory-swap 128m cp-revision-app-1</code>), que es una desviación.</li>
-</ol>
-<p>Documentad el mensaje de cada caso y restaurad el estado correcto aplicando desde el flujo.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 4. Documentación y revisión de la unidad</h4>
-<ol>
-<li>Completad <code>infra/README.md</code>: arquitectura (esquema con los dos entornos, el runner, GitHub y Docker), descripción de cada fichero, flujo de trabajo, seguridad (enlace a <code>SEGURIDAD.md</code>) y un registro completo de verificación de revisión y de producción.</li>
-<li>Revisión cruzada: intercambiad el enlace del repositorio con otra pareja y revisad el suyo con la tabla de evaluación de la pestaña Presentación. Dejad los comentarios en una issue de su repositorio.</li>
-</ol>
-<p class="entrega">Entrega: <code>verificar.sh</code> integrado en el flujo, registros de verificación como artefactos, fallos documentados y README completo. <b>No destruyáis la infraestructura de revisión</b>: la usaremos en la unidad 7.</p>
-</div>
-
-<h3>Preguntas de repaso</h3>
-<ol>
-<li>¿Por qué un <code>apply</code> correcto no garantiza que la infraestructura funcione?</li>
-<li>Enumera cinco comprobaciones que harías tras desplegar un entorno con contenedores.</li>
-<li>¿Por qué la verificación se ejecuta en el flujo, con la identidad del runner, y no con vuestro usuario personal?</li>
-<li>¿Qué ventaja tiene que el script devuelva un código de salida distinto de 0 si algo falla?</li>
-<li>¿Qué diferencia hay entre un bloque <code>check</code> y una <code>postcondition</code> en Terraform?</li>
-</ol>
-</section><section class="panel" role="tabpanel" id="p-p7" aria-labelledby="tab-p7" hidden>
-<p class="meta">Unidad 6 · 7. AWS · 2 horas</p>
-<h2>La misma infraestructura en AWS</h2>
-<p class="chips"><span class="ce" title="Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.">CE 6a</span><span class="ce" title="Se ha creado la infraestructura definida en los ficheros al efecto dentro de la plataforma, usando las credenciales facilitadas, para su posterior integración en los flujos de trabajo.">CE 6d</span><span class="ce" title="Se ha verificado la infraestructura creada después del despliegue, comprobando que se obtiene acceso a todos los recursos de infraestructura.">CE 6e</span></p>
-<h3>Objetivos del punto</h3>
+          terraform_wrapper: false
+      - run: terraform fmt -check
+      - run: terraform init
+      - run: terraform workspace select ${{ matrix.entorno }}
+      - run: terraform validate
+      - run: terraform plan -var-file=${{ matrix.entorno }}.tfvars
+</code></pre>
+<h3>3. Aplicar al fusionar</h3>
+<p>Añadid dos trabajos que solo se ejecuten en el push a <code>main</code>:</p>
 <ul>
-<li>Explicar qué es AWS Academy Learner Lab, qué ofrece y qué límites tiene.</li>
-<li>Configurar las credenciales facilitadas por el laboratorio sin que lleguen nunca al repositorio.</li>
-<li>Definir con el proveedor <code>hashicorp/aws</code> un servidor EC2, su grupo de seguridad y un bucket S3, parametrizados por entorno.</li>
-<li>Crear la infraestructura en AWS, verificar el acceso a cada recurso y destruirla.</li>
+<li><code>aplicar-revision</code>, con <code>environment: revision</code>, que lanza <code>terraform apply -auto-approve -var-file=revision.tfvars</code> en su espacio de trabajo.</li>
+<li><code>aplicar-produccion</code>, con <code>needs: aplicar-revision</code> y <code>environment: produccion</code>, igual pero con producción. Se queda esperando la aprobación de <code>operaciones</code>.</li>
 </ul>
-
-<h3>1. De Docker a una nube real</h3>
-<p>Hasta ahora la plataforma era el Docker del portátil. En una empresa, la misma infraestructura como código crea servidores, redes y almacenamiento en un proveedor de nube. Lo que habéis aprendido se mantiene casi entero. Solo cambian el proveedor, los recursos y lo que está en juego.</p>
+<p>La condición para que un trabajo solo se ejecute al fusionar es <code>if: github.event_name == &#39;push&#39;</code>.</p>
+<h3>4. Comprobarlo</h3>
+<ol>
+<li>En una rama, cambiad en <code>revision.tfvars</code> el tipo de instancia a <code>t3.small</code> y abrid la pull request. Leed el plan de los dos entornos: ¿por qué en producción no cambia nada?</li>
+<li>Fusionadla y seguid la ejecución hasta el final.</li>
+<li>Volved a <code>t3.micro</code> por el mismo camino.</li>
+<li>Probad a lanzar el flujo con las credenciales caducadas: ¿qué error da y dónde se ve?</li>
+</ol>
+<div class="nota"><h3>Ampliación</h3>
+<ol>
+<li>Haced que el plan se publique como comentario en la pull request, para revisarlo sin abrir el registro del flujo.</li>
+<li>Guardad el plan como fichero (<code>-out</code>) en el trabajo de la pull request y explicad por qué en un equipo real se aplica ese plan exacto y no uno nuevo.</li>
+<li>Añadid al trabajo <code>plan</code> el análisis de Trivy sobre <code>infra/</code> y haced que bloquee la pull request si encuentra algo grave.</li>
+</ol>
+</div><h3>Entrega</h3>
+<ul>
+<li>Fichero <code>infraestructura.yml</code> final.</li>
+<li>Captura del plan de los dos entornos en la pull request.</li>
+<li>Captura de la ejecución completa con la aprobación de producción.</li>
+<li>Respuestas a las preguntas del apartado 4.</li>
+</ul>
+</section><section class="panel" role="tabpanel" id="p-a4" aria-labelledby="tab-a4" hidden>
+<p class="meta">Unidad 6. Actividad 4</p>
+<h2>Verificar la infraestructura después de cada despliegue</h2>
+<p class="chips"><span class="ce" title="Se ha verificado la infraestructura creada después del despliegue, comprobando que se obtiene acceso a todos los recursos de infraestructura.">CE 6e</span></p>
+<p>Que <code>apply</code> termine bien no significa que la infraestructura sirva: puede haberse creado un servidor al que nadie puede entrar o un bucket abierto a Internet. Después de cada despliegue hay que comprobar que se llega a todos los recursos y que están como se definieron.</p>
+<h3>1. El script de verificación</h3>
+<p>Cread <code>infra/verificar.sh</code>. Recibe el entorno y la IP, hace cada comprobación, muestra <code>OK</code> o <code>FALLO</code> y termina con error si alguna falla.</p>
 <div class="tabla"><table>
-<tr><th></th><th>Docker en el portátil</th><th>AWS</th></tr>
-<tr><td>Proveedor de Terraform</td><td><code>kreuzwerker/docker</code></td><td><code>hashicorp/aws</code></td></tr>
-<tr><td>Recursos</td><td>Red, volumen, contenedores</td><td>Grupo de seguridad, instancia EC2, bucket S3</td></tr>
-<tr><td>Credenciales</td><td>Acceso al socket de Docker</td><td>Claves temporales de la cuenta de AWS</td></tr>
-<tr><td>Exposición</td><td>Solo el propio equipo</td><td>Una IP pública a la que llega todo Internet</td></tr>
-<tr><td>Coste</td><td>Ninguno</td><td>Cada recurso encendido consume crédito, aunque nadie lo use</td></tr>
-<tr><td>Lo que no cambia</td><td colspan="2">HCL, variables y <code>.tfvars</code> por entorno, estado, el ciclo <code>init</code>, <code>plan</code>, <code>apply</code>, <code>destroy</code>, las salidas y la verificación</td></tr>
-</table></div>
-
-<h3>2. AWS Academy Learner Lab</h3>
-<p><b>AWS Academy</b> es el programa de AWS para centros educativos. Dentro de él, el <b>Learner Lab</b> es una cuenta de AWS de prácticas que el profesorado abre para la clase. Cada persona tiene su propia cuenta con un crédito limitado, sin dar ninguna tarjeta, y entra desde el portal de AWS Academy con su correo.</p>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 150" role="img" aria-label="Uso del Learner Lab" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-learnerlab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12" y="40" width="150" height="70" rx="6" class="d-gris"/><text x="87" y="64" class="t tb" text-anchor="middle" dominant-baseline="middle">Portal AWS Academy</text><text x="87" y="84" class="ts" text-anchor="middle" dominant-baseline="middle">Modules → Learner Lab</text><rect x="196" y="40" width="150" height="70" rx="6" class="d-amarillo"/><text x="271" y="64" class="t tb" text-anchor="middle" dominant-baseline="middle">Start Lab</text><text x="271" y="84" class="ts" text-anchor="middle" dominant-baseline="middle">esperar el punto verde</text><rect x="380" y="10" width="150" height="58" rx="6" class="d-azul"/><text x="455" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">AWS</text><text x="455" y="50" class="ts" text-anchor="middle" dominant-baseline="middle">abre la consola web</text><rect x="380" y="82" width="150" height="58" rx="6" class="d-azul"/><text x="455" y="104" class="t tb" text-anchor="middle" dominant-baseline="middle">AWS Details</text><text x="455" y="122" class="ts" text-anchor="middle" dominant-baseline="middle">credenciales y clave</text><rect x="564" y="82" width="144" height="58" rx="6" class="d-verde"/><text x="636" y="104" class="t tb" text-anchor="middle" dominant-baseline="middle">~/.aws y ~/.ssh</text><text x="636" y="122" class="ts" text-anchor="middle" dominant-baseline="middle">Terraform y SSH</text><path d="M164,75 L194,75" class="flecha" marker-end="url(#fl-learnerlab)"/><path d="M348,75 L363,75 L363,39 L378,39" class="flecha" marker-end="url(#fl-learnerlab)"/><path d="M348,75 L363,75 L363,111 L378,111" class="flecha" marker-end="url(#fl-learnerlab)"/><path d="M532,111 L562,111" class="flecha" marker-end="url(#fl-learnerlab)"/></svg></div><figcaption>Cada sesión empieza igual: se arranca el laboratorio, se copian las credenciales nuevas y ya se puede trabajar desde la consola o desde Terraform.</figcaption></figure>
-<p>Es una cuenta real de AWS, pero con restricciones que hay que tener presentes al escribir los ficheros:</p>
-<div class="tabla"><table>
-<tr><th>Restricción</th><th>Qué implica</th></tr>
-<tr><td>Solo las regiones <code>us-east-1</code> (Norte de Virginia) y <code>us-west-2</code> (Oregón)</td><td>La región va como variable, con <code>us-east-1</code> por defecto</td></tr>
-<tr><td>Sesiones de 4 horas</td><td>Al terminar la sesión, las credenciales caducan y las instancias EC2 se detienen. Al volver a arrancar, la IP pública de la instancia cambia</td></tr>
-<tr><td>No se pueden crear usuarios ni roles de IAM</td><td>Se usan los que ya existen: el rol <code>LabRole</code> y su perfil de instancia <code>LabInstanceProfile</code></td></tr>
-<tr><td>Par de claves SSH ya creado: <code>vockey</code></td><td>La clave privada se descarga desde <i>AWS Details</i> como <code>labsuser.pem</code></td></tr>
-<tr><td>Tipos de instancia de tamaño <i>nano</i> a <i>large</i></td><td>Para las prácticas basta con <code>t3.micro</code></td></tr>
-<tr><td>Crédito limitado</td><td>Lo que se queda encendido gasta aunque no estéis. Al acabar, <code>terraform destroy</code></td></tr>
-</table></div>
-<div class="aviso"><p><b>Si se os escapa algo</b>: el botón <i>Reset</i> del laboratorio borra todos los recursos de vuestra cuenta y la deja como nueva. Es el último recurso, no la forma normal de limpiar: para eso está <code>terraform destroy</code>.</p></div>
-
-<h3>3. Las credenciales facilitadas</h3>
-<p>En <i>AWS Details → AWS CLI → Show</i> aparece un bloque como este. Es lo que el criterio 6d llama «credenciales facilitadas»: no las creáis vosotros, os las da la plataforma.</p>
-<p class="fichero">~/.aws/credentials</p>
-<pre><code>[default]
-aws_access_key_id=ASIA...
-aws_secret_access_key=...
-aws_session_token=...</code></pre>
-<p>Las claves que empiezan por <code>ASIA</code> son <b>temporales</b>: llevan un token de sesión y caducan solas, que es justo lo que pedía el punto 3 para cualquier credencial. Terraform, la CLI de AWS y Ansible las leen de <code>~/.aws/credentials</code> sin que aparezcan en ningún fichero del proyecto. Nunca se copian en un <code>.tf</code> ni en un <code>.tfvars</code>.</p>
-<p>Al caducar cada 4 horas, estas credenciales no sirven como secreto del flujo de GitHub del punto 5: habría que cambiarlas en cada sesión. En una empresa, el flujo usaría un rol de AWS asumido mediante OIDC, sin ningún secreto guardado. En el Learner Lab no se pueden crear roles, así que en AWS se trabaja desde el portátil.</p>
-<p>Para comprobar con qué identidad se trabaja: <code>aws sts get-caller-identity</code>. Devuelve la cuenta y un rol asumido (<code>assumed-role</code>), no un usuario.</p>
-
-<h3>4. Los ficheros de la infraestructura en AWS</h3>
-<p>Van en una carpeta aparte, <code>infra-aws/</code>, con la misma organización que <code>infra/</code>. El grupo de seguridad hace de cortafuegos de la instancia: el SSH solo se abre a la IP de administración y la web, a todo Internet.</p>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 232" role="img" aria-label="Infraestructura en AWS" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-infraaws" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12" y="30" width="150" height="66" rx="6" class="d-azul"/><text x="87" y="54" class="t tb" text-anchor="middle" dominant-baseline="middle">Portátil</text><text x="87" y="74" class="ts" text-anchor="middle" dominant-baseline="middle">IP del aula</text><rect x="12" y="140" width="150" height="66" rx="6" class="d-gris"/><text x="87" y="164" class="t tb" text-anchor="middle" dominant-baseline="middle">Internet</text><text x="87" y="184" class="ts" text-anchor="middle" dominant-baseline="middle">cualquier IP</text><rect x="230" y="10" width="478" height="212" rx="8" class="d-grupo-azul"/><text x="242" y="26" class="tt">Cuenta del Learner Lab · us-east-1 · VPC por defecto</text><rect x="258" y="44" width="250" height="160" rx="6" class="d-naranja"/><text x="383" y="62" class="t tb" text-anchor="middle" dominant-baseline="middle">Grupo de seguridad</text><text x="383" y="82" class="ts" text-anchor="middle" dominant-baseline="middle">22 solo desde ip_admin</text><text x="383" y="100" class="ts" text-anchor="middle" dominant-baseline="middle">80 desde 0.0.0.0/0</text><rect x="282" y="116" width="202" height="76" rx="6" class="d-verde"/><text x="383" y="136" class="t tb" text-anchor="middle" dominant-baseline="middle">EC2 cp-revision-web</text><text x="383" y="156" class="ts" text-anchor="middle" dominant-baseline="middle">Ubuntu 24.04 · t3.micro</text><text x="383" y="174" class="ts" text-anchor="middle" dominant-baseline="middle">IMDSv2 · disco cifrado</text><rect x="542" y="116" width="150" height="76" rx="6" class="d-morado"/><text x="617" y="136" class="t tb" text-anchor="middle" dominant-baseline="middle">Bucket S3</text><text x="617" y="156" class="ts" text-anchor="middle" dominant-baseline="middle">privado</text><text x="617" y="174" class="ts" text-anchor="middle" dominant-baseline="middle">con versiones</text><path d="M164,63 L210,63 L210,82 L256,82" class="flecha" marker-end="url(#fl-infraaws)"/><rect x="196" y="40" width="30" height="18" rx="3" class="fondo-etiqueta"/><text x="211" y="49" class="te" text-anchor="middle" dominant-baseline="middle">SSH</text><path d="M164,173 L210,173 L210,100 L256,100" class="flecha" marker-end="url(#fl-infraaws)"/><rect x="190" y="182" width="40" height="18" rx="3" class="fondo-etiqueta"/><text x="210" y="191" class="te" text-anchor="middle" dominant-baseline="middle">HTTP</text></svg></div><figcaption>Lo que crea <code>infra-aws/</code> en la cuenta del laboratorio. El bucket no está detrás del grupo de seguridad: se protege con su propio bloqueo del acceso público.</figcaption></figure>
-<p class="fichero">infra-aws/versions.tf</p>
-<pre><code>terraform {
-  required_version = "&gt;= 1.9"
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~&gt; 6.0"
-    }
-  }
-}
-
-provider "aws" {
-  region = var.region            # sin claves: las lee de ~/.aws/credentials
-  default_tags {                 # etiquetas que reciben todos los recursos
-    tags = {
-      proyecto = "cita-previa"
-      entorno  = var.entorno
-      gestion  = "terraform"
-    }
-  }
-}</code></pre>
-<p class="fichero">infra-aws/variables.tf</p>
-<pre><code>variable "region" {
-  type    = string
-  default = "us-east-1"
-}
-
-variable "entorno" {
-  type = string
-  validation {
-    condition     = contains(["revision", "produccion"], var.entorno)
-    error_message = "El entorno debe ser revision o produccion."
-  }
-}
-
-variable "tipo_instancia" {
-  type    = string
-  default = "t3.micro"
-}
-
-variable "ip_admin" {
-  description = "IP pública desde la que se permite SSH, en formato CIDR (x.x.x.x/32)"
-  type        = string
-  validation {
-    condition     = can(cidrhost(var.ip_admin, 0)) &amp;&amp; var.ip_admin != "0.0.0.0/0"
-    error_message = "Debe ser una IP concreta en formato CIDR, nunca 0.0.0.0/0."
-  }
-}</code></pre>
-<p class="fichero">infra-aws/main.tf</p>
-<pre><code># La imagen más reciente de Ubuntu 24.04 publicada por Canonical
-data "aws_ami" "ubuntu" {
-  most_recent = true
-  owners      = ["099720109477"]
-  filter {
-    name   = "name"
-    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
-  }
-}
-
-resource "aws_security_group" "web" {
-  name        = "cp-${var.entorno}-web"
-  description = "Cita Previa ${var.entorno} - SSH de administracion y HTTP publico"
-}
-
-resource "aws_vpc_security_group_ingress_rule" "ssh" {
-  security_group_id = aws_security_group.web.id
-  description       = "SSH solo desde la IP de administracion"
-  cidr_ipv4         = var.ip_admin
-  from_port         = 22
-  to_port           = 22
-  ip_protocol       = "tcp"
-}
-
-resource "aws_vpc_security_group_ingress_rule" "http" {
-  security_group_id = aws_security_group.web.id
-  description       = "Web publica"
-  cidr_ipv4         = "0.0.0.0/0"
-  from_port         = 80
-  to_port           = 80
-  ip_protocol       = "tcp"
-}
-
-resource "aws_vpc_security_group_egress_rule" "salida" {
-  security_group_id = aws_security_group.web.id
-  description       = "Salida para actualizaciones y descargas"
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "-1"
-}
-
-resource "aws_instance" "web" {
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = var.tipo_instancia
-  key_name               = "vockey"               # par de claves del laboratorio
-  iam_instance_profile   = "LabInstanceProfile"   # rol del laboratorio para la instancia
-  vpc_security_group_ids = [aws_security_group.web.id]
-
-  metadata_options {
-    http_tokens = "required"   # solo IMDSv2
-  }
-
-  root_block_device {
-    volume_size = 8
-    volume_type = "gp3"
-    encrypted   = true
-  }
-
-  tags = {
-    Name = "cp-${var.entorno}-web"
-  }
-}</code></pre>
-<p>No hay red declarada: la instancia se crea en la <b>VPC por defecto</b> de la región, que ya trae subredes públicas. En una empresa, la VPC, sus subredes y sus tablas de rutas también se definirían en Terraform (lo haréis en el módulo 5166).</p>
-<p>El <b>bucket S3</b> se define con varios recursos, uno por aspecto, como el grupo de seguridad y sus reglas: <code>aws_s3_bucket</code> crea el bucket, <code>aws_s3_bucket_public_access_block</code> bloquea cualquier acceso público y <code>aws_s3_bucket_versioning</code> guarda las versiones anteriores de cada objeto. El nombre de un bucket es único en todo el mundo, por eso se usa <code>bucket_prefix</code> en lugar de <code>bucket</code>: AWS completa el nombre con un sufijo aleatorio. En el laboratorio se añade <code>force_destroy = true</code> para poder destruirlo aunque tenga objetos dentro. En producción nunca.</p>
-<p class="fichero">infra-aws/revision.tfvars</p>
-<pre><code>entorno        = "revision"
-tipo_instancia = "t3.micro"
-ip_admin       = "203.0.113.10/32"   # la IP pública del aula: curl -s ifconfig.me</code></pre>
-
-<h3>5. Crear, verificar y destruir</h3>
-<p>El procedimiento es el del punto 4: <code>init</code>, <code>fmt</code>, <code>validate</code>, <code>plan</code> guardado con <code>-out</code> y <code>apply</code> de ese plan. Lo nuevo es el tiempo: crear una instancia tarda uno o dos minutos y Terraform espera a que AWS confirme cada recurso.</p>
-<p>La verificación responde a la misma pregunta que en el punto 6: ¿se obtiene acceso a todos los recursos creados?</p>
-<div class="tabla"><table>
-<tr><th>Recurso</th><th>Qué se comprueba</th><th>Cómo</th></tr>
-<tr><td>Instancia</td><td>Está en marcha y se entra por SSH con la clave del laboratorio</td><td><code>ssh -i ~/.ssh/labsuser.pem ubuntu@&lt;IP&gt;</code></td></tr>
-<tr><td>Metadatos</td><td>Solo responde IMDSv2: sin token, la petición se rechaza</td><td>Dentro de la instancia: <code>curl -s -o /dev/null -w '%{http_code}' http://169.254.169.254/latest/meta-data/</code> devuelve 401</td></tr>
-<tr><td>Grupo de seguridad</td><td>Las reglas son exactamente las declaradas</td><td><code>aws ec2 describe-security-group-rules --filters Name=group-id,Values=&lt;ID&gt;</code></td></tr>
-<tr><td>Bucket</td><td>Se puede escribir y leer con las credenciales del laboratorio, tiene versiones y bloquea el acceso público</td><td><code>aws s3 cp</code>, <code>aws s3 ls</code>, <code>aws s3api get-bucket-versioning</code>, <code>aws s3api get-public-access-block</code></td></tr>
-<tr><td>Coherencia con el código</td><td>Lo real coincide con lo declarado</td><td><code>terraform plan -detailed-exitcode -var-file=revision.tfvars</code> devuelve 0</td></tr>
-</table></div>
-<p>Si la sesión del laboratorio caduca con la instancia creada, al volver tendrá otra IP pública. <code>terraform apply -refresh-only -var-file=revision.tfvars</code> actualiza el estado y las salidas sin tocar nada.</p>
-<div class="aviso"><p><b>Si la red del aula bloquea el puerto 22 de salida</b> (lo detecta <code>comprobar-red.sh</code>), el SSH no llegará a la instancia. Gracias a <code>LabInstanceProfile</code>, se puede entrar igualmente desde la consola: <i>EC2 → Instancias → Conectar → Session Manager</i>. Abre un terminal en el navegador sin usar el puerto 22.</p></div>
-
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 1. Acceso a AWS con las credenciales del laboratorio</h4>
-<p><b>Para qué</b>: dejar preparado el portátil para trabajar contra AWS sin que ninguna credencial pueda acabar en el repositorio.</p>
-<p><b>Criterios de aceptación</b>:</p>
-<ul>
-<li>El Learner Lab está arrancado y la consola de AWS abre en la región <code>us-east-1</code>.</li>
-<li>La CLI de AWS está instalada y las credenciales del laboratorio están en <code>~/.aws/credentials</code>, con permisos <code>600</code>.</li>
-<li>La clave <code>labsuser.pem</code> está en <code>~/.ssh/</code>, con permisos <code>400</code>.</li>
-<li><code>aws sts get-caller-identity</code> responde.</li>
-</ul>
-<p>Responded: ¿qué tipo de identidad devuelve <code>get-caller-identity</code>? ¿Cómo sabéis que las claves son temporales? ¿Qué pasará con ellas cuando acabe la sesión?</p>
-</div>
-<div class="actividad">
-<h4>Actividad 2. Definición de la infraestructura de revisión en AWS</h4>
-<p><b>Para qué</b>: escribir con el lenguaje del proveedor de AWS la infraestructura de un entorno, parametrizada y segura desde el código.</p>
-<div class="nota"><p><b>Ticket · Responsable técnica</b></p><p>«El cliente quiere ver Cita Previa en un servidor de verdad. Necesito el entorno de revisión en AWS definido en código, con lo mismo que exigimos en Docker: parámetros por entorno, nada de credenciales en los ficheros y nada abierto que no haga falta.»</p></div>
-<p><b>Criterios de aceptación</b>:</p>
-<ul>
-<li>La carpeta <code>infra-aws/</code> tiene <code>versions.tf</code>, <code>variables.tf</code>, <code>main.tf</code>, <code>outputs.tf</code>, <code>revision.tfvars</code> y <code>produccion.tfvars</code>.</li>
-<li>Hay un grupo de seguridad con SSH solo desde la IP del aula, HTTP abierto a Internet y salida libre.</li>
-<li>Hay una instancia Ubuntu 24.04 con la clave <code>vockey</code>, el perfil <code>LabInstanceProfile</code>, solo IMDSv2 y el disco cifrado.</li>
-<li>Hay un bucket S3 por entorno, con nombre generado a partir de un prefijo, con el acceso público bloqueado y las versiones activadas.</li>
-<li>Las salidas dan la IP pública de la instancia, la orden SSH completa para entrar y el nombre del bucket.</li>
-<li>En producción, la instancia es una <code>t3.small</code>. No se crea: solo se deja preparada.</li>
-<li><code>terraform fmt -check</code> y <code>terraform validate</code> pasan. El estado y <code>.terraform/</code> no se suben al repositorio.</li>
-</ul>
-<p>La instancia y el grupo de seguridad están en el apartado 4. El bucket y las salidas los tenéis que escribir vosotros con la documentación del proveedor (tabla <a href="#recursos">AWS</a> de la pestaña Recursos).</p>
-</div>
-<div class="actividad">
-<h4>Actividad 3. Creación y verificación del entorno de revisión en AWS</h4>
-<p><b>Para qué</b>: crear la infraestructura en la plataforma con las credenciales facilitadas y comprobar que se obtiene acceso a todos sus recursos.</p>
-<p><b>Criterios de aceptación</b>:</p>
-<ul>
-<li>El entorno de revisión se crea a partir de un plan guardado. La salida del plan y del apply se guarda en <code>infra-aws/registro-revision.txt</code>, sin secretos.</li>
-<li>Hay un registro de verificación con una fila por cada comprobación del apartado 5: recurso, orden ejecutada y resultado obtenido.</li>
-<li>Se ha subido al bucket un fichero <code>verificacion.txt</code>, se ha modificado y se ha vuelto a subir, y se ven sus dos versiones (<code>aws s3api list-object-versions</code>).</li>
-<li>En la consola de EC2 se ven la instancia y sus etiquetas <code>proyecto</code>, <code>entorno</code> y <code>gestion</code>, que no se escribieron en ningún recurso (captura).</li>
-<li>Al final se destruye todo con <code>terraform destroy</code> y se comprueba en la consola que no queda nada.</li>
-</ul>
-<p>Responded: ¿por qué las etiquetas aparecen en todos los recursos? ¿Cuánto ha tardado el apply comparado con el de Docker y por qué? Si en lugar de <code>bucket_prefix</code> hubierais usado <code>bucket = "cita-previa"</code>, ¿qué habría pasado?</p>
-<p class="entrega">Entrega: pull request con <code>infra-aws/</code>, el registro del plan y del apply, el registro de verificación, la captura y las respuestas de las actividades 1 y 3.</p>
-</div>
-<details><summary>Preparación previa (profesor)</summary>
-<p>Antes de este punto, crear la clase de Learner Lab en AWS Academy e inscribir al alumnado con su correo, para que hayan aceptado la invitación y entrado al menos una vez. Comprobar con <code>comprobar-red.sh</code> si la red del aula deja salir el puerto 22. Una <code>t3.micro</code> cuesta unos céntimos por hora, así que el crédito no es un problema si se destruye todo al acabar. En los portátiles, la CLI se instala con <code>sudo snap install aws-cli --classic</code>.</p>
-</details>
-
-<h3>Preguntas de repaso</h3>
+<thead>
+<tr>
+<th>Comprobación</th>
+<th>Cómo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>El servidor responde por SSH con <code>despliegue</code></td>
+<td><code>ssh despliegue@IP true</code></td>
+</tr>
+<tr>
+<td><code>despliegue</code> puede usar Docker</td>
+<td><code>ssh despliegue@IP docker ps</code></td>
+</tr>
+<tr>
+<td><code>despliegue</code> no puede usar <code>sudo</code></td>
+<td><code>ssh despliegue@IP sudo -n true</code> debe fallar</td>
+</tr>
+<tr>
+<td>La API responde</td>
+<td><code>curl --fail http://IP/salud</code></td>
+</tr>
+<tr>
+<td>El grupo de seguridad solo abre el 22 y el 80</td>
+<td><code>aws ec2 describe-security-groups</code></td>
+</tr>
+<tr>
+<td>La instancia exige IMDSv2</td>
+<td><code>aws ec2 describe-instances</code>, campo <code>HttpTokens</code></td>
+</tr>
+<tr>
+<td>El bucket de copias no es público</td>
+<td><code>aws s3api get-public-access-block</code></td>
+</tr>
+<tr>
+<td>El bucket de copias está cifrado</td>
+<td><code>aws s3api get-bucket-encryption</code></td>
+</tr>
+</tbody></table></div>
+<p>Para leer un campo concreto de la respuesta de AWS se usa <code>--query</code>, por ejemplo:</p>
+<pre class="copiable"><code class="language-bash">aws ec2 describe-instances --filters &quot;Name=tag:Name,Values=citas-revision&quot; \
+  --query &quot;Reservations[].Instances[].MetadataOptions.HttpTokens&quot; --output text
+</code></pre>
+<p>Probadlo primero desde el portátil. La CLI de AWS también se usa como contenedor:</p>
+<pre class="copiable"><code class="language-bash">alias aws=&#39;docker run --rm -it -e AWS_SHARED_CREDENTIALS_FILE=/aws/credentials \
+  -e AWS_CONFIG_FILE=/aws/config -v &quot;$HOME/.aws:/aws:ro&quot; amazon/aws-cli&#39;
+</code></pre>
+<h3>2. Dentro del flujo</h3>
+<p>Añadid a <code>infraestructura.yml</code> un paso al final de cada trabajo de aplicar que:</p>
 <ol>
-<li>¿Qué partes de vuestra infraestructura de Docker se han podido reutilizar tal cual en AWS y cuáles no?</li>
-<li>¿Por qué las credenciales del Learner Lab son más seguras que unas claves de acceso permanentes de un usuario de IAM?</li>
-<li>¿Qué protege el grupo de seguridad y qué protege el bloqueo del acceso público del bucket?</li>
-<li>¿Qué ataque evita exigir IMDSv2 en la instancia?</li>
-<li>¿Qué hace <code>force_destroy</code> y por qué no se usaría en producción?</li>
+<li>Lea la IP con <code>terraform output -raw ip</code>.</li>
+<li>Prepare la clave de despliegue del entorno, igual que en el flujo de despliegue.</li>
+<li>Ejecute <code>verificar.sh</code>.</li>
 </ol>
+<p>Si la verificación falla, el trabajo falla y producción no llega a aplicarse.</p>
+<h3>3. Romperlo a propósito</h3>
+<p>Comprobad que el script detecta cada uno de estos fallos y deshacedlos después:</p>
+<ol>
+<li>Abrid a mano en la consola el puerto 3000 en el grupo de seguridad de revisión.</li>
+<li>Quitad desde la consola el bloqueo de acceso público del bucket de copias de revisión.</li>
+<li>Parad el contenedor de la API en revisión.</li>
+</ol>
+<p>Lanzad <code>terraform plan</code>: ¿cuáles de los tres cambios detecta Terraform y cuáles solo detecta el script? ¿Por qué?</p>
+<div class="nota"><h3>Ampliación</h3>
+<ol>
+<li>Cread un flujo programado que lance cada noche <code>terraform plan -detailed-exitcode</code> en los dos entornos y falle si alguien ha cambiado algo a mano (deriva).</li>
+<li>Haced que el script guarde un informe en Markdown y que el flujo lo muestre en el resumen de la ejecución (<code>$GITHUB_STEP_SUMMARY</code>).</li>
+<li>Añadid la comprobación de que la clave de despliegue de revisión no entra en producción.</li>
+</ol>
+</div><h3>Entrega</h3>
+<ul>
+<li>Fichero <code>verificar.sh</code>.</li>
+<li>Captura de la verificación en verde dentro del flujo.</li>
+<li>Captura del script detectando cada uno de los tres fallos.</li>
+<li>Respuesta a la pregunta del apartado 3.</li>
+</ul>
 </section><section class="panel" role="tabpanel" id="p-recursos" aria-labelledby="tab-recursos" hidden>
-<h2>Recursos y glosario</h2>
-<h3>Comandos de Terraform</h3>
-<div class="tabla"><table><tr><th>Comando</th><th>Para qué sirve</th></tr>
-<tr><td><code>terraform init</code></td><td>Descarga proveedores y prepara el backend del estado</td></tr>
-<tr><td><code>terraform fmt</code></td><td>Formatea los ficheros con el estilo estándar</td></tr>
-<tr><td><code>terraform validate</code></td><td>Comprueba la sintaxis y la coherencia</td></tr>
-<tr><td><code>terraform plan -var-file=revision.tfvars</code></td><td>Muestra qué va a crear, cambiar o destruir</td></tr>
-<tr><td><code>terraform apply</code></td><td>Aplica los cambios</td></tr>
-<tr><td><code>terraform output</code></td><td>Muestra los valores de salida</td></tr>
-<tr><td><code>terraform state list</code></td><td>Lista los recursos que Terraform gestiona</td></tr>
-<tr><td><code>terraform destroy</code></td><td>Elimina todo lo creado</td></tr></table></div>
-<h3>AWS</h3>
-<div class="tabla"><table><tr><th>Para qué</th><th>Dónde o cómo</th></tr>
-<tr><td>Arrancar y parar el laboratorio</td><td>AWS Academy → el curso → <i>Modules</i> → <i>Learner Lab</i> → <i>Start Lab</i> (esperar el punto verde junto a <i>AWS</i>) · <i>End Lab</i></td></tr>
-<tr><td>Credenciales para Terraform y la CLI</td><td><i>AWS Details → AWS CLI → Show</i>. Se copian en <code>~/.aws/credentials</code> en cada sesión</td></tr>
-<tr><td>Clave SSH de las instancias</td><td><i>AWS Details → Download PEM</i> (<code>labsuser.pem</code>)</td></tr>
-<tr><td>Instalar la CLI de AWS en Ubuntu</td><td><code>sudo snap install aws-cli --classic</code></td></tr>
-<tr><td>¿Con qué identidad trabajo?</td><td><code>aws sts get-caller-identity</code></td></tr>
-<tr><td>IP pública del aula</td><td><code>curl -s ifconfig.me</code></td></tr>
-<tr><td>Recursos de Terraform del punto 7</td><td><code>aws_security_group</code>, <code>aws_vpc_security_group_ingress_rule</code>, <code>aws_vpc_security_group_egress_rule</code>, <code>aws_instance</code>, <code>aws_s3_bucket</code>, <code>aws_s3_bucket_public_access_block</code>, <code>aws_s3_bucket_versioning</code> y la fuente de datos <code>aws_ami</code>. Cada uno con su página y ejemplos en el registro del proveedor</td></tr>
-<tr><td>Actualizar la IP tras una sesión nueva</td><td><code>terraform apply -refresh-only -var-file=revision.tfvars</code></td></tr>
-<tr><td>Instancias y sus etiquetas</td><td><code>aws ec2 describe-instances --filters Name=tag:proyecto,Values=cita-previa</code> · en la consola: <i>EC2 → Instancias</i></td></tr>
-<tr><td>Reglas de un grupo de seguridad</td><td><code>aws ec2 describe-security-group-rules --filters Name=group-id,Values=&lt;ID&gt;</code></td></tr>
-<tr><td>Subir, listar y ver versiones en S3</td><td><code>aws s3 cp &lt;fichero&gt; s3://&lt;bucket&gt;/</code> · <code>aws s3 ls s3://&lt;bucket&gt;/</code> · <code>aws s3api list-object-versions --bucket &lt;bucket&gt;</code></td></tr>
-<tr><td>Configuración de seguridad del bucket</td><td><code>aws s3api get-bucket-versioning --bucket &lt;bucket&gt;</code> · <code>aws s3api get-public-access-block --bucket &lt;bucket&gt;</code></td></tr>
-<tr><td>Entrar sin el puerto 22</td><td>Consola: <i>EC2 → Instancias → Conectar → Session Manager</i></td></tr>
-</table></div>
-
-<h3>Referencias</h3>
-<ul><li>Documentación de Terraform: <a href="https://developer.hashicorp.com/terraform/docs">developer.hashicorp.com</a> (alternativa libre: <a href="https://opentofu.org/">OpenTofu</a>)</li>
-<li>Proveedor de Docker para Terraform (kreuzwerker/docker): <a href="https://registry.terraform.io/providers/kreuzwerker/docker/latest/docs">registry.terraform.io</a></li>
-<li>Proveedor Docker: <a href="https://registry.terraform.io/providers/kreuzwerker/docker/latest/docs">registry.terraform.io</a></li>
-<li>Seguridad del motor de Docker (el socket, el grupo docker y el modo rootless): <a href="https://docs.docker.com/engine/security/">docs.docker.com/engine/security</a></li>
-<li>Proveedor de AWS para Terraform: <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs">registry.terraform.io</a></li>
-<li>CLI de AWS: <a href="https://docs.aws.amazon.com/cli/latest/">docs.aws.amazon.com/cli</a></li>
-<li>Runners autohospedados de GitHub: <a href="https://docs.github.com/es/actions/hosting-your-own-runners">docs.github.com</a></li></ul>
-<h3>Glosario</h3>
-<div class="tabla"><table><tr><th>Término</th><th>Significado</th></tr>
-<tr><td>IaC</td><td>Infraestructura como código: la infraestructura se define en ficheros versionados.</td></tr>
-<tr><td>SDH / SDDC</td><td>Hardware definido por software: cómputo, red y almacenamiento se configuran por software y API.</td></tr>
-<tr><td>Declarativo</td><td>Se describe el estado final deseado. La herramienta calcula los pasos.</td></tr>
-<tr><td>Estado (state)</td><td>Fichero donde Terraform recuerda qué recursos reales corresponden a cada bloque.</td></tr>
-<tr><td>Drift</td><td>Diferencia entre lo definido en código y lo que existe realmente porque alguien lo cambió a mano.</td></tr>
-<tr><td>Idempotencia</td><td>Aplicar dos veces produce el mismo resultado; el segundo <code>apply</code> no cambia nada.</td></tr>
-</table></div>
+<h2>Recursos</h2>
+<h3>Actividades en PDF</h3><ul><li><a href="planificacion/unidad6/Actividad%201%20Crear%20un%20servidor%20en%20AWS%20con%20Terraform.pdf">Actividad 1 Crear un servidor en AWS con Terraform</a></li><li><a href="planificacion/unidad6/Actividad%202%20Definir%20los%20entornos%20de%20revisi%C3%B3n%20y%20producci%C3%B3n%20con%20par%C3%A1metros%20y%20reglas%20de%20seguridad.pdf">Actividad 2 Definir los entornos de revisión y producción con parámetros y reglas de seguridad</a></li><li><a href="planificacion/unidad6/Actividad%203%20Crear%20la%20infraestructura%20desde%20un%20flujo%20de%20trabajo%20con%20credenciales.pdf">Actividad 3 Crear la infraestructura desde un flujo de trabajo con credenciales</a></li><li><a href="planificacion/unidad6/Actividad%204%20Verificar%20la%20infraestructura%20despu%C3%A9s%20de%20cada%20despliegue.pdf">Actividad 4 Verificar la infraestructura después de cada despliegue</a></li></ul>
 </section></div></main>
 <script src="assets/pestanas.js?v=7"></script>
 <footer class="pie">Módulo 5165. Metodología DevOps: preparación de entornos de despliegue. Curso de especialización en Despliegue de productos software en contenedores. IES Caminàs, curso 2026-2027.</footer>

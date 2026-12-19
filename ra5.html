@@ -6,1197 +6,608 @@
 <script src="assets/tema.js?v=5"></script>
 </head><body style="--ra:#9a6a0b">
 <header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="ra1.html">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html">RA3</a><a href="ra4.html">RA4</a><a href="ra5.html" aria-current="page">RA5</a><a href="ra6.html">RA6</a><a href="ra7.html">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
-<h1>Unidad 5. Repositorios de código, calidad y seguridad</h1><p>Controlar quién toca el código y validar cada cambio antes de desplegarlo.</p></div></header>
-<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Puntos de la unidad 5"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-p1" data-panel="p1">1. Herramientas</button><button role="tab" id="tab-p2" data-panel="p2">2. Calidad y seguridad</button><button role="tab" id="tab-p3" data-panel="p3">3. Control de acceso</button><button role="tab" id="tab-p4" data-panel="p4">4. Validar cambios</button><button role="tab" id="tab-p5" data-panel="p5">5. Seguridad y dependencias</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
-<main class="con-indice"><details class="indice" id="indice" open><summary>Índice del punto</summary><ol></ol></details><div class="contenido"><section class="panel" role="tabpanel" id="p-presentacion" aria-labelledby="tab-presentacion" hidden>
-<p class="meta">Unidad 5 de 7 · 5 puntos · 14 horas</p>
+<h1>Unidad 5. Repositorios de código, calidad y seguridad</h1><p>Controlar quién toca el código, validar cada cambio y llevarlo a los entornos de revisión y producción.</p></div></header>
+<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Actividades de la unidad 5"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-a1" data-panel="a1">1. Herramientas</button><button role="tab" id="tab-a2" data-panel="a2">2. Acceso al código</button><button role="tab" id="tab-a3" data-panel="a3">3. Entornos en AWS</button><button role="tab" id="tab-a4" data-panel="a4">4. Validar cambios</button><button role="tab" id="tab-a5" data-panel="a5">5. Seguridad y dependencias</button><button role="tab" id="tab-a6" data-panel="a6">6. Publicar y desplegar</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
+<main class="con-indice"><details class="indice" id="indice" open><summary>Índice</summary><ol></ol></details><div class="contenido"><section class="panel" role="tabpanel" id="p-presentacion" aria-labelledby="tab-presentacion" hidden>
+<p class="meta">Unidad 5 de 7, 6 actividades</p>
 <h2>Resultado de aprendizaje 5</h2>
 <p class="ra-texto">Crea el acceso a los repositorios de código de infraestructura y/o servicios, comprobando las herramientas de gestión y de validación de la calidad y seguridad de las modificaciones de código fuente previas al despliegue.</p>
-<p>Empieza la parte técnica del módulo. Antes de desplegar nada hay que tener bajo control el código: quién puede leerlo y cambiarlo, qué cambios se aceptan y con qué comprobaciones. Los dos primeros puntos son teóricos: qué herramientas intervienen en el despliegue de contenedores y cómo se clasifican las que validan la calidad y la seguridad del código. Del punto 3 al 5 lo llevamos a la práctica con GitHub.</p>
-<p>La práctica se hace por parejas sobre un repositorio pequeño, <code>cita-previa-app</code>: una API de pocas líneas que os damos hecha (pestaña Recursos), para que el trabajo se centre en el acceso y la validación y no en programar. En cada punto se añaden al repositorio nuevas piezas que se terminan en clase. Lo que construyáis aquí se reutiliza en las unidades 6 y 7, que despliegan la imagen publicada en el punto 5.</p>
-
-<p>Los repositorios serán <b>públicos</b>. En GitHub gratuito, las reglas de protección de ramas, los revisores obligatorios de los entornos, el análisis de CodeQL y la revisión de dependencias solo están disponibles en repositorios públicos. Por eso no subáis nunca contraseñas reales ni datos personales: todos los datos de la unidad son de prueba.</p>
+<p>Empieza la parte técnica del módulo. Antes de desplegar nada hay que tener bajo control el código y los entornos: quién puede leer y cambiar el repositorio, quién puede entrar en los servidores, qué comprobaciones tiene que pasar cada cambio y cómo llega una versión aprobada hasta producción. Todo se trabaja por parejas sobre una API pequeña en Node, <code>api-citas</code>, en GitHub y en AWS Academy. Lo que se monta aquí se reutiliza en las unidades 6 y 7.</p>
 <h3>Criterios de evaluación</h3>
-<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Punto</th></tr><tr><td><b>5a)</b></td><td>Se han enumerado herramientas relacionadas con el despliegue en contenedores, describiendo sus objetivos, características y funcionamiento.</td><td><a href="#p1">1</a></td></tr><tr><td><b>5b)</b></td><td>Se han clasificado las herramientas de validación de calidad y seguridad del código y dependencias de librerías externas o integraciones, describiendo sus características y aplicaciones.</td><td><a href="#p2">2</a></td></tr><tr><td><b>5c)</b></td><td>Se ha habilitado el acceso a los recursos y herramientas para desplegar y/o gestionar los entornos de producción definidos en la arquitectura, definiendo personas usuarias y perfiles que permitan y limiten.</td><td><a href="#p3">3</a></td></tr><tr><td><b>5d)</b></td><td>Se ha configurado el acceso a un código fuente para ser gestionado a través de herramientas, identificando los parámetros de seguridad y políticas de acceso, a través de las personas usuarias y/o grupos asignados.</td><td><a href="#p3">3</a></td></tr><tr><td><b>5e)</b></td><td>Se han validado unas modificaciones del código fuente, ejecutando pruebas de calidad mediante herramientas específicas y documentándolas.</td><td><a href="#p4">4</a></td></tr><tr><td><b>5f)</b></td><td>Se han ejecutado comprobaciones de parámetros de seguridad del código, mediante herramientas específicas y de forma periódica.</td><td><a href="#p5">5</a></td></tr><tr><td><b>5g)</b></td><td>Se han validado, con anterioridad al despliegue, las dependencias del código de librerías externas o integraciones, usando herramientas de comprobación para verificar la seguridad y funcionalidad e integración con el resto de los componentes del aplicativo.</td><td><a href="#p5">5</a></td></tr></table></div>
-<h3>Puntos de la unidad</h3>
-<div class="tabla"><table><tr><th>Nº</th><th>Punto</th><th>CE</th></tr><tr><td><a href="#p1">1</a></td><td>Herramientas del despliegue en contenedores</td><td>a</td></tr><tr><td><a href="#p2">2</a></td><td>Herramientas de validación de calidad y seguridad del código</td><td>b</td></tr><tr><td><a href="#p3">3</a></td><td>Control de acceso: perfiles, entornos y protección del código</td><td>c, d</td></tr><tr><td><a href="#p4">4</a></td><td>Validar cada cambio: pruebas automáticas y documentación</td><td>e</td></tr><tr><td><a href="#p5">5</a></td><td>Seguridad periódica y validación de dependencias antes de desplegar</td><td>f, g</td></tr></table></div>
+<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Actividad</th></tr><tr><td><b>5a)</b></td><td>Se han enumerado herramientas relacionadas con el despliegue en contenedores, describiendo sus objetivos, características y funcionamiento.</td><td><a href="#a1">1</a></td></tr><tr><td><b>5b)</b></td><td>Se han clasificado las herramientas de validación de calidad y seguridad del código y dependencias de librerías externas o integraciones, describiendo sus características y aplicaciones.</td><td><a href="#a1">1</a></td></tr><tr><td><b>5c)</b></td><td>Se ha habilitado el acceso a los recursos y herramientas para desplegar y/o gestionar los entornos de producción definidos en la arquitectura, definiendo personas usuarias y perfiles que permitan y limiten.</td><td><a href="#a3">3</a>, <a href="#a6">6</a></td></tr><tr><td><b>5d)</b></td><td>Se ha configurado el acceso a un código fuente para ser gestionado a través de herramientas, identificando los parámetros de seguridad y políticas de acceso, a través de las personas usuarias y/o grupos asignados.</td><td><a href="#a2">2</a></td></tr><tr><td><b>5e)</b></td><td>Se han validado unas modificaciones del código fuente, ejecutando pruebas de calidad mediante herramientas específicas y documentándolas.</td><td><a href="#a4">4</a></td></tr><tr><td><b>5f)</b></td><td>Se han ejecutado comprobaciones de parámetros de seguridad del código, mediante herramientas específicas y de forma periódica.</td><td><a href="#a5">5</a></td></tr><tr><td><b>5g)</b></td><td>Se han validado, con anterioridad al despliegue, las dependencias del código de librerías externas o integraciones, usando herramientas de comprobación para verificar la seguridad y funcionalidad e integración con el resto de los componentes del aplicativo.</td><td><a href="#a5">5</a>, <a href="#a6">6</a></td></tr></table></div>
+<h3>Actividades de la unidad</h3>
+<div class="tabla"><table><tr><th>Nº</th><th>Actividad</th><th>CE</th></tr><tr><td><a href="#a1">1</a></td><td>Analizar un proyecto con herramientas de calidad y seguridad</td><td>a, b</td></tr><tr><td><a href="#a2">2</a></td><td>Configurar el acceso a un repositorio en una organización de GitHub</td><td>d</td></tr><tr><td><a href="#a3">3</a></td><td>Preparar el acceso a los entornos de revisión y producción en AWS</td><td>c</td></tr><tr><td><a href="#a4">4</a></td><td>Validar automáticamente cada cambio de la API</td><td>e</td></tr><tr><td><a href="#a5">5</a></td><td>Analizar la seguridad del código y vigilar las dependencias</td><td>f, g</td></tr><tr><td><a href="#a6">6</a></td><td>Publicar la imagen y desplegarla en los entornos de revisión y producción</td><td>c, g</td></tr></table></div>
 <h3>Evaluación</h3>
-<p>La unidad pesa un <b>20 %</b> de la nota del módulo: <b>30 %</b> prueba escrita sobre los criterios a y b (fecha por confirmar) y <b>70 %</b> prácticas sobre los criterios c a g (actividades 5 a 18), revisadas con la lista de comprobación de la pestaña Recursos.</p>
-</section><section class="panel" role="tabpanel" id="p-p1" aria-labelledby="tab-p1" hidden>
-<p class="meta">Unidad 5 · 1. Herramientas · 2 horas</p>
-<h2>Herramientas del despliegue en contenedores</h2>
-<p class="chips"><span class="ce" title="Se han enumerado herramientas relacionadas con el despliegue en contenedores, describiendo sus objetivos, características y funcionamiento.">CE 5a</span></p>
-<h3>Objetivos del punto</h3>
-<ul>
-<li>Enumerar las herramientas que intervienen en cada paso del despliegue en contenedores y describir su objetivo, sus características y su funcionamiento.</li>
-<li>Usar en el portátil un motor con daemon y otro sin él, un registro de imágenes y Docker Compose.</li>
-</ul>
-
-<h3>1. Del código al contenedor en marcha</h3>
-<p>Desplegar en contenedores es recorrer siempre la misma cadena: el código se guarda en un repositorio, se <b>construye</b> una imagen, la imagen se <b>publica</b> en un registro y desde allí se <b>descarga y ejecuta</b> en los servidores. Una herramienta de CI/CD automatiza la cadena completa.</p>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 196" role="img" aria-label="Cadena del despliegue en contenedores" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-cadena" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="21" y="12" width="150" height="76" rx="6" class="d-gris"/><text x="96" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Código</text><text x="96" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">Git · GitHub</text><text x="96" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">GitLab</text><rect x="197" y="12" width="150" height="76" rx="6" class="d-azul"/><text x="272" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Construcción</text><text x="272" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">Dockerfile · BuildKit</text><text x="272" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">docker build</text><rect x="373" y="12" width="150" height="76" rx="6" class="d-azul"/><text x="448" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Registro</text><text x="448" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">Docker Hub · ghcr.io</text><text x="448" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">ECR · ACR</text><rect x="549" y="12" width="150" height="76" rx="6" class="d-verde"/><text x="624" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Ejecución</text><text x="624" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">Docker · Podman</text><text x="624" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">Compose · Kubernetes</text><path d="M173,50 L195,50" class="flecha" marker-end="url(#fl-cadena)"/><path d="M349,50 L371,50" class="flecha" marker-end="url(#fl-cadena)"/><path d="M525,50 L547,50" class="flecha" marker-end="url(#fl-cadena)"/><rect x="21" y="128" width="678" height="56" rx="6" class="d-naranja"/><text x="360" y="148" class="t tb" text-anchor="middle" dominant-baseline="middle">CI/CD: automatiza toda la cadena en cada cambio</text><text x="360" y="167" class="ts" text-anchor="middle" dominant-baseline="middle">GitHub Actions · GitLab CI · Jenkins · Argo CD y Flux (GitOps)</text><path d="M96,126 L96,90" class="flecha" marker-end="url(#fl-cadena)"/><path d="M272,126 L272,90" class="flecha" marker-end="url(#fl-cadena)"/><path d="M448,126 L448,90" class="flecha" marker-end="url(#fl-cadena)"/><path d="M624,126 L624,90" class="flecha" marker-end="url(#fl-cadena)"/></svg></div><figcaption>La cadena del despliegue en contenedores y las herramientas de cada paso. La herramienta de CI/CD ejecuta los pasos sin intervención manual.</figcaption></figure>
-<p>Herramientas de fabricantes distintos encajan entre sí gracias al estándar de la <b>Open Container Initiative</b> (OCI), que define el formato de las imágenes, cómo se ejecuta un contenedor y cómo se distribuyen las imágenes. Por eso una imagen construida con Docker se ejecuta con Podman o con Kubernetes.</p>
-
-<h3>2. Motores de contenedores</h3>
-<p>El motor descarga las imágenes y crea los contenedores, aislándolos con los <i>namespaces</i> y los <i>cgroups</i> del núcleo de Linux.</p>
-<pre><code>docker (CLI) ──API REST──► dockerd (daemon, root) ──► containerd ──► runc ──► contenedor
-podman (CLI) ─────────────────────────────────────────────────────► runc ──► contenedor</code></pre>
-<ul>
-<li><b>Docker</b>: el más usado en desarrollo. La orden <code>docker</code> no crea nada: pide el trabajo al <b>daemon</b> <code>dockerd</code>, que está siempre en marcha como root y delega en containerd y runc. Docker Engine en Linux es libre. Docker Desktop (Windows y macOS) es de pago para empresas grandes.</li>
-<li><b>Podman</b>: alternativa de Red Hat con las mismas órdenes. <b>No tiene daemon</b> y se ejecuta <b>sin root</b>: cada contenedor es un proceso del usuario que lo lanza. Si alguien escapa del contenedor, llega a un usuario sin privilegios.</li>
-<li><b>containerd y CRI-O</b>: motores sin interfaz para personas que usa Kubernetes mediante la interfaz CRI. La mayoría de clústeres ejecutan hoy los contenedores con ellos, no con Docker.</li>
-</ul>
-
-<h3>3. Imágenes y registros</h3>
-<p>Una imagen se describe en un <b>Dockerfile</b>. Cada instrucción que modifica ficheros genera una <b>capa</b>, y las capas se reutilizan entre construcciones: por eso se copia primero lo que cambia poco (las dependencias) y al final lo que cambia mucho (el código). <b>BuildKit</b> es el motor de construcción de Docker. Buildah y Kaniko construyen sin daemon.</p>
-<p>Un <b>registro</b> almacena y distribuye imágenes. Cada imagen tiene un nombre con <b>etiqueta</b> (<code>ghcr.io/empresa/api:1.0.0</code>) y un <b>digest</b>, el hash de su contenido (<code>sha256:...</code>). La etiqueta se puede mover a otra imagen. El digest no cambia nunca, por eso es la forma segura de fijar una versión. Los más usados son Docker Hub (limita las descargas sin cuenta), GitHub Container Registry (<code>ghcr.io</code>, el que usaremos), Harbor (registro propio dentro de la empresa) y los de cada nube (Amazon ECR, Azure Container Registry, Google Artifact Registry).</p>
-
-<h3>4. Las herramientas de la cadena</h3>
-<div class="tabla"><table>
-<tr><th>Herramienta</th><th>Objetivo</th><th>Características</th><th>Funcionamiento</th></tr>
-<tr><td>Docker</td><td>Construir y ejecutar contenedores</td><td>El más extendido, gran ecosistema, daemon con root</td><td>CLI que habla con <code>dockerd</code>, que delega en containerd y runc</td></tr>
-<tr><td>Podman</td><td>Construir y ejecutar contenedores</td><td>Compatible con Docker, sin daemon, sin root por defecto</td><td>Cada contenedor es un proceso hijo del usuario</td></tr>
-<tr><td>containerd / CRI-O</td><td>Motor para orquestadores</td><td>Sin interfaz para personas, ligeros</td><td>Kubernetes los controla mediante la interfaz CRI</td></tr>
-<tr><td>BuildKit</td><td>Construir imágenes</td><td>Caché de capas, construcción en paralelo</td><td>Ejecuta las instrucciones del Dockerfile y genera una imagen OCI</td></tr>
-<tr><td>Docker Hub / ghcr.io / Harbor / registros de la nube</td><td>Almacenar y distribuir imágenes</td><td>Etiquetas, digest, permisos</td><td><code>push</code> sube las capas que faltan y <code>pull</code> las descarga</td></tr>
-<tr><td>Docker Compose</td><td>Ejecutar juntos los contenedores de una aplicación</td><td>Un solo equipo, fichero YAML, muy usado en desarrollo y pruebas</td><td>Crea redes, volúmenes y contenedores según el fichero</td></tr>
-<tr><td>Kubernetes</td><td>Orquestar contenedores en muchos servidores</td><td>Declarativo, autorreparación, escalado. Gestionado en la nube como EKS, AKS o GKE (módulo 5166)</td><td>Controladores que reconcilian en bucle el estado real con el deseado</td></tr>
-<tr><td>GitHub Actions / GitLab CI / Jenkins</td><td>Automatizar pruebas, construcción y despliegue</td><td>Pipelines en ficheros YAML del repositorio. Jenkins es un servidor propio que hay que mantener</td><td>Un evento (un push) dispara trabajos que se ejecutan en <i>runners</i></td></tr>
-<tr><td>Argo CD / Flux</td><td>Desplegar con GitOps</td><td>Git como fuente de verdad, modelo pull</td><td>Un agente en el clúster aplica lo que hay en Git y deshace los cambios manuales</td></tr>
-<tr><td>Terraform</td><td>Crear la infraestructura</td><td>Declarativo, proveedores para cada plataforma, guarda el estado</td><td>Compara los ficheros con lo que existe y crea, cambia o borra recursos (unidad 6)</td></tr>
-<tr><td>Ansible</td><td>Instalar y configurar el software de los servidores</td><td>Sin agente, playbooks en YAML, idempotente</td><td>Se conecta por SSH y ejecuta las tareas del playbook (unidad 7)</td></tr>
-</table></div>
-
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 1. Boletín de prácticas con las herramientas del despliegue</h4>
-<p><b>Para qué</b>: comprobar en el portátil cómo funciona cada herramienta de la cadena, en lugar de solo leerlo.</p>
-<p>Todo se hace con la aplicación <a href="assets/ra5/cita-previa-app.zip">cita-previa-app.zip</a> (pestaña Recursos). Las órdenes que necesitáis están en la tabla <a href="#recursos">Docker, Podman, registro y Compose</a> de la pestaña Recursos. Si Docker no está instalado: <code>sudo apt install docker.io</code>, añadid vuestro usuario al grupo <code>docker</code> y volved a entrar en la sesión.</p>
-<ol class="casos">
-<li><b>Construir y ejecutar.</b> Construid la imagen <code>cita-previa-app:0.1</code>, ejecutadla publicando el puerto 8000 y comprobad que <code>/salud</code> responde. Anotad cuántas capas tiene y qué instrucción del Dockerfile genera la más grande. Cambiad una línea de <code>app.py</code> y volved a construir: ¿qué capas se reutilizan y por qué?</li>
-<li><b>Dentro del motor.</b> Con el contenedor en marcha, mostrad el árbol de procesos del portátil y localizad gunicorn. ¿Quién es su padre? ¿Con qué usuario se ejecutan <code>dockerd</code> y gunicorn?</li>
-<li><b>Lo mismo sin daemon.</b> Instalad Podman, pasadle la imagen que ya habéis construido con Docker (sin volver a construirla) y ejecutadla con vuestro usuario en el puerto 8001. Repetid el árbol de procesos: ¿qué diferencias hay con el ejercicio anterior? ¿Qué demuestra que Podman pueda ejecutar una imagen de Docker?</li>
-<li><b>Un registro propio.</b> Arrancad un registro local en el puerto 5000 con la imagen oficial <code>registry:2</code>. Publicad en él la imagen como <code>1.0.0</code> y anotad su digest. Construid otra versión con un cambio, publicadla con la misma etiqueta <code>1.0.0</code> y descargad la imagen por etiqueta y por digest. ¿Cuál de las dos descargas os da la imagen original?</li>
-<li><b>Varios contenedores.</b> Escribid un <code>compose.yaml</code> que arranque la aplicación (construida desde el Dockerfile) y una base de datos <code>postgres:16-alpine</code> con un volumen para sus datos, y que haga que la aplicación espere a que la base de datos esté sana. Arrancadlo todo con una sola orden, comprobad que la red y el volumen se han creado y paradlo sin perder los datos.</li>
+<p>La unidad pesa un <b>20 %</b> de la nota del módulo: <b>60 %</b> examen práctico, conjunto con la unidad 6, y <b>40 %</b> actividades.</p>
+</section><section class="panel" role="tabpanel" id="p-a1" aria-labelledby="tab-a1" hidden>
+<p class="meta">Unidad 5. Actividad 1</p>
+<h2>Analizar un proyecto con herramientas de calidad y seguridad</h2>
+<p class="chips"><span class="ce" title="Se han enumerado herramientas relacionadas con el despliegue en contenedores, describiendo sus objetivos, características y funcionamiento.">CE 5a</span><span class="ce" title="Se han clasificado las herramientas de validación de calidad y seguridad del código y dependencias de librerías externas o integraciones, describiendo sus características y aplicaciones.">CE 5b</span></p>
+<p>El proyecto <code>laboratorio-herramientas</code> (en Aules) es una pequeña aplicación web en Python con fallos metidos a propósito. Hay que pasarle cinco herramientas, sin instalar ninguna: todas se ejecutan como contenedores de Docker.</p>
+<p>Descomprimid el proyecto y abrid una terminal dentro de la carpeta. Todas las órdenes se lanzan desde ahí.</p>
+<h3>Las herramientas</h3>
+<p><strong>hadolint</strong>, linter de Dockerfile:</p>
+<pre class="copiable"><code class="language-bash">docker run --rm -i hadolint/hadolint &lt; Dockerfile
+</code></pre>
+<p><strong>Semgrep</strong>, análisis estático del código (SAST):</p>
+<pre class="copiable"><code class="language-bash">docker run --rm -v &quot;$PWD:/src&quot; semgrep/semgrep semgrep scan --config p/python --metrics off
+</code></pre>
+<p><strong>gitleaks</strong>, búsqueda de secretos:</p>
+<pre class="copiable"><code class="language-bash">docker run --rm -v &quot;$PWD:/repo&quot; zricethezav/gitleaks:latest dir /repo -v
+</code></pre>
+<p><strong>Trivy</strong>, dependencias con vulnerabilidades conocidas (SCA):</p>
+<pre class="copiable"><code class="language-bash">docker run --rm -v &quot;$PWD:/proyecto&quot; aquasec/trivy fs --scanners vuln /proyecto
+</code></pre>
+<p><strong>Trivy</strong>, errores de configuración del Dockerfile:</p>
+<pre class="copiable"><code class="language-bash">docker run --rm -v &quot;$PWD:/proyecto&quot; aquasec/trivy config /proyecto
+</code></pre>
+<h3>Qué hay que hacer</h3>
+<ol>
+<li>Ejecutad las cinco órdenes y leed la salida de cada una.</li>
+<li>Completad esta tabla con un hallazgo concreto de cada herramienta:</li>
 </ol>
-<p class="entrega">Entrega en Aules: las respuestas de cada ejercicio con la salida de las órdenes que las justifican y el <code>compose.yaml</code>.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 2. Selección de herramientas según las necesidades de un equipo</h4>
-<p><b>Para qué</b>: elegir la herramienta adecuada ante peticiones reales y justificarlo con sus características.</p>
-<p>Completad una tabla con una fila por ticket: paso de la cadena, herramienta o solución y qué característica lo resuelve.</p>
-<ol class="casos">
-<li><b>Seguridad</b>: «En los servidores, el servicio de Docker se ejecuta como root. Si alguien escapa de un contenedor, se queda con el servidor. Quiero que eso desaparezca sin que nadie tenga que aprender órdenes nuevas.»</li>
-<li><b>Desarrollo</b>: «El pipeline falla al descargar la imagen base con <code>toomanyrequests: You have reached your pull rate limit</code>. Además, queremos guardar nuestras imágenes junto al código, que está en GitHub, con los mismos permisos.»</li>
-<li><b>Dirección técnica</b>: «Montar los servidores, la red y el balanceador de cada cliente nuevo en la nube nos lleva dos días de clics, y nunca quedan iguales.»</li>
-<li><b>Sistemas</b>: «Hay que instalar Docker con la misma configuración en 20 servidores, y uno a uno por SSH siempre se nos olvida algo.»</li>
-<li><b>Guardia</b>: «El sábado se cayó uno de los 12 servidores de producción y la aplicación estuvo caída hasta que alguien levantó los contenedores a mano en otro.»</li>
-<li><b>Operaciones</b>: «Alguien cambió a mano un despliegue del clúster y nadie sabe qué hay en producción. Lo desplegado tiene que ser siempre lo que hay en la rama <code>main</code>.»</li>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Tipo de herramienta</th>
+<th>Un hallazgo (fichero, línea y qué es)</th>
+<th>Cuándo la ejecutaríais</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>hadolint</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Semgrep</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>gitleaks</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Trivy fs</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Trivy config</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>En la última columna elegid uno o varios momentos: en el portátil antes del commit, en cada pull request, de forma programada o antes de publicar la imagen. Justificadlo en una línea.</p>
+<ol start="3">
+<li>Corregid en el proyecto tres de los hallazgos, uno de ellos el secreto, y volved a pasar la herramienta para comprobar que ya no aparece.</li>
+<li>Responded: ¿cuál de estas herramientas pondríais para que bloquee una fusión en <code>main</code> y cuál dejaríais solo como aviso? ¿Por qué?</li>
 </ol>
-<p class="entrega">Entrega en Aules: la tabla de los tickets.</p>
-</div>
-</section><section class="panel" role="tabpanel" id="p-p2" aria-labelledby="tab-p2" hidden>
-<p class="meta">Unidad 5 · 2. Calidad y seguridad · 2 horas</p>
-<h2>Herramientas de validación de calidad y seguridad del código</h2>
-<p class="chips"><span class="ce" title="Se han clasificado las herramientas de validación de calidad y seguridad del código y dependencias de librerías externas o integraciones, describiendo sus características y aplicaciones.">CE 5b</span></p>
-<h3>Objetivos del punto</h3>
+<h3>Antes de terminar</h3>
 <ul>
-<li>Clasificar las herramientas que validan la calidad y la seguridad del código, de las dependencias y de las imágenes.</li>
-<li>Describir las características y aplicaciones de cada tipo: linters, pruebas, análisis estático, SAST, SCA, detección de secretos, escaneo de imágenes y de configuración, y DAST.</li>
-<li>Interpretar los resultados de estas herramientas y decidir en qué momento del pipeline se ejecuta cada una.</li>
+<li>Activad la verificación en dos pasos (2FA) en vuestra cuenta de GitHub.</li>
+<li>Entrad en el Learner Lab de AWS Academy y comprobad que podéis arrancar el laboratorio.</li>
 </ul>
-
-<div class="nota"><p><b>Caso real.</b> El 1 de agosto de 2012, Knight Capital, una de las mayores empresas de compraventa de acciones de Estados Unidos, instaló a mano una versión nueva de su software en ocho servidores. En uno de ellos no se copió, y allí se activó un código antiguo que llevaba años sin usarse. En 45 minutos lanzó millones de órdenes erróneas y perdió unos 440 millones de dólares. Nadie había comprobado de forma automática qué se desplegaba ni cómo. Este punto trata de las herramientas que hacen esas comprobaciones.</p></div>
-
-<h3>1. Por qué validar antes de desplegar</h3>
-<p>Cada cambio que llega a producción puede introducir errores, código difícil de mantener, vulnerabilidades o dependencias con fallos conocidos. Revisarlo todo a mano es imposible cuando se despliega a menudo. La solución DevOps es <b>automatizar las comprobaciones</b> y ejecutarlas en cada cambio, lo antes posible. Es el principio de <b>desplazar a la izquierda</b> (<i>shift left</i>): en un diagrama del ciclo de vida dibujado de izquierda a derecha, las comprobaciones se mueven hacia el principio, donde corregir es más barato. Integrar así la seguridad en todo el ciclo es lo que se llama <b>DevSecOps</b>.</p>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 214" role="img" aria-label="Coste de un defecto" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-coste_defecto" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><text x="204.0" y="25.0" class="t" text-anchor="end" dominant-baseline="middle">En el portátil (pre-commit)</text><rect x="212.0" y="12" width="3.8" height="26" rx="3" class="d-verde"/><text x="221.8" y="25.0" class="t tb" text-anchor="start" dominant-baseline="middle">1×</text><text x="204.0" y="63.0" class="t" text-anchor="end" dominant-baseline="middle">En el pull request</text><rect x="212.0" y="50" width="11.4" height="26" rx="3" class="d-verde"/><text x="229.4" y="63.0" class="t tb" text-anchor="start" dominant-baseline="middle">3×</text><text x="204.0" y="101.0" class="t" text-anchor="end" dominant-baseline="middle">En el entorno de revisión</text><rect x="212.0" y="88" width="38.0" height="26" rx="3" class="d-amarillo"/><text x="256.0" y="101.0" class="t tb" text-anchor="start" dominant-baseline="middle">10×</text><text x="204.0" y="139.0" class="t" text-anchor="end" dominant-baseline="middle">En pruebas finales</text><rect x="212.0" y="126" width="95.1" height="26" rx="3" class="d-naranja"/><text x="313.1" y="139.0" class="t tb" text-anchor="start" dominant-baseline="middle">25×</text><text x="204.0" y="177.0" class="t" text-anchor="end" dominant-baseline="middle">En producción</text><rect x="212.0" y="164" width="380.4" height="26" rx="3" class="d-rojo"/><text x="598.4" y="177.0" class="t tb" text-anchor="start" dominant-baseline="middle">100×</text></svg></div><figcaption>Coste relativo de corregir un mismo defecto según cuándo se detecta. Cifras orientativas de la ingeniería del software: la tendencia es lo importante.</figcaption></figure>
-<h3>2. Herramientas de calidad del código</h3>
-<h4>Formateadores y linters</h4>
+<div class="nota"><h3>Ampliación</h3>
+<ol>
+<li>Comparad dos imágenes base con Trivy y anotad cuántas vulnerabilidades críticas y altas tiene cada una:</li>
+</ol>
+<pre class="copiable"><code class="language-bash">docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.8-slim-buster
+docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.13-slim
+</code></pre>
+<p>¿Por qué hay tanta diferencia? ¿Qué imagen base pondríais en el <code>Dockerfile</code>?</p>
+<ol start="2">
+<li>hadolint avisa de algo que en este proyecto decidís aceptar. Cread un fichero <code>.hadolint.yaml</code> que ignore esa regla concreta y escribid en un comentario por qué.</li>
+<li>Marcad un hallazgo de Semgrep como falso positivo con un comentario <code># nosemgrep</code> y justificad en el documento por qué lo es o por qué no deberíais hacerlo.</li>
+</ol>
+</div><h3>Entrega</h3>
+<p>Documento con la tabla, la respuesta a la pregunta y las capturas de las tres correcciones (antes y después).</p>
+</section><section class="panel" role="tabpanel" id="p-a2" aria-labelledby="tab-a2" hidden>
+<p class="meta">Unidad 5. Actividad 2</p>
+<h2>Configurar el acceso a un repositorio en una organización de GitHub</h2>
+<p class="chips"><span class="ce" title="Se ha configurado el acceso a un código fuente para ser gestionado a través de herramientas, identificando los parámetros de seguridad y políticas de acceso, a través de las personas usuarias y/o grupos asignados.">CE 5d</span></p>
+<p>En una empresa los permisos no se dan persona a persona en cada repositorio: se dan a equipos dentro de una organización, y las reglas se aplican igual para todos. En esta actividad montáis esa estructura sobre la API <code>api-citas</code>, con dos personas: <strong>A</strong> (quien crea la organización) y <strong>B</strong> (su compañero).</p>
+<h3>Requisitos</h3>
+<p><strong>Organización</strong></p>
 <ul>
-<li><b>Formateadores</b>: reescriben el código con un estilo uniforme (<code>ruff format</code> o Black en Python, Prettier en JavaScript). Evitan discusiones de estilo en las revisiones.</li>
-<li><b>Linters</b>: analizan el código sin ejecutarlo en busca de errores probables y malas prácticas: variables sin usar, importaciones que faltan, comparaciones sospechosas, complejidad excesiva. Ejemplos: <b>Ruff</b> y Pylint (Python), ESLint (JavaScript), <b>hadolint</b> (Dockerfile), <b>ShellCheck</b> (Bash), <b>yamllint</b>, <b>ansible-lint</b> y <code>terraform validate</code>.</li>
+<li>A crea una organización gratuita con un nombre en minúsculas, por ejemplo <code>citas-garcia-lopez</code>, e invita a B y al profesor.</li>
+<li>Permiso base de los miembros: ninguno (<em>No permission</em>).</li>
+<li>Verificación en dos pasos obligatoria para todos los miembros.</li>
 </ul>
-<h4>Pruebas automáticas</h4>
+<p><strong>Equipos</strong></p>
 <div class="tabla"><table>
-<tr><th>Tipo</th><th>Qué prueba</th><th>Velocidad</th><th>Herramientas</th></tr>
-<tr><td>Unitarias</td><td>Una función o clase aislada</td><td>Milisegundos</td><td>pytest, JUnit, Jest</td></tr>
-<tr><td>De integración</td><td>Varios componentes juntos (aplicación y base de datos, o el contenedor real)</td><td>Segundos</td><td>pytest con contenedores, Docker Compose</td></tr>
-<tr><td>Extremo a extremo (E2E)</td><td>El sistema completo como lo usaría una persona</td><td>Minutos</td><td>Playwright, Selenium, Cypress</td></tr>
-<tr><td>De rendimiento y carga</td><td>Comportamiento con muchos usuarios</td><td>Minutos</td><td>k6, JMeter, Locust</td></tr>
-</table></div>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 162" role="img" aria-label="Pirámide de pruebas" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-piramide_pruebas" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><path d="M180.0,12 L220.0,12 L280.0,55 L120.0,55 z" class="d-rojo"/><text x="200.0" y="35.0" class="t tb" text-anchor="middle" dominant-baseline="middle">E2E</text><text x="420.0" y="35.0" class="ts" text-anchor="start" dominant-baseline="middle">pocas · minutos · Playwright, Selenium</text><path d="M120.0,58 L280.0,58 L340.0,101 L60.0,101 z" class="d-amarillo"/><text x="200.0" y="81.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Integración</text><text x="420.0" y="81.0" class="ts" text-anchor="start" dominant-baseline="middle">bastantes · segundos · contenedor real</text><path d="M60.0,104 L340.0,104 L400.0,147 L0.0,147 z" class="d-verde"/><text x="200.0" y="127.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Unitarias</text><text x="420.0" y="127.0" class="ts" text-anchor="start" dominant-baseline="middle">muchas · milisegundos · pytest</text></svg></div><figcaption>La pirámide de pruebas: muchas pruebas unitarias, rápidas y baratas. Pocas de extremo a extremo, lentas y frágiles.</figcaption></figure>
-<p>La <b>pirámide de pruebas</b> recomienda muchas pruebas unitarias, bastantes de integración y pocas E2E, porque estas son lentas y frágiles. La <b>cobertura</b> mide qué porcentaje del código se ejecuta durante las pruebas (pytest-cov en Python, JaCoCo en Java). Una cobertura alta no garantiza buenas pruebas, pero una baja indica que hay código sin probar.</p>
-<h4>Análisis estático de calidad</h4>
-<p><b>SonarQube</b> (instalado en servidores propios) y <b>SonarQube Cloud</b> (SaaS, gratuito para proyectos públicos) analizan el código en decenas de lenguajes y clasifican los problemas en <b>fiabilidad</b> (bugs), <b>mantenibilidad</b> (código duplicado, complejidad, deuda técnica) y <b>seguridad</b>. Su concepto central es el <b>quality gate</b>: un conjunto de condiciones que debe cumplir el <b>código nuevo</b> para aprobar (por ejemplo, cobertura de al menos un 80 % y ninguna vulnerabilidad nueva). Si no se cumple, el pipeline falla y el cambio no se puede fusionar. Aplicarlo solo al código nuevo evita que la deuda crezca sin obligar a arreglar todo lo antiguo de golpe.</p>
-<h4>Revisión de código</h4>
-<p>La revisión por otra persona en el pull request sigue siendo imprescindible: detecta problemas de diseño y de lógica que ninguna herramienta ve. Las herramientas automáticas liberan a quien revisa de lo mecánico.</p>
-
-<h3>3. Herramientas de seguridad</h3>
-<div class="tabla"><table>
-<tr><th>Tipo</th><th>Qué analiza</th><th>Cómo</th><th>Herramientas</th></tr>
-<tr><td><b>SAST</b> (<i>Static Application Security Testing</i>)</td><td>El código fuente propio</td><td>Sin ejecutarlo, busca patrones de vulnerabilidad: inyección SQL, XSS, ejecución de órdenes, criptografía débil</td><td>CodeQL, Semgrep, Bandit (Python), SonarQube</td></tr>
-<tr><td><b>Detección de secretos</b></td><td>El código y el historial de Git</td><td>Busca contraseñas, tokens y claves por patrones y por entropía</td><td>gitleaks, TruffleHog, secret scanning de GitHub</td></tr>
-<tr><td><b>SCA</b> (<i>Software Composition Analysis</i>)</td><td>Las dependencias externas</td><td>Compara las versiones usadas con bases de datos de vulnerabilidades conocidas y revisa sus licencias</td><td>Dependabot, pip-audit, npm audit, OWASP Dependency-Check, Snyk, Trivy</td></tr>
-<tr><td><b>Escaneo de imágenes</b></td><td>Las imágenes de contenedor</td><td>Analiza los paquetes del sistema operativo y las librerías que contiene la imagen</td><td>Trivy, Grype, Docker Scout, el escáner de Harbor</td></tr>
-<tr><td><b>Escaneo de configuración</b></td><td>Dockerfile, Terraform, Kubernetes, Ansible</td><td>Detecta configuraciones inseguras: puertos abiertos a todo Internet, contenedores con root, imágenes sin versión</td><td>hadolint, Checkov, Trivy (modo <code>config</code>)</td></tr>
-<tr><td><b>DAST</b> (<i>Dynamic Application Security Testing</i>)</td><td>La aplicación en ejecución</td><td>La ataca desde fuera, como lo haría un atacante, sin ver el código</td><td>OWASP ZAP, Burp Suite</td></tr>
-</table></div>
-<h4>Conceptos que hay que conocer</h4>
+<thead>
+<tr>
+<th>Equipo</th>
+<th>Miembros</th>
+<th>Rol en <code>api-citas</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>desarrollo</code></td>
+<td>B</td>
+<td>Write</td>
+</tr>
+<tr>
+<td><code>operaciones</code></td>
+<td>A</td>
+<td>Maintain</td>
+</tr>
+<tr>
+<td><code>externos</code></td>
+<td>Profesor</td>
+<td>Read</td>
+</tr>
+</tbody></table></div>
+<p><strong>Repositorio</strong></p>
 <ul>
-<li><b>CVE</b> (<i>Common Vulnerabilities and Exposures</i>): identificador público de una vulnerabilidad conocida, como <code>CVE-2021-44228</code> (Log4Shell). Las herramientas SCA y de imágenes buscan CVE en las versiones que usamos. GitHub publica además sus propios avisos con identificadores <code>GHSA-...</code>.</li>
-<li><b>CVSS</b>: puntuación de gravedad de 0 a 10 (baja, media, alta, crítica). Ayuda a priorizar, aunque hay que valorar si la parte vulnerable se usa realmente.</li>
-<li><b>Bases de datos de vulnerabilidades</b>: NVD (EE. UU.), GitHub Advisory Database, OSV.</li>
-<li><b>Cabeceras de seguridad</b>: el aviso más habitual de un análisis DAST es que la web no envía alguna cabecera HTTP de seguridad. La más conocida es <code>Content-Security-Policy</code> (CSP), que indica al navegador de qué orígenes puede cargar scripts y estilos, y así limita el daño de un ataque XSS. Se corrige configurando el servidor web o la aplicación para que la envíe.</li>
-<li><b>Falsos positivos</b>: avisos que no son un problema real. Se revisan y se descartan con una justificación. Ignorarlos sin más hace que se pierda la confianza en la herramienta.</li>
+<li>Cread <code>api-citas</code> dentro de la organización desde la plantilla del profesor (<em>Use this template</em>), como repositorio público.</li>
 </ul>
-<h4>Integraciones externas</h4>
-<p>Además de librerías, las aplicaciones dependen de <b>integraciones</b>: API de terceros, pasarelas de pago, proveedores de SMS. No se pueden escanear como una librería. Se validan con <b>pruebas de integración</b> contra los entornos de pruebas (<i>sandbox</i>) del proveedor o contra simulaciones (<i>mocks</i>), y con <b>pruebas de contrato</b>, que comprueban que el formato de las peticiones y respuestas sigue siendo el esperado. Lo aplicaremos en el punto 5.</p>
-
-<h3>4. Dónde se coloca cada herramienta</h3>
-<div class="tabla"><table>
-<tr><th>Momento</th><th>Comprobaciones</th></tr>
-<tr><td>En el portátil, antes del commit (<i>pre-commit hooks</i>)</td><td>Formateador, linter, detección de secretos</td></tr>
-<tr><td>En cada pull request</td><td>Linter, pruebas unitarias con cobertura, quality gate, SAST, revisión de dependencias, detección de secretos, escaneo de configuración</td></tr>
-<tr><td>Al construir la imagen</td><td>Escaneo de la imagen, pruebas de integración con el contenedor</td></tr>
-<tr><td>En el entorno de revisión</td><td>Pruebas E2E, DAST</td></tr>
-<tr><td>De forma periódica, aunque nadie cambie el código</td><td>SAST, SCA y escaneo de imágenes: cada día se publican CVE nuevas que afectan a código que ayer era seguro</td></tr>
-</table></div>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 122" role="img" aria-label="Desplazar a la izquierda" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-shift_left" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12.0" y="12.0" width="112.0" height="98.0" rx="6" class="d-verde"/><text x="68.0" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Portátil</text><text x="68.0" y="54.0" class="ts" text-anchor="middle" dominant-baseline="middle">formato,</text><text x="68.0" y="70.0" class="ts" text-anchor="middle" dominant-baseline="middle">linter,</text><text x="68.0" y="86.0" class="ts" text-anchor="middle" dominant-baseline="middle">gitleaks</text><rect x="158.0" y="12.0" width="112.0" height="98.0" rx="6" class="d-verde"/><text x="214.0" y="30.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Pull request</text><text x="214.0" y="46.0" class="ts" text-anchor="middle" dominant-baseline="middle">pytest,</text><text x="214.0" y="62.0" class="ts" text-anchor="middle" dominant-baseline="middle">SonarQube,</text><text x="214.0" y="78.0" class="ts" text-anchor="middle" dominant-baseline="middle">CodeQL,</text><text x="214.0" y="94.0" class="ts" text-anchor="middle" dominant-baseline="middle">dependencias</text><rect x="304.0" y="12.0" width="112.0" height="98.0" rx="6" class="d-amarillo"/><text x="360.0" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Construir la</text><text x="360.0" y="54.0" class="t tb" text-anchor="middle" dominant-baseline="middle">imagen</text><text x="360.0" y="70.0" class="ts" text-anchor="middle" dominant-baseline="middle">Trivy, SBOM,</text><text x="360.0" y="86.0" class="ts" text-anchor="middle" dominant-baseline="middle">hadolint</text><rect x="450.0" y="12.0" width="112.0" height="98.0" rx="6" class="d-naranja"/><text x="506.0" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Entorno de</text><text x="506.0" y="54.0" class="t tb" text-anchor="middle" dominant-baseline="middle">revisión</text><text x="506.0" y="70.0" class="ts" text-anchor="middle" dominant-baseline="middle">integración,</text><text x="506.0" y="86.0" class="ts" text-anchor="middle" dominant-baseline="middle">E2E, ZAP</text><rect x="596.0" y="12.0" width="112.0" height="98.0" rx="6" class="d-morado"/><text x="652.0" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Cada semana</text><text x="652.0" y="54.0" class="ts" text-anchor="middle" dominant-baseline="middle">CodeQL, Trivy</text><text x="652.0" y="70.0" class="ts" text-anchor="middle" dominant-baseline="middle">y Dependabot</text><text x="652.0" y="86.0" class="ts" text-anchor="middle" dominant-baseline="middle">periódicos</text><path d="M126.0,61.0 L156.0,61.0" class="flecha " marker-end="url(#fl-shift_left)"/><path d="M272.0,61.0 L302.0,61.0" class="flecha " marker-end="url(#fl-shift_left)"/><path d="M418.0,61.0 L448.0,61.0" class="flecha " marker-end="url(#fl-shift_left)"/><path d="M564.0,61.0 L594.0,61.0" class="flecha " marker-end="url(#fl-shift_left)"/></svg></div><figcaption>Dónde se coloca cada comprobación en el pipeline de Cita Previa. Cuanto antes, más barato, y algunas se repiten de forma periódica.</figcaption></figure>
-
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 3. Clasificación y priorización de alertas de validación</h4>
-<p><b>Para qué</b>: reconocer el tipo de herramienta por lo que detecta y decidir qué hacer con cada aviso, como se hace a diario en un equipo DevOps.</p>
-<p>Individual. Es lunes por la mañana. Durante el fin de semana, las herramientas de validación de varios proyectos de la empresa han dejado estos avisos en el canal de alertas del equipo DevOps, y os toca revisarlos:</p>
-<div class="canal">
-<div class="canal-cab"># alertas-devops <span>9 mensajes sin leer</span></div>
-<div class="canal-dia">Sábado</div>
-<div class="msj"><div class="avatar">CI</div><div class="cuerpo"><div class="meta"><b>ci-bot</b><span class="hora">10:14</span><span class="etq">citas-api</span><span class="num">Aviso 1</span></div><p>Pull request #42 · comprobación fallida</p><pre><code>app.py:3:8: F401 [*] `os` imported but unused</code></pre></div></div>
-<div class="msj"><div class="avatar">CI</div><div class="cuerpo"><div class="meta"><b>ci-bot</b><span class="hora">10:14</span><span class="etq">citas-api</span><span class="num">Aviso 2</span></div><p>Pull request #42 · comprobación fallida</p><pre><code>FAILED test_app.py::test_cita_inexistente - assert 200 == 404</code></pre></div></div>
-<div class="msj"><div class="avatar">CI</div><div class="cuerpo"><div class="meta"><b>ci-bot</b><span class="hora">11:02</span><span class="etq">pagos-web</span><span class="num">Aviso 3</span></div><p>Pull request #17 · nueva alerta de seguridad</p><pre><code>SQL query built from user-controlled sources (py/sql-injection)</code></pre><p>Línea señalada:</p><pre><code>con.execute("SELECT * FROM citas WHERE dni = '" + dni + "'")</code></pre></div></div>
-<div class="msj"><div class="avatar">CI</div><div class="cuerpo"><div class="meta"><b>ci-bot</b><span class="hora">12:40</span><span class="etq">pagos-web</span><span class="num">Aviso 4</span></div><p>Push a la rama <code>login</code> · comprobación fallida</p><pre><code>Finding: AWS_ACCESS_KEY_ID=AKIA...
-RuleID:  aws-access-token
-File:    config/.env
-Line:    3</code></pre></div></div>
-<div class="canal-dia">Domingo</div>
-<div class="msj"><div class="avatar">CI</div><div class="cuerpo"><div class="meta"><b>ci-bot</b><span class="hora">03:00</span><span class="etq">citas-api</span><span class="num">Aviso 5</span></div><p>Análisis programado · 1 vulnerabilidad encontrada</p><pre><code>Name  Version ID                  Fix Versions
------ ------- ------------------- ------------
-flask 2.2.0   GHSA-m2qf-hxjv-5gpq 2.2.5,2.3.2</code></pre></div></div>
-<div class="msj"><div class="avatar">CI</div><div class="cuerpo"><div class="meta"><b>ci-bot</b><span class="hora">03:05</span><span class="etq">facturas</span><span class="num">Aviso 6</span></div><p>Análisis programado de la imagen <code>facturas:3.2</code> · 1 vulnerabilidad crítica</p><pre><code>org.apache.logging.log4j:log4j-core (app.jar) │ CVE-2021-44228 │ CRITICAL │ fixed │ 2.14.1 │ 2.15.0, 2.12.2, 2.3.1</code></pre></div></div>
-<div class="msj"><div class="avatar">CI</div><div class="cuerpo"><div class="meta"><b>ci-bot</b><span class="hora">17:20</span><span class="etq">facturas</span><span class="num">Aviso 7</span></div><p>Pull request #8 · aviso</p><pre><code>Dockerfile:1 DL3007 warning: Using latest is prone to errors if the image will ever update. Pin the version explicitly to a release tag</code></pre></div></div>
-<div class="msj"><div class="avatar">CI</div><div class="cuerpo"><div class="meta"><b>ci-bot</b><span class="hora">19:03</span><span class="etq">pagos-web</span><span class="num">Aviso 8</span></div><p>Pull request #17 · comprobación fallida</p><pre><code>Quality Gate failed
-Failed conditions: 42.0% Coverage on New Code (required ≥ 80%)</code></pre></div></div>
-<div class="msj"><div class="avatar">CI</div><div class="cuerpo"><div class="meta"><b>ci-bot</b><span class="hora">22:10</span><span class="etq">pagos-web</span><span class="num">Aviso 9</span></div><p>Entorno de revisión <code>https://revision.empresa.es/</code> · análisis nocturno</p><pre><code>WARN-NEW: Content Security Policy (CSP) Header Not Set [10038] x 3</code></pre></div></div>
-</div>
-<p>Haced el triaje en esta tabla, con una fila por aviso:</p>
-<div class="tabla"><table>
-<tr><th>Aviso</th><th>Tipo y herramienta probable (apartados 2 y 3)</th><th>Qué ha detectado</th><th>Prioridad: urgente, esta semana o puede esperar</th><th>Qué haríais</th><th>Dónde debería haber saltado antes</th></tr>
-<tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td>…</td><td></td><td></td><td></td><td></td><td></td></tr>
-</table></div>
-<p>Para terminar, ordenad los nueve avisos del más urgente al menos urgente y justificad en una línea por qué el primero va el primero.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 4. Diseño de las comprobaciones de calidad y seguridad de un proyecto</h4>
-<p><b>Para qué</b>: elegir la herramienta adecuada para cada riesgo de un proyecto, clasificarla y decidir en qué momento del pipeline se ejecuta.</p>
-<p>En parejas. Una gestoría ha encargado a vuestra empresa una aplicación. Cada característica del proyecto trae un riesgo, y vuestro trabajo es elegir, del catálogo de herramientas que usa la empresa, cuál lo controla.</p>
-<p><b>Catálogo de herramientas de la empresa.</b> Una de ellas no hace falta en este proyecto.</p>
-<div class="tabla"><table>
-<tr><th>Herramienta</th><th>Qué hace</th></tr>
-<tr><td><b>Ruff</b></td><td>Revisa el código Python sin ejecutarlo y avisa de errores probables y malas prácticas.</td></tr>
-<tr><td><b>Trivy</b></td><td>Analiza los paquetes del sistema operativo y las librerías que hay dentro de una imagen de contenedor.</td></tr>
-<tr><td><b>pip-audit</b></td><td>Compara las librerías de Python del proyecto con bases de datos de vulnerabilidades conocidas.</td></tr>
-<tr><td><b>pytest contra el entorno de pruebas de la pasarela</b></td><td>Ejecuta pruebas que llaman al entorno de pruebas (<i>sandbox</i>) del proveedor y comprueban que las respuestas son las esperadas.</td></tr>
-<tr><td><b>Checkov</b></td><td>Revisa ficheros de Terraform, Dockerfile o Kubernetes en busca de configuraciones inseguras.</td></tr>
-<tr><td><b>Dependabot</b></td><td>Vigila las dependencias del repositorio y, cuando se publica una vulnerabilidad, abre una alerta y un pull request para actualizar.</td></tr>
-<tr><td><b>gitleaks</b></td><td>Busca contraseñas, tokens y claves en el código y en el historial de Git.</td></tr>
-<tr><td><b>OWASP ZAP</b></td><td>Ataca desde fuera la aplicación en marcha, como lo haría un atacante.</td></tr>
-</table></div>
-<p><b>Cómo se rellena cada fila:</b></p>
+<p><strong>Reglas (rulesets), sin nadie en la lista de excepciones salvo donde se indica</strong></p>
 <ul>
-<li><b>Herramienta</b>: la del catálogo que controla ese riesgo.</li>
-<li><b>Tipo</b>: a qué tipo de los apartados 2 y 3 pertenece (linter, pruebas, SAST, SCA, detección de secretos, escaneo de imágenes, escaneo de configuración o DAST).</li>
-<li><b>Cuándo se ejecuta</b>: uno o varios momentos del apartado 4. En el portátil antes del commit, en cada pull request, al construir la imagen, en el entorno de revisión o de forma periódica.</li>
-<li><b>Si falla</b>: <b>para</b> el despliegue cuando el problema llegaría a producción o expondría datos. Solo <b>avisa</b> cuando no hay ningún despliegue en marcha que parar.</li>
+<li>Rama <code>main</code>: solo se cambia por pull request, con una aprobación como mínimo y la revisión obligatoria de los propietarios del código. No se puede borrar ni forzar (<em>force push</em>).</li>
+<li>Etiquetas <code>v*</code>: solo pueden crearlas quienes tengan el rol Maintain (ponedlo en la lista de excepciones).</li>
 </ul>
-<p>La primera fila es un ejemplo resuelto:</p>
+<p><strong>Propietarios del código</strong></p>
+<p>Fichero <code>.github/CODEOWNERS</code>, que también entra por pull request:</p>
+<pre class="copiable"><code class="language-text">/Dockerfile  @nombre-organizacion/operaciones
+/.github/    @nombre-organizacion/operaciones
+</code></pre>
+<p>Como <code>operaciones</code> solo tiene a A, a partir de aquí los cambios del <code>Dockerfile</code> y de <code>.github</code> los propone B y los aprueba A.</p>
+<p><strong>Token con permisos mínimos</strong></p>
+<ul>
+<li>B crea un token <em>fine-grained</em> que solo da acceso a <code>api-citas</code>, con permiso de solo lectura sobre el contenido y caducidad de 7 días.</li>
+<li>A aprueba la solicitud del token en la configuración de la organización (<em>Personal access tokens</em>).</li>
+</ul>
+<h3>Comprobaciones</h3>
+<p>Con la cuenta de B, intentad cada una de estas acciones y anotad qué pasa:</p>
+<ol>
+<li>Hacer push directamente a <code>main</code>.</li>
+<li>Fusionar una pull request suya sin aprobación.</li>
+<li>Fusionar una pull request que cambia el <code>Dockerfile</code> antes de que la apruebe el equipo <code>operaciones</code>.</li>
+<li>Crear la etiqueta <code>v1.0.0</code>.</li>
+<li>Clonar el repositorio con el token y luego hacer push con él.</li>
+</ol>
+<p>Después, A abre el registro de auditoría de la organización (<em>Audit log</em>) y localiza las acciones de B.</p>
+<div class="nota"><h3>Ampliación</h3>
+<ol>
+<li>Añadid a la regla de <code>main</code> la obligación de que los commits estén firmados y de que el historial sea lineal. Comprobad que un commit sin firmar no entra.</li>
+<li>Simulad la baja de un trabajador: sacad a B del equipo <code>desarrollo</code> y comprobad que pierde el acceso de escritura al momento. Volved a añadirlo.</li>
+<li>Localizad las dos acciones anteriores en el registro de auditoría.</li>
+</ol>
+</div><h3>Entrega</h3>
+<ul>
+<li>Matriz de permisos: una fila por persona y una columna por acción (leer, crear rama, abrir pull request, aprobar, fusionar en <code>main</code>, cambiar el <code>Dockerfile</code>, crear etiquetas, cambiar la configuración).</li>
+<li>Captura de cada una de las cinco comprobaciones con el resultado.</li>
+<li>Captura del registro de auditoría.</li>
+</ul>
+</section><section class="panel" role="tabpanel" id="p-a3" aria-labelledby="tab-a3" hidden>
+<p class="meta">Unidad 5. Actividad 3</p>
+<h2>Preparar el acceso a los entornos de revisión y producción en AWS</h2>
+<p class="chips"><span class="ce" title="Se ha habilitado el acceso a los recursos y herramientas para desplegar y/o gestionar los entornos de producción definidos en la arquitectura, definiendo personas usuarias y perfiles que permitan y limiten.">CE 5c</span></p>
+<p>La API <code>api-citas</code> se desplegará en dos servidores: uno de revisión y otro de producción. En esta actividad los creáis y decidís quién puede entrar en cada uno y con qué permisos. Cada servidor tiene dos perfiles:</p>
 <div class="tabla"><table>
-<tr><th>Característica</th><th>Riesgo</th><th>Herramienta</th><th>Tipo</th><th>Cuándo se ejecuta</th><th>Si falla</th></tr>
-<tr><td><i>Ejemplo: el código de la API está escrito en Python.</i></td><td><i>Se cuelan errores como variables sin definir o importaciones que no se usan.</i></td><td><i>Ruff</i></td><td><i>Linter</i></td><td><i>En el portátil antes del commit y en cada pull request</i></td><td><i>Para</i></td></tr>
-<tr><td>API en Python con Flask, empaquetada en una imagen de contenedor a partir de <code>python:3.12-slim</code>.</td><td>La imagen base trae paquetes con vulnerabilidades conocidas.</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>Usa 14 librerías externas de PyPI.</td><td>Una de las librerías tiene una vulnerabilidad conocida.</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>Se conecta a una pasarela de pago externa que ofrece un entorno de pruebas.</td><td>El proveedor cambia su API o un cambio nuestro rompe la llamada, y los pagos dejan de funcionar.</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>La infraestructura se define con ficheros de Terraform en el mismo repositorio.</td><td>Alguien deja una configuración insegura, como una base de datos abierta a todo Internet.</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>Se despliega una vez por semana y a veces pasan meses sin cambios en el código.</td><td>Se publica una vulnerabilidad nueva en una dependencia mientras nadie está tocando el proyecto.</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>Guarda datos personales de clientes (RGPD).</td><td>Alguien sube por error al repositorio la contraseña de la base de datos de clientes.</td><td></td><td></td><td></td><td></td></tr>
-</table></div>
-<p>Para terminar, responded:</p>
+<thead>
+<tr>
+<th>Usuario</th>
+<th>Para qué</th>
+<th>Puede</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>administrador</code></td>
+<td>Mantener el servidor</td>
+<td>Todo, con <code>sudo</code></td>
+</tr>
+<tr>
+<td><code>despliegue</code></td>
+<td>Lo usa GitHub para desplegar</td>
+<td>Solo usar Docker, sin <code>sudo</code></td>
+</tr>
+</tbody></table></div>
+<h3>1. Claves SSH</h3>
+<p>En vuestro portátil, una clave para el administrador y una de despliegue por entorno:</p>
+<pre class="copiable"><code class="language-bash">ssh-keygen -t ed25519 -f ~/.ssh/administrador -C administrador
+ssh-keygen -t ed25519 -f ~/.ssh/despliegue_revision -C despliegue-revision
+ssh-keygen -t ed25519 -f ~/.ssh/despliegue_produccion -C despliegue-produccion
+</code></pre>
+<h3>2. Servidores</h3>
+<p>Arrancad el Learner Lab y cread dos instancias EC2 con estos datos:</p>
 <ul>
-<li>¿Qué herramienta del catálogo no habéis usado? ¿En qué momento del pipeline la pondríais si este proyecto la necesitara?</li>
-<li>¿Por qué algunas comprobaciones se tienen que seguir ejecutando aunque pasen meses sin cambios en el código?</li>
+<li>Nombre: <code>revision</code> y <code>produccion</code>.</li>
+<li>Imagen: Ubuntu Server 24.04. Tipo: <code>t3.micro</code>. Par de claves: <code>vockey</code>.</li>
+<li>Grupo de seguridad <code>entornos-citas</code>: entrada por el puerto 22 (SSH) y el 80 (HTTP) desde cualquier origen. Nada más.</li>
+<li>En <em>Advanced details</em>, campo <em>User data</em>, este script. Sustituid las tres partes en mayúsculas en cada instancia (el nombre del entorno y el contenido de los ficheros <code>.pub</code>):</li>
 </ul>
-<p class="entrega">Entrega en Aules: tabla de la actividad 3 con el orden de prioridad y tabla y respuestas de la actividad 4.</p>
-</div>
-</section><section class="panel" role="tabpanel" id="p-p3" aria-labelledby="tab-p3" hidden>
-<p class="meta">Unidad 5 · 3. Control de acceso · 4 horas</p>
-<h2>Control de acceso: perfiles, entornos y protección del código</h2>
-<p class="chips"><span class="ce" title="Se ha habilitado el acceso a los recursos y herramientas para desplegar y/o gestionar los entornos de producción definidos en la arquitectura, definiendo personas usuarias y perfiles que permitan y limiten.">CE 5c</span><span class="ce" title="Se ha configurado el acceso a un código fuente para ser gestionado a través de herramientas, identificando los parámetros de seguridad y políticas de acceso, a través de las personas usuarias y/o grupos asignados.">CE 5d</span></p>
-<h3>Objetivos del punto</h3>
+<pre class="copiable"><code class="language-bash">#!/bin/bash
+set -e
+hostnamectl set-hostname NOMBRE_ENTORNO
+apt-get update
+apt-get install -y docker.io
+systemctl enable --now docker
+
+useradd -m -s /bin/bash -G sudo administrador
+useradd -m -s /bin/bash -G docker despliegue
+echo &quot;administrador ALL=(ALL) NOPASSWD:ALL&quot; &gt; /etc/sudoers.d/administrador
+chmod 440 /etc/sudoers.d/administrador
+
+mkdir -p /home/administrador/.ssh /home/despliegue/.ssh
+echo &quot;CLAVE_PUBLICA_ADMINISTRADOR&quot; &gt; /home/administrador/.ssh/authorized_keys
+echo &quot;CLAVE_PUBLICA_DESPLIEGUE_DEL_ENTORNO&quot; &gt; /home/despliegue/.ssh/authorized_keys
+for u in administrador despliegue; do
+  chmod 700 /home/$u/.ssh
+  chmod 600 /home/$u/.ssh/authorized_keys
+  chown -R $u:$u /home/$u/.ssh
+done
+
+cat &gt; /etc/ssh/sshd_config.d/10-entornos.conf &lt;&lt;&#39;FIN&#39;
+PermitRootLogin no
+PasswordAuthentication no
+AllowUsers administrador despliegue ubuntu
+FIN
+systemctl restart ssh
+</code></pre>
 <ul>
-<li>Aplicar el principio de mínimo privilegio, el control de acceso basado en roles y la separación de funciones.</li>
-<li>Definir perfiles con equipos y roles en una organización de GitHub.</li>
-<li>Habilitar el acceso a los recursos de despliegue: entornos de revisión y producción con reglas y secretos propios, permisos de los workflows y del registro de imágenes.</li>
-<li>Comprobar que los perfiles permiten lo que deben y limitan lo que no.</li>
-<li>Identificar los parámetros de seguridad del acceso a un repositorio: cómo se autentican las personas y las máquinas.</li>
-<li>Configurar políticas de acceso al código con reglas de protección (rulesets) y responsables de cada ruta (CODEOWNERS), aplicadas a los equipos.</li>
-<li>Comprobar que las políticas no se pueden saltar.</li>
+<li>Asignad una IP elástica a cada instancia, para que la dirección no cambie entre sesiones.</li>
 </ul>
-
-<div class="nota"><p><b>Caso real.</b> En septiembre de 2022, un atacante consiguió la contraseña de un trabajador externo de Uber. La cuenta tenía doble factor, así que le envió solicitudes de aprobación una y otra vez hasta que el trabajador aceptó una. Ya dentro de la red, encontró un script con la contraseña de administrador de la herramienta que guardaba las credenciales privilegiadas de la empresa, y con ella llegó a sistemas internos críticos. Bastaron un doble factor que se aprobaba con un clic y una credencial guardada donde no debía. Este punto trata de cómo evitarlo: quién accede, con qué permisos y cómo se protege el código.</p></div>
-
-<h3>1. Principios de control de acceso</h3>
-<ul>
-<li><b>Autenticación</b>: comprobar quién eres (contraseña, doble factor, clave SSH, token). <b>Autorización</b>: decidir qué puedes hacer. <b>Auditoría</b>: registrar qué has hecho, para poder revisarlo.</li>
-<li><b>Mínimo privilegio</b>: cada persona y cada proceso tiene <b>solo los permisos que necesita, solo sobre los recursos que necesita y solo durante el tiempo que los necesita</b>. Si una cuenta se ve comprometida, el daño queda limitado a lo que esa cuenta podía hacer.</li>
-<li><b>Control de acceso basado en roles</b> (RBAC): no se dan permisos persona a persona. Se definen <b>roles</b> (conjuntos de permisos) y <b>grupos</b> (conjuntos de personas), y se asigna un rol a un grupo sobre un recurso. Cuando alguien entra, cambia de puesto o se va, solo hay que moverlo de grupo.</li>
-<li><b>Separación de funciones</b>: una acción crítica no la puede completar una sola persona. Quien escribe un cambio no puede aprobarlo y desplegarlo en producción sin que otra persona lo revise.</li>
-<li><b>Identidades de máquina</b>: los procesos (el pipeline, Terraform, Ansible) también acceden a recursos. Tienen sus propias credenciales con permisos mínimos, nunca las de una persona del equipo.</li>
-</ul>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 222" role="img" aria-label="RBAC" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-rbac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12.0" y="20.0" width="110.0" height="34.0" rx="6" class="d-gris"/><text x="67.0" y="37.0" class="t" text-anchor="middle" dominant-baseline="middle">Ana</text><rect x="12.0" y="66.0" width="110.0" height="34.0" rx="6" class="d-gris"/><text x="67.0" y="83.0" class="t" text-anchor="middle" dominant-baseline="middle">Pau</text><rect x="12.0" y="112.0" width="110.0" height="34.0" rx="6" class="d-gris"/><text x="67.0" y="129.0" class="t" text-anchor="middle" dominant-baseline="middle">Profesor</text><rect x="12.0" y="158.0" width="110.0" height="34.0" rx="6" class="d-amarillo"/><text x="67.0" y="175.0" class="t" text-anchor="middle" dominant-baseline="middle">Pipeline</text><rect x="182.0" y="20.0" width="130.0" height="34.0" rx="6" class="d-azul"/><text x="247.0" y="37.0" class="t" text-anchor="middle" dominant-baseline="middle">desarrollo</text><rect x="182.0" y="66.0" width="130.0" height="34.0" rx="6" class="d-azul"/><text x="247.0" y="83.0" class="t" text-anchor="middle" dominant-baseline="middle">operaciones</text><rect x="182.0" y="112.0" width="130.0" height="34.0" rx="6" class="d-azul"/><text x="247.0" y="129.0" class="t" text-anchor="middle" dominant-baseline="middle">auditoria</text><rect x="372.0" y="20.0" width="130.0" height="34.0" rx="6" class="d-morado"/><text x="437.0" y="37.0" class="t" text-anchor="middle" dominant-baseline="middle">Write</text><rect x="372.0" y="66.0" width="130.0" height="34.0" rx="6" class="d-morado"/><text x="437.0" y="75.0" class="t" text-anchor="middle" dominant-baseline="middle">Maintain +</text><text x="437.0" y="91.0" class="t" text-anchor="middle" dominant-baseline="middle">aprobar</text><rect x="372.0" y="112.0" width="130.0" height="34.0" rx="6" class="d-morado"/><text x="437.0" y="129.0" class="t" text-anchor="middle" dominant-baseline="middle">Read</text><rect x="372.0" y="158.0" width="130.0" height="34.0" rx="6" class="d-morado"/><text x="437.0" y="167.0" class="t" text-anchor="middle" dominant-baseline="middle">GITHUB_TOKEN</text><text x="437.0" y="183.0" class="t" text-anchor="middle" dominant-baseline="middle">(lectura)</text><rect x="560.0" y="40.0" width="148.0" height="44.0" rx="6" class="d-verde"/><text x="634.0" y="54.0" class="t" text-anchor="middle" dominant-baseline="middle">Repositorio</text><text x="634.0" y="70.0" class="t" text-anchor="middle" dominant-baseline="middle">cita-previa-app</text><rect x="560.0" y="110.0" width="148.0" height="44.0" rx="6" class="d-verde"/><text x="634.0" y="132.0" class="t" text-anchor="middle" dominant-baseline="middle">Entorno produccion</text><path d="M124.0,37.0 L180.0,37.0" class="flecha " marker-end="url(#fl-rbac)"/><path d="M124.0,83.0 L180.0,83.0" class="flecha " marker-end="url(#fl-rbac)"/><path d="M124.0,129.0 L180.0,129.0" class="flecha " marker-end="url(#fl-rbac)"/><path d="M314.0,37.0 L370.0,37.0" class="flecha " marker-end="url(#fl-rbac)"/><path d="M314.0,83.0 L370.0,83.0" class="flecha " marker-end="url(#fl-rbac)"/><path d="M314.0,129.0 L370.0,129.0" class="flecha " marker-end="url(#fl-rbac)"/><path d="M124.0,175.0 L370.0,175.0" class="flecha " marker-end="url(#fl-rbac)"/><path d="M504.0,37.0 L531.0,37.0 L531.0,62.0 L558.0,62.0" class="flecha " marker-end="url(#fl-rbac)"/><path d="M504.0,83.0 L531.0,83.0 L531.0,132.0 L558.0,132.0" class="flecha " marker-end="url(#fl-rbac)"/><path d="M504.0,129.0 L531.0,129.0 L531.0,62.0 L558.0,62.0" class="flecha " marker-end="url(#fl-rbac)"/><path d="M504.0,175.0 L531.0,175.0 L531.0,62.0 L558.0,62.0" class="flecha " marker-end="url(#fl-rbac)"/><text x="67.0" y="208.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Identidades</text><text x="247.0" y="208.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Grupos</text><text x="437.0" y="208.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Roles</text><text x="634.0" y="208.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Recursos</text></svg></div><figcaption>Control de acceso basado en roles: las personas se agrupan en equipos, cada equipo recibe un rol sobre un recurso. Nunca permisos persona a persona.</figcaption></figure>
-
-<h3>2. Perfiles en GitHub</h3>
-<h4>Organización</h4>
-<p>Una <b>organización</b> agrupa los repositorios y las personas de un proyecto o empresa. Sus roles son <b>Owner</b> (control total, incluida la seguridad y la facturación) y <b>Member</b>, que participa según los permisos de sus equipos. En la configuración se fijan los <b>permisos base</b> de los miembros sobre todos los repositorios (recomendado: ninguno o lectura), si pueden crear repositorios y si se les exige doble factor. En una empresa debe haber al menos dos owners, y muy pocos.</p>
-<h4>Equipos y roles de repositorio</h4>
-<p>Los <b>equipos</b> agrupan miembros. A cada equipo se le da un rol sobre cada repositorio:</p>
+<h3>3. Comprobar los perfiles</h3>
+<p>En cada servidor, comprobad y anotad el resultado:</p>
+<pre class="copiable"><code class="language-bash">ssh -i ~/.ssh/administrador administrador@IP &#39;sudo whoami&#39;
+ssh -i ~/.ssh/despliegue_revision despliegue@IP &#39;docker ps&#39;
+ssh -i ~/.ssh/despliegue_revision despliegue@IP &#39;sudo whoami&#39;
+ssh -o PubkeyAuthentication=no administrador@IP
+ssh -i ~/.ssh/despliegue_revision despliegue@IP_DE_PRODUCCION
+</code></pre>
+<p>Las dos primeras deben funcionar y las tres últimas, fallar. Si algo no va, el registro del script está en <code>/var/log/cloud-init-output.log</code>.</p>
+<h3>4. Entornos en GitHub</h3>
+<p>En <code>api-citas</code>, <em>Settings</em> &gt; <em>Environments</em>:</p>
 <div class="tabla"><table>
-<tr><th>Rol</th><th>Puede</th><th>Pensado para</th></tr>
-<tr><td>Read</td><td>Ver y clonar el código, abrir issues y comentar</td><td>Auditoría, personas interesadas</td></tr>
-<tr><td>Triage</td><td>Además, gestionar issues y pull requests</td><td>Gestión del proyecto</td></tr>
-<tr><td>Write</td><td>Además, crear ramas, hacer push y fusionar pull requests si las reglas lo permiten</td><td>Desarrollo</td></tr>
-<tr><td>Maintain</td><td>Además, gestionar parte de la configuración del repositorio sin acceso a lo sensible</td><td>Responsables del proyecto</td></tr>
-<tr><td>Admin</td><td>Todo: configuración, reglas, secretos, borrar el repositorio</td><td>Muy pocas personas</td></tr>
-</table></div>
+<thead>
+<tr>
+<th></th>
+<th><code>revision</code></th>
+<th><code>produccion</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Aprobación antes de desplegar</td>
+<td>No</td>
+<td>Sí, el equipo <code>operaciones</code>, sin poder aprobarse a uno mismo</td>
+</tr>
+<tr>
+<td>Ramas que pueden desplegar</td>
+<td>Cualquiera</td>
+<td>Solo <code>main</code></td>
+</tr>
+<tr>
+<td>Variable <code>HOST</code></td>
+<td>IP elástica de revisión</td>
+<td>IP elástica de producción</td>
+</tr>
+<tr>
+<td>Variable <code>SSH_USER</code></td>
+<td><code>despliegue</code></td>
+<td><code>despliegue</code></td>
+</tr>
+<tr>
+<td>Secreto <code>SSH_KEY</code></td>
+<td>Clave privada <code>despliegue_revision</code></td>
+<td>Clave privada <code>despliegue_produccion</code></td>
+</tr>
+</tbody></table></div>
+<h3>5. Flujo que comprueba el acceso</h3>
+<p>Por pull request, añadid <code>.github/workflows/acceso.yml</code>:</p>
+<pre class="copiable"><code class="language-yaml">name: Comprobar acceso a los entornos
+on: workflow_dispatch
 
-<h3>3. Acceso a los recursos de despliegue</h3>
-<p>El criterio no pide solo dar acceso al código, sino a <b>los recursos y herramientas con los que se despliegan y gestionan los entornos</b>. En GitHub son tres: los entornos, el token de los workflows y el registro de imágenes.</p>
-<h4>Entornos</h4>
-<p>Un <b>entorno</b> (<i>environment</i>) representa un destino de despliegue, como <code>revision</code> o <code>produccion</code>. Cada uno tiene:</p>
-<ul>
-<li><b>Secretos y variables propios</b>: la contraseña de la base de datos de producción solo la recibe un trabajo que despliega en producción.</li>
-<li><b>Reglas de protección</b>: <b>revisores obligatorios</b> (el trabajo queda en pausa hasta que una persona o equipo autorizado lo aprueba), <b>ramas permitidas</b> (a producción solo se despliega desde <code>main</code>) e impedir que quien lanza el despliegue se lo apruebe a sí mismo.</li>
-<li><b>Historial de despliegues</b>: qué versión hay en cada entorno y quién la aprobó.</li>
-</ul>
-<p>Un trabajo de un workflow entra en un entorno con la clave <code>environment</code>. Desde ese momento se le aplican sus reglas y recibe sus secretos.</p>
-<h4>El token de los workflows</h4>
-<p>Cada ejecución de GitHub Actions recibe un token temporal, <code>GITHUB_TOKEN</code>, que caduca al terminar el trabajo. Por mínimo privilegio se configura como <b>solo lectura por defecto</b>, y cada workflow pide de forma explícita lo que necesita con la clave <code>permissions</code>. Por ejemplo, solo el trabajo que publica la imagen pedirá <code>packages: write</code> (punto 5).</p>
-<h4>El registro de imágenes</h4>
-<p>Las imágenes que un workflow publica en <code>ghcr.io</code> quedan vinculadas al repositorio y heredan sus permisos: quien puede leer el repositorio puede descargar la imagen y solo el workflow con <code>packages: write</code> puede publicarla. Los servidores que descargan la imagen usan un token propio de <b>solo lectura</b> (<code>read:packages</code>), distinto en cada entorno. Lo configuraremos en la unidad 6.</p>
-
-<h3>4. La matriz de accesos</h3>
-<p>Antes de configurar nada se diseña una <b>matriz de accesos</b>: filas con los perfiles, columnas con las acciones y en cada celda si está permitido. La de <code>cita-previa-app</code> es esta:</p>
-<div class="tabla"><table>
-<tr><th>Perfil</th><th>Leer código</th><th>Proponer cambios (PR)</th><th>Fusionar en main</th><th>Desplegar en revisión</th><th>Aprobar despliegue a producción</th><th>Ver secretos</th><th>Administrar repositorio</th></tr>
-<tr><td>Equipo desarrollo (Write)</td><td>Sí</td><td>Sí</td><td>Sí, con aprobación de otra persona</td><td>Sí</td><td>No</td><td>No</td><td>No</td></tr>
-<tr><td>Equipo operaciones (Maintain)</td><td>Sí</td><td>Sí</td><td>Sí, con aprobación de otra persona</td><td>Sí</td><td>Sí</td><td>No (los usa el workflow)</td><td>No</td></tr>
-<tr><td>Equipo auditoria (Read)</td><td>Sí</td><td>No</td><td>No</td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
-<tr><td>Owner de la organización</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Sí</td><td>Los gestiona, no los lee</td><td>Sí</td></tr>
-<tr><td>Workflow (<code>GITHUB_TOKEN</code>)</td><td>Sí</td><td>No</td><td>No</td><td>Sí</td><td>No, espera la aprobación</td><td>Solo los de su entorno</td><td>No</td></tr>
-</table></div>
-
-<div class="pausa"><h4>Ahora: actividades 5, 6 y 7</h4><p>Con lo que hemos visto hasta aquí ya podéis hacerlas. Después seguimos con el apartado 5.</p></div>
-
-<h3>5. Autenticación: quién accede</h3>
-<h4>Personas</h4>
-<ul>
-<li><b>Contraseña y doble factor</b> (2FA): con una aplicación de autenticación (TOTP), una llave de seguridad física o una <b>passkey</b>. GitHub exige 2FA a quien contribuye código, y una organización puede exigirlo a todos sus miembros. Los códigos de recuperación se guardan en un lugar seguro.</li>
-<li><b>Claves SSH</b> para trabajar con Git desde el portátil. Se genera un par de claves: la privada no sale nunca del portátil y se protege con una frase de paso, y la pública se registra en GitHub. Se recomienda el tipo <b>ed25519</b> y una clave por persona y por dispositivo, para poder revocar solo la del portátil perdido.</li>
-<li>Git por HTTPS no admite contraseñas: necesita un token o el gestor de credenciales.</li>
-</ul>
-<h4>Máquinas y programas</h4>
-<div class="tabla"><table>
-<tr><th>Credencial</th><th>Alcance</th><th>Uso recomendado</th></tr>
-<tr><td>Token personal <b>clásico</b></td><td>Todos los repositorios del usuario, permisos amplios, caducidad opcional</td><td>Evitarlo salvo que una herramienta no admita otro</td></tr>
-<tr><td>Token personal <b>de grano fino</b></td><td>Repositorios concretos, permisos concretos (por ejemplo, solo lectura del contenido), caducidad obligatoria</td><td>Scripts e integraciones puntuales</td></tr>
-<tr><td><b>Clave de despliegue</b> (<i>deploy key</i>)</td><td>Una clave SSH para un único repositorio, de solo lectura por defecto</td><td>Un servidor que necesita clonar un repositorio</td></tr>
-<tr><td><b>GitHub App</b></td><td>Permisos detallados, tokens de corta duración</td><td>Bots e integraciones de la organización</td></tr>
-<tr><td><code>GITHUB_TOKEN</code></td><td>El repositorio del workflow, dura lo que el trabajo</td><td>GitHub Actions</td></tr>
-</table></div>
-<p>Las cuatro primeras credenciales las crea una persona y quedan a su nombre, por eso se revisan periódicamente y se revocan las que ya no se usan.</p>
-
-<h3>6. Autorización: qué se puede hacer con el código</h3>
-<p>Los equipos y sus roles (apartado 2) dicen <b>quién</b> puede escribir. Las reglas de protección dicen <b>cómo</b> tiene que hacerlo.</p>
-<h4>Reglas de protección (rulesets)</h4>
-<p>Un <b>ruleset</b> aplica políticas a las ramas o etiquetas que coinciden con un patrón. Se aplica a todo el mundo, owners incluidos, salvo a quien se añada a su lista de excepciones (<i>bypass list</i>). Las reglas más importantes para la rama <code>main</code>:</p>
-<div class="tabla"><table>
-<tr><th>Regla</th><th>Qué impide o exige</th></tr>
-<tr><td>Restringir borrados</td><td>Que alguien borre la rama</td></tr>
-<tr><td>Bloquear force push</td><td>Reescribir el historial ya publicado</td></tr>
-<tr><td>Exigir pull request</td><td>Hacer push directo: todo cambio pasa por un pull request</td></tr>
-<tr><td>Aprobaciones requeridas</td><td>Fusionar sin un número mínimo de revisiones aprobadas</td></tr>
-<tr><td>Descartar aprobaciones con nuevos commits</td><td>Aprobar una versión y colar otra después</td></tr>
-<tr><td>Revisión de los propietarios del código</td><td>Fusionar cambios en ciertas rutas sin la aprobación de su responsable</td></tr>
-<tr><td>Resolver conversaciones</td><td>Fusionar con comentarios de revisión pendientes</td></tr>
-<tr><td>Comprobaciones de estado obligatorias</td><td>Fusionar si las pruebas y los análisis no están en verde (punto 4)</td></tr>
-</table></div>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 98" role="img" aria-label="Flujo de un pull request" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-pr_flujo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12.0" y="12.0" width="87.7" height="74.0" rx="6" class="d-gris"/><text x="55.8" y="49.0" class="t" text-anchor="middle" dominant-baseline="middle">Rama nueva</text><rect x="133.7" y="12.0" width="87.7" height="74.0" rx="6" class="d-azul"/><text x="177.5" y="41.0" class="t" text-anchor="middle" dominant-baseline="middle">Commits</text><text x="177.5" y="57.0" class="t" text-anchor="middle" dominant-baseline="middle">en la rama</text><rect x="255.3" y="12.0" width="87.7" height="74.0" rx="6" class="d-azul"/><text x="299.2" y="41.0" class="t" text-anchor="middle" dominant-baseline="middle">Pull</text><text x="299.2" y="57.0" class="t" text-anchor="middle" dominant-baseline="middle">request</text><rect x="377.0" y="12.0" width="87.7" height="74.0" rx="6" class="d-amarillo"/><text x="420.8" y="26.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Checks en</text><text x="420.8" y="42.0" class="t tb" text-anchor="middle" dominant-baseline="middle">verde</text><text x="420.8" y="58.0" class="ts" text-anchor="middle" dominant-baseline="middle">pruebas y</text><text x="420.8" y="74.0" class="ts" text-anchor="middle" dominant-baseline="middle">análisis</text><rect x="498.7" y="12.0" width="87.7" height="74.0" rx="6" class="d-amarillo"/><text x="542.5" y="34.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Revisión</text><text x="542.5" y="50.0" class="t tb" text-anchor="middle" dominant-baseline="middle">aprobada</text><text x="542.5" y="66.0" class="ts" text-anchor="middle" dominant-baseline="middle">CODEOWNERS</text><rect x="620.3" y="12.0" width="87.7" height="74.0" rx="6" class="d-verde"/><text x="664.2" y="41.0" class="t" text-anchor="middle" dominant-baseline="middle">Fusión en</text><text x="664.2" y="57.0" class="t" text-anchor="middle" dominant-baseline="middle">main</text><path d="M101.7,49.0 L131.7,49.0" class="flecha " marker-end="url(#fl-pr_flujo)"/><path d="M223.3,49.0 L253.3,49.0" class="flecha " marker-end="url(#fl-pr_flujo)"/><path d="M345.0,49.0 L375.0,49.0" class="flecha " marker-end="url(#fl-pr_flujo)"/><path d="M466.7,49.0 L496.7,49.0" class="flecha " marker-end="url(#fl-pr_flujo)"/><path d="M588.3,49.0 L618.3,49.0" class="flecha " marker-end="url(#fl-pr_flujo)"/></svg></div><figcaption>El camino de un cambio hasta main con las reglas de protección: nadie puede saltarse los checks ni la revisión.</figcaption></figure>
-<p>También se protegen las <b>etiquetas de versión</b> (<code>v*</code>), para que nadie mueva ni borre la etiqueta de una versión ya publicada.</p>
-<h4>CODEOWNERS</h4>
-<p>El fichero <code>.github/CODEOWNERS</code> asigna equipos responsables a rutas del repositorio. Cuando un pull request toca esas rutas, se pide automáticamente su revisión y, con la regla correspondiente, es obligatoria. Si varias líneas coinciden con un fichero, manda la última:</p>
-<p class="fichero">.github/CODEOWNERS</p>
-<pre><code>*               @ORGANIZACION/desarrollo
-Dockerfile      @ORGANIZACION/operaciones
-/.github/       @ORGANIZACION/operaciones</code></pre>
-<p>Así, un cambio en los workflows o en la forma de construir la imagen siempre lo aprueba operaciones, y un cambio en el código de la aplicación lo aprueba desarrollo. Como nadie puede aprobar su propio pull request, en vuestra pareja los cambios de <code>.github/</code> los propondrá la persona de desarrollo y los aprobará la de operaciones: es la separación de funciones del apartado 1.</p>
-
-<h3>7. Otros parámetros de seguridad del repositorio</h3>
-<ul>
-<li><b>Visibilidad</b>: público, privado o interno. Un repositorio público nunca debe contener secretos ni datos personales.</li>
-<li><b>Detección de secretos</b> y <b>alertas de dependencias</b>: las activaremos en el punto 5.</li>
-<li><b>Commits firmados</b>: Git deja poner cualquier nombre en un commit. Firmándolos con una clave SSH o GPG, GitHub muestra la marca <i>Verified</i> y garantiza la autoría. Un ruleset puede exigirlos.</li>
-<li><b>Registro de auditoría</b> de la organización: quién cambió permisos, reglas o secretos y cuándo.</li>
-<li><b>Revisión periódica</b> de miembros, claves de despliegue y tokens autorizados.</li>
-</ul>
-<div class="nota"><p><b>Idea clave.</b> La seguridad del acceso al código combina tres capas: <b>quién</b> entra (autenticación fuerte y credenciales de máquina limitadas), <b>qué</b> puede hacer (equipos y roles) y <b>cómo</b> debe hacerlo (reglas que obligan a revisar y validar cada cambio).</p></div>
-
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 5. Creación de la organización, los equipos y el repositorio</h4>
-<p><b>Para qué</b>: convertir la matriz de accesos en perfiles reales de GitHub.</p>
-<p>En parejas (o en trío). Repartid los papeles: una persona será de operaciones y la otra de desarrollo (en un trío, dos de desarrollo). El profesor hace de auditoría externa. Vuestra empresa acaba de firmar con un centro de salud el desarrollo de una API de cita previa, y la responsable técnica abre este ticket:</p>
-<div class="nota"><p><b>Ticket · Responsable técnica</b></p><p>«Montad el espacio del proyecto en GitHub. Lo quiero cerrado por defecto: nadie ve nada que no le toque y nadie crea repositorios por su cuenta. Tres equipos: desarrollo, operaciones y la auditoría externa, que solo mira.»</p></div><p><b>Criterios de aceptación. El ticket se cierra cuando se cumple todo esto:</b></p>
-<ul>
-<li>Existe la organización gratuita <code>citaprevia-APELLIDO1-APELLIDO2</code>, con los primeros apellidos de la pareja, sin tildes ni eñes. La única owner es la persona de operaciones: en una empresa habría dos, pero así se pueden comprobar los límites de los demás perfiles.</li>
-<li>Los miembros no tienen ningún permiso base sobre los repositorios y no pueden crear repositorios.</li>
-<li>Existen los equipos <code>desarrollo</code>, <code>operaciones</code> y <code>auditoria</code>, con cada persona en el suyo y el profesor en <code>auditoria</code>.</li>
-<li>Existe el repositorio público <code>cita-previa-app</code> con todos los ficheros de <code>cita-previa-app.zip</code> (pestaña Recursos), también los ocultos <code>.gitignore</code> y <code>.dockerignore</code>.</li>
-<li>Cada equipo tiene en el repositorio el rol que le da la matriz del apartado 4.</li>
-<li>El <code>GITHUB_TOKEN</code> de los workflows de la organización es de solo lectura por defecto.</li>
-</ul><p>Dónde se configura cada cosa y las órdenes de Git y SSH: tabla <a href="#recursos">Chuleta de GitHub y Git</a> de la pestaña Recursos.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 6. Configuración de los entornos de revisión y producción</h4>
-<p><b>Para qué</b>: habilitar el acceso a los entornos de despliegue con reglas distintas según su riesgo.</p>
-<div class="nota"><p><b>Ticket · Seguridad</b></p><p>«Producción va a guardar datos de pacientes. Nadie despliega allí sin que operaciones lo apruebe, nadie se aprueba a sí mismo, ni siquiera un administrador, y la contraseña de producción no la recibe ningún trabajo que no despliegue en producción.»</p></div><p><b>Criterios de aceptación. El ticket se cierra cuando se cumple todo esto:</b></p>
-<ul>
-<li>Existe el entorno <code>revision</code>: sin revisores, solo se despliega desde <code>main</code>, con el secreto <code>DB_PASSWORD</code> con el valor <code>prueba-revision-123</code> y la variable <code>URL_ENTORNO</code> con <code>http://localhost:8080</code>.</li>
-<li>Existe el entorno <code>produccion</code>: revisor obligatorio el equipo <code>operaciones</code>, nadie puede aprobar su propio despliegue, los administradores no se pueden saltar las reglas y solo se despliega desde <code>main</code>. Secreto <code>DB_PASSWORD</code> con el valor <code>prueba-produccion-456</code> y variable <code>URL_ENTORNO</code> con <code>http://localhost:9080</code>.</li>
-<li>El workflow de comprobación que os ha pasado un compañero, este de abajo, está en <code>main</code>. La persona de desarrollo lo sube directamente, sin pull request.</li>
-<li>Al lanzarlo a mano, el trabajo de producción se queda esperando (<i>Waiting for review</i>) hasta que lo aprueba la persona de operaciones.</li>
-</ul><p class="fichero">.github/workflows/entornos.yml</p>
-<pre><code>name: Entornos
-on: workflow_dispatch          # se lanza a mano desde la pestaña Actions
-permissions:
-  contents: read
 jobs:
-  revision:
+  acceso:
+    strategy:
+      matrix:
+        entorno: [revision, produccion]
     runs-on: ubuntu-latest
-    environment: revision       # aplica las reglas y los secretos de revisión
+    environment: ${{ matrix.entorno }}
     steps:
-      - name: Comprobar el entorno
-        env:
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+      - name: Preparar la clave
         run: |
-          echo "Entorno revision en ${{ vars.URL_ENTORNO }}"
-          echo "La contraseña tiene ${#DB_PASSWORD} caracteres"
-  produccion:
-    needs: revision             # solo si revisión ha ido bien
-    runs-on: ubuntu-latest
-    environment: produccion     # espera la aprobación de operaciones
-    steps:
-      - name: Comprobar el entorno
-        env:
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-        run: |
-          echo "Entorno produccion en ${{ vars.URL_ENTORNO }}"
-          echo "La contraseña tiene ${#DB_PASSWORD} caracteres"</code></pre>
-<p>Responded: según los registros de cada trabajo, ¿qué longitud tiene la contraseña en cada entorno? ¿Por qué no es la misma si los dos trabajos ejecutan exactamente las mismas órdenes?</p><p>Dónde se configura cada cosa y las órdenes de Git y SSH: tabla <a href="#recursos">Chuleta de GitHub y Git</a> de la pestaña Recursos.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 7. Verificación de los límites de los perfiles</h4>
-<p><b>Para qué</b>: demostrar que los perfiles no solo permiten, sino que también limitan.</p>
-<p>Antes de dar el alta por terminada, la auditora externa os pide pruebas. No le vale que digáis que está configurado: quiere ver qué pasa cuando alguien intenta hacer lo que no debe. Haced estas pruebas:</p>
-<ol class="casos">
-<li>La persona de desarrollo lanza el workflow e intenta aprobar ella misma el trabajo de producción.</li>
-<li>La persona de desarrollo busca la pestaña <i>Settings</i> del repositorio.</li>
-<li>Se crea una rama <code>prueba</code> y se lanza el workflow sobre esa rama.</li>
-<li>La persona de desarrollo cambia en <code>main</code> el primer paso del workflow para que imprima el secreto (<code>echo "$DB_PASSWORD"</code>) y lo lanza.</li>
+          mkdir -p ~/.ssh
+          echo &quot;${{ secrets.SSH_KEY }}&quot; &gt; ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H ${{ vars.HOST }} &gt;&gt; ~/.ssh/known_hosts
+      - name: Conectar
+        run: ssh ${{ vars.SSH_USER }}@${{ vars.HOST }} &#39;hostname &amp;&amp; docker ps&#39;
+</code></pre>
+<p>Lanzadlo desde <em>Actions</em> &gt; <em>Run workflow</em>. El trabajo de producción se queda esperando hasta que lo aprueba alguien de <code>operaciones</code>.</p>
+<div class="nota"><h3>Ampliación</h3>
+<ol>
+<li>Rotad la clave de despliegue de revisión: generad una nueva, cambiadla en el servidor y en el secreto de GitHub, y comprobad que la antigua ya no entra y que el flujo sigue funcionando.</li>
+<li>Revisad quién ha entrado en cada servidor y desde dónde:</li>
 </ol>
-<p>El informe para la auditora es un fichero <code>ACCESOS.md</code> en el repositorio con la matriz del apartado 4, quién de vosotros está en cada equipo y esta tabla:</p>
-<div class="tabla"><table>
-<tr><th>Prueba</th><th>Qué esperabais</th><th>Qué ha pasado (mensaje exacto de GitHub)</th><th>Qué configuración lo explica</th></tr>
-<tr><td>a</td><td></td><td></td><td></td></tr>
-<tr><td>…</td><td></td><td></td><td></td></tr>
-</table></div>
-<p>Al acabar, deshaced el cambio de la prueba d.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 8. Acceso por SSH y token de acceso con mínimo privilegio</h4>
-<p><b>Para qué</b>: configurar una autenticación fuerte y limitar lo que puede hacer una credencial de máquina.</p>
-<p>Individual.</p>
-<div class="nota"><p><b>Ticket · Un compañero</b></p><p>«He hecho un script que hace cada noche una copia del repositorio. Le pongo mi token clásico con todos los permisos, que así seguro que funciona, ¿vale?»</p></div>
-<p>Antes de contestarle, dejad bien configurado vuestro propio acceso y preparad la credencial que debería usar el script.</p>
-<p><b>Lo que tenéis que dejar hecho:</b></p>
-<ul>
-<li>Trabajáis con Git por SSH con una clave <code>ed25519</code> protegida con frase de paso, y habéis clonado <code>cita-previa-app</code> por SSH. Si la red del instituto bloquea el puerto 22, en Recursos tenéis cómo usar el 443.</li>
-<li>Habéis creado para el script un token de grano fino con propietario la organización, acceso solo a <code>cita-previa-app</code>, solo lectura del contenido y caducidad de 7 días. Si la organización pide aprobarlo, la persona owner lo aprueba.</li>
-<li>Habéis comprobado que el token no sirve para escribir, haciendo lo que intentaría un atacante que lo robara (cambiad <code>TOKEN</code> y <code>ORGANIZACION</code>):<pre><code>curl -s -X PUT -H "Authorization: Bearer TOKEN" \
-  https://api.github.com/repos/ORGANIZACION/cita-previa-app/contents/prueba.txt \
-  -d '{"message":"prueba","content":"aG9sYQ=="}'</code></pre></li>
-<li>Al terminar, el token está revocado.</li>
-</ul>
-<p>Para terminar, escribid la respuesta que le daríais al compañero en el ticket, en cuatro o cinco líneas: qué ha respondido la API a vuestro intento de escritura, qué podría hacer quien robara el token de grano fino y qué podría hacer quien robara su token clásico.</p><p>Dónde se configura cada cosa y las órdenes de Git y SSH: tabla <a href="#recursos">Chuleta de GitHub y Git</a> de la pestaña Recursos.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 9. Protección de la rama main y de las etiquetas de versión</h4>
-<p><b>Para qué</b>: aplicar políticas de acceso al código sobre los equipos de la organización.</p>
-<div class="nota"><p><b>Ticket · Dirección</b></p><p>«En otro proyecto, alguien hizo un <code>git push --force</code> a <code>main</code> un viernes por la tarde y perdimos dos días de trabajo. Y alguien movió la etiqueta de una versión que ya habíamos entregado al cliente. En cita-previa-app esto tiene que ser imposible, también para los administradores.»</p></div><p><b>Criterios de aceptación. El ticket se cierra cuando se cumple todo esto:</b></p>
-<ul>
-<li>Existe <code>.github/CODEOWNERS</code>, el del apartado 6 con el nombre de vuestra organización. Lo añade la persona de desarrollo con un pull request.</li>
-<li>Hay un ruleset activo llamado <code>proteger-main</code> sobre la rama por defecto y sin excepciones que impide borrar la rama y hacer force push, obliga a que todo cambio llegue por pull request con 1 aprobación, descarta las aprobaciones cuando llegan commits nuevos, exige la revisión de los propietarios del código y obliga a resolver las conversaciones antes de fusionar.</li>
-<li>Hay un ruleset de etiquetas llamado <code>proteger-versiones</code> sobre el patrón <code>v*</code> que impide mover y borrar las etiquetas.</li>
-</ul>
-<p>Qué hace cada regla: tabla del apartado 6. Cómo se llama cada una en GitHub: <a href="#recursos">Chuleta de GitHub y Git</a> de la pestaña Recursos.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 10. Verificación de las reglas de protección</h4>
-<p><b>Para qué</b>: comprobar como lo haría un atacante que las políticas funcionan para todos, también para la persona owner.</p>
-<p>Antes de comunicar a dirección que el ticket está resuelto, haced de atacantes. Primero publicad una etiqueta <code>v0.1</code>. Después, intentad:</p>
-<ol class="casos">
-<li>Hacer un commit en <code>main</code> en el portátil y un <code>git push</code> directo.</li>
-<li>Abrir un pull request que cambie el <code>README.md</code> y fusionarlo sin aprobación.</li>
-<li>Que la pareja apruebe ese pull request y, después, añadirle otro commit. ¿Sigue aprobado?</li>
-<li>Que la persona de desarrollo abra un pull request que cambie un fichero de <code>.github/</code>. ¿A quién pide la revisión GitHub?</li>
-<li>Hacer un force push a <code>main</code>.</li>
-<li>Borrar la etiqueta <code>v0.1</code> del repositorio de GitHub.</li>
+<pre class="copiable"><code class="language-bash">sudo journalctl -u ssh --since today | grep Accepted
+</code></pre>
+<ol start="3">
+<li>Comprobad que las actualizaciones de seguridad automáticas están activas (<code>unattended-upgrades</code>) y explicad por qué importan en un servidor de producción.</li>
 </ol>
-<p>Añadid a <code>ACCESOS.md</code> una tabla con una fila por intento: qué esperabais, el mensaje exacto que devuelve Git o GitHub y qué regla lo explica. Terminad con una respuesta breve: ¿debería la persona owner poder saltarse estas reglas? ¿En qué caso tendría sentido una excepción?</p>
-<p>Dónde se configura cada cosa y las órdenes de Git y SSH: tabla <a href="#recursos">Chuleta de GitHub y Git</a> de la pestaña Recursos.</p>
-<p class="entrega">Entrega en Aules: la respuesta de la actividad 6, la respuesta al compañero de la actividad 8 y el enlace al repositorio con <code>ACCESOS.md</code> completo, <code>CODEOWNERS</code> y los dos rulesets activos.</p>
-</div>
-</section><section class="panel" role="tabpanel" id="p-p4" aria-labelledby="tab-p4" hidden>
-<p class="meta">Unidad 5 · 4. Validar cambios · 2 horas</p>
-<h2>Validar cada cambio: pruebas automáticas y documentación</h2>
+</div><h3>Entrega</h3>
+<ul>
+<li>Tabla con el resultado de las cinco comprobaciones de cada servidor.</li>
+<li>Captura de la configuración de los dos entornos (sin mostrar el secreto).</li>
+<li>Captura del flujo esperando la aprobación de producción y del resultado final.</li>
+<li>Respuesta: ¿por qué cada entorno tiene su propia clave de despliegue? ¿Qué pasaría si alguien robara la de revisión?</li>
+</ul>
+</section><section class="panel" role="tabpanel" id="p-a4" aria-labelledby="tab-a4" hidden>
+<p class="meta">Unidad 5. Actividad 4</p>
+<h2>Validar automáticamente cada cambio de la API</h2>
 <p class="chips"><span class="ce" title="Se han validado unas modificaciones del código fuente, ejecutando pruebas de calidad mediante herramientas específicas y documentándolas.">CE 5e</span></p>
-<h3>Objetivos del punto</h3>
-<ul>
-<li>Conocer las piezas de un workflow de GitHub Actions.</li>
-<li>Ejecutar en cada pull request el linter, el formateador y las pruebas con un mínimo de cobertura.</li>
-<li>Validar una modificación del código de principio a fin y documentar la validación.</li>
-</ul>
-
-<div class="nota"><p><b>Caso real.</b> El 19 de julio de 2024, CrowdStrike publicó una actualización de configuración de su software de seguridad para Windows que contenía un error. En pocas horas, unos 8,5 millones de ordenadores se quedaron bloqueados con la pantalla azul, y hubo aeropuertos, hospitales y bancos parados en todo el mundo. Según el análisis de la propia empresa, la comprobación automática que debía validar esa actualización tenía un fallo y la dejó pasar, y se distribuyó a todos los equipos a la vez en lugar de hacerlo poco a poco. Este punto trata de validar cada cambio antes de que llegue a producción.</p></div>
-
-<h3>1. GitHub Actions</h3>
-<p>Un <b>workflow</b> es un fichero YAML en la carpeta <code>.github/workflows/</code> del repositorio. Sus piezas:</p>
+<p>Ningún cambio debe llegar a <code>main</code> sin pasar por las mismas comprobaciones. Lo hacéis con GitHub Actions, que funciona igual que los pipelines de GitLab con otra sintaxis:</p>
 <div class="tabla"><table>
-<tr><th>Elemento</th><th>Qué es</th><th>Ejemplo</th></tr>
-<tr><td><code>on</code></td><td>Eventos que lo disparan</td><td><code>pull_request</code>, <code>push</code>, <code>schedule</code> (programado), <code>workflow_dispatch</code> (a mano)</td></tr>
-<tr><td><code>permissions</code></td><td>Permisos del <code>GITHUB_TOKEN</code> (punto 3)</td><td><code>contents: read</code></td></tr>
-<tr><td><code>jobs</code></td><td>Trabajos. Cada uno se ejecuta en una máquina limpia, en paralelo salvo que se indique un orden</td><td><code>pruebas</code></td></tr>
-<tr><td><code>runs-on</code></td><td>Tipo de máquina (<i>runner</i>)</td><td><code>ubuntu-latest</code></td></tr>
-<tr><td><code>steps</code></td><td>Pasos en orden: órdenes (<code>run</code>) o acciones reutilizables (<code>uses</code>)</td><td><code>uses: actions/checkout@v5</code></td></tr>
-<tr><td><code>needs</code></td><td>Trabajo que tiene que terminar bien antes</td><td><code>needs: revision</code></td></tr>
-</table></div>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 172" role="img" aria-label="Anatomía de un workflow" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-workflow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12" y="50" width="122" height="72" rx="6" class="d-amarillo"/><text x="73" y="68" class="t tb" text-anchor="middle" dominant-baseline="middle">Evento</text><text x="73" y="88" class="ts" text-anchor="middle" dominant-baseline="middle">pull_request</text><text x="73" y="104" class="ts" text-anchor="middle" dominant-baseline="middle">push a main</text><rect x="160" y="10" width="382" height="152" rx="8" class="d-grupo"/><text x="172" y="26" class="tt">Trabajo pruebas · ubuntu-latest</text><rect x="176" y="38" width="350" height="24" rx="6" class="d-gris"/><text x="351" y="50" class="t" text-anchor="middle" dominant-baseline="middle">checkout y setup-python</text><rect x="176" y="68" width="350" height="24" rx="6" class="d-gris"/><text x="351" y="80" class="t" text-anchor="middle" dominant-baseline="middle">pip install -r requirements-dev.txt</text><rect x="176" y="98" width="350" height="24" rx="6" class="d-azul"/><text x="351" y="110" class="t" text-anchor="middle" dominant-baseline="middle">ruff check y ruff format --check</text><rect x="176" y="128" width="350" height="24" rx="6" class="d-azul"/><text x="351" y="140" class="t" text-anchor="middle" dominant-baseline="middle">pytest con cobertura mínima del 80 %</text><rect x="570" y="50" width="138" height="72" rx="6" class="d-verde"/><text x="639" y="68" class="t tb" text-anchor="middle" dominant-baseline="middle">Check</text><text x="639" y="88" class="ts" text-anchor="middle" dominant-baseline="middle">verde o rojo en</text><text x="639" y="104" class="ts" text-anchor="middle" dominant-baseline="middle">el pull request</text><path d="M136,86 L158,86" class="flecha" marker-end="url(#fl-workflow)"/><path d="M544,86 L568,86" class="flecha" marker-end="url(#fl-workflow)"/></svg></div><figcaption>Un evento dispara el workflow. El trabajo ejecuta sus pasos en orden en una máquina limpia y publica un check en el pull request.</figcaption></figure>
-<p>Cada trabajo que termina publica un <b>check</b> en el commit y en el pull request, en verde o en rojo. Esos checks son los que el ruleset puede exigir antes de fusionar. Por seguridad, las acciones se usan siempre con una versión fijada (<code>@v5</code>) y nunca se imprimen secretos en los registros.</p>
-
-<h3>2. Las herramientas de calidad del repositorio</h3>
-<p>El repositorio ya trae lo necesario (pestaña Recursos): las pruebas en <code>test_app.py</code>, la configuración del linter en <code>pyproject.toml</code> y las herramientas en <code>requirements-dev.txt</code>.</p>
-<h4>pytest</h4>
-<p><b>pytest</b> busca los ficheros <code>test_*.py</code> y ejecuta sus funciones <code>test_*</code>. Cada prueba sigue el esquema <b>preparar, actuar, comprobar</b>. Flask ofrece un cliente de pruebas que simula peticiones HTTP sin arrancar un servidor:</p>
-<p class="fichero">test_app.py (fragmento)</p>
-<pre><code>@pytest.fixture
-def cliente():
-    app.config["TESTING"] = True
-    return app.test_client()
-
-
-def test_salud(cliente):
-    r = cliente.get("/salud")                  # actuar
-    assert r.status_code == 200                # comprobar
-    assert r.get_json()["estado"] == "ok"
-
-
-@pytest.mark.parametrize("ruta", ["/no-existe", "/citas/extra"])
-def test_rutas_inexistentes(cliente, ruta):
-    assert cliente.get(ruta).status_code == 404</code></pre>
-<ul>
-<li>Una <b>fixture</b> prepara lo que necesitan las pruebas (aquí, el cliente) y se recibe como parámetro.</li>
-<li><code>parametrize</code> ejecuta la misma prueba con varios datos.</li>
-<li>Con <b>pytest-cov</b>, <code>pytest --cov=. --cov-fail-under=80</code> mide la cobertura, muestra las líneas sin probar y falla si no llega al 80 %. Hace el papel de un quality gate sencillo.</li>
-<li>Una buena prueba comprueba también los <b>casos de error</b>: identificadores que no existen, datos mal formados, límites.</li>
-</ul>
-<h4>Ruff</h4>
-<p>Linter y formateador de Python. Las reglas que se activan están en <code>pyproject.toml</code>: errores de sintaxis y estilo (<code>E</code>, <code>W</code>), errores probables (<code>F</code>, <code>B</code>), orden de las importaciones (<code>I</code>) y reglas de seguridad tomadas de Bandit (<code>S</code>). <code>ruff check .</code> busca problemas y <code>ruff format --check .</code> comprueba que el código tiene el formato uniforme.</p>
-
-<h3>3. El workflow de calidad</h3>
-<p class="fichero">.github/workflows/calidad.yml</p>
-<pre><code>name: Calidad
+<thead>
+<tr>
+<th>GitLab CI</th>
+<th>GitHub Actions</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.gitlab-ci.yml</code></td>
+<td><code>.github/workflows/*.yml</code></td>
+</tr>
+<tr>
+<td><code>stages</code> y <code>needs</code></td>
+<td><code>jobs</code> y <code>needs</code></td>
+</tr>
+<tr>
+<td><code>image:</code></td>
+<td><code>runs-on:</code> y <code>actions/setup-node</code></td>
+</tr>
+<tr>
+<td><code>rules:</code></td>
+<td><code>on:</code></td>
+</tr>
+<tr>
+<td>Merge request</td>
+<td>Pull request</td>
+</tr>
+</tbody></table></div>
+<h3>Punto de partida</h3>
+<p>Este flujo ya ejecuta el linter y las pruebas. Guardadlo como <code>.github/workflows/validar.yml</code>:</p>
+<pre class="copiable"><code class="language-yaml">name: Validar cambios
 on:
   pull_request:
+    branches: [main]
   push:
     branches: [main]
-permissions:
-  contents: read
+
 jobs:
-  pruebas:
+  codigo:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
-          cache: pip
-      - name: Instalar dependencias
-        run: pip install -r requirements-dev.txt
-      - name: Linter
-        run: ruff check . --output-format=github
-      - name: Formato
-        run: ruff format --check .
-      - name: Pruebas y cobertura
-        run: pytest --cov=. --cov-report=term-missing --cov-fail-under=80</code></pre>
-<p>Con <code>--output-format=github</code>, los avisos de Ruff aparecen como comentarios en la línea afectada del pull request. En una empresa se añadiría un análisis de SonarQube Cloud con su quality gate (punto 2), que necesita una cuenta propia y un token guardado como secreto.</p>
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+</code></pre>
+<p><code>npm test</code> falla si las pruebas no cubren al menos el 80 % de las líneas de <code>src/app.js</code>.</p>
+<h3>Requisitos</h3>
+<ol>
+<li>El trabajo <code>codigo</code> se ejecuta con Node 22 y con Node 24 a la vez.</li>
+<li>Las dependencias de npm se guardan en caché entre ejecuciones.</li>
+<li>Un trabajo <code>dockerfile</code> revisa el <code>Dockerfile</code> con hadolint.</li>
+<li>Un trabajo <code>imagen</code> construye la imagen, pero solo si <code>codigo</code> y <code>dockerfile</code> han terminado bien.</li>
+<li>La regla de <code>main</code> exige que todos estos trabajos pasen antes de fusionar.</li>
+<li>Cada pull request se abre con esta plantilla, en <code>.github/pull_request_template.md</code>:</li>
+</ol>
+<pre class="copiable"><code class="language-markdown">## Qué cambia
 
-<h3>4. Documentar la validación</h3>
-<p>El criterio pide validar las modificaciones <b>y documentarlas</b>. La documentación de una validación responde a cinco preguntas: qué cambia y por qué, qué comprobaciones se han ejecutado y con qué resultado, qué problemas se han encontrado, cómo se han corregido y quién lo ha revisado. El lugar natural para documentarlo es el propio <b>pull request</b>: queda enlazado al código, a la issue y a las ejecuciones del workflow. Una <b>plantilla de pull request</b> hace que todos los cambios se documenten igual:</p>
-<p class="fichero">.github/pull_request_template.md</p>
-<pre><code>## Qué cambia y por qué
-Issue: #
+## Cómo se ha probado
 
-## Comprobaciones
-| Comprobación | Herramienta | Resultado | Enlace a la ejecución |
-|---|---|---|---|
-| Linter | ruff check | | |
-| Formato | ruff format | | |
-| Pruebas | pytest | | |
-| Cobertura (mínimo 80 %) | pytest-cov | | |
+- [ ] Linter sin errores
+- [ ] Pruebas en verde
+- [ ] Imagen construida
+</code></pre>
+<h3>Chuleta</h3>
+<pre class="copiable"><code class="language-yaml"># Varias versiones a la vez
+strategy:
+  matrix:
+    node: [22, 24]
+# ...y en setup-node:
+node-version: ${{ matrix.node }}
+cache: npm
 
-## Problemas encontrados y cómo se han corregido
+# hadolint
+- uses: hadolint/hadolint-action@v3.1.0
+  with:
+    dockerfile: Dockerfile
 
-## Revisión
-Revisado y aprobado por:</code></pre>
+# Esperar a otros trabajos
+needs: [codigo, dockerfile]
 
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 11. Pruebas automáticas obligatorias en cada pull request</h4>
-<p><b>Para qué</b>: que ningún cambio llegue a <code>main</code> sin pasar el linter, el formato y las pruebas.</p>
-<div class="nota"><p><b>Ticket · Responsable técnica</b></p><p>«La semana pasada se fusionó un cambio que rompía la API y no nos enteramos hasta que llamó el cliente. A partir de hoy, ningún pull request se fusiona si no pasa el linter, el formato y las pruebas con al menos un 80 % de cobertura. Y todos los cambios se documentan igual.»</p></div><p><b>Criterios de aceptación. El ticket se cierra cuando se cumple todo esto:</b></p>
+# Construir la imagen
+- run: docker build -t api-citas:${{ github.sha }} .
+</code></pre>
+<p>Los nombres de los trabajos aparecen en la regla de <code>main</code> después de la primera ejecución (por ejemplo <code>codigo (22)</code>).</p>
+<h3>La prueba de fuego</h3>
+<p>En una rama nueva, haced estos tres cambios y abrid una pull request:</p>
 <ul>
-<li>El workflow <code>calidad.yml</code> (apartado 3) y la plantilla de pull request (apartado 4) están en <code>main</code>. Los propone la persona de desarrollo y los aprueba la de operaciones, porque son ficheros de <code>.github/</code>.</li>
-<li>El ruleset <code>proteger-main</code> exige que el check <code>pruebas</code> esté en verde para fusionar.</li>
-<li>Al abrir un pull request nuevo aparece la plantilla.</li>
+<li>En <code>src/app.js</code>, declarad una variable que no se use.</li>
+<li>En <code>test/app.test.js</code>, cambiad el <code>201</code> esperado por <code>200</code>.</li>
+<li>En el <code>Dockerfile</code>, cambiad la primera línea por <code>FROM node:latest</code>.</li>
 </ul>
-<p>Responded: ¿qué cobertura tiene ahora el código y qué líneas quedan sin probar? Lo encontraréis en el registro del paso de pruebas.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 12. Validación y documentación de una modificación del código</h4>
-<p><b>Para qué</b>: validar un cambio real con las herramientas del pipeline y dejarlo documentado.</p>
-<p>Un compañero empezó la funcionalidad «Consultar una cita por su identificador» antes de irse de vacaciones. Ha dejado el código y las pruebas, pero el pipeline está en rojo y el cliente la quiere para el viernes.</p>
-<p><b>Preparación.</b> La persona de operaciones hace de compañero: crea la issue <i>Consultar una cita por su identificador</i>, crea una rama, añade al final de <code>app.py</code> esta ruta:</p>
-<pre><code>@app.route("/citas/&lt;int:cita_id&gt;")
-def cita(cita_id):
-    total = len(CITAS)
-    for c in CITAS:
-        if c["id"] == cita_id:
-            return jsonify(c)
-    return jsonify(error="cita no encontrada"), 404</code></pre>
-<p>añade al final de <code>test_app.py</code> estas pruebas:</p>
-<pre><code>def test_cita_existente(cliente):
-    r = cliente.get("/citas/1")
-    assert r.status_code == 200
-    assert r.get_json()["paciente"] == "Ana"
-
-
-def test_cita_inexistente(cliente):
-    r = cliente.get("/citas/99")
-    assert r.status_code == 404
-    assert r.get_json()["error"] == "cita no encontrada"</code></pre>
-<p>y abre el pull request con <code>Closes #N</code> en la descripción, donde N es el número de la issue.</p>
-<p><b>Lo que tenéis que conseguir:</b></p>
+<p>Comprobad que la pull request queda bloqueada, mirad en el registro de cada trabajo qué ha fallado y corregidlo hasta que se pueda fusionar.</p>
+<div class="nota"><h3>Ampliación</h3>
+<ol>
+<li>Limitad los permisos del token del flujo a solo lectura del código, con <code>permissions: contents: read</code> al principio del fichero.</li>
+<li>Haced que una ejecución nueva cancele la anterior de la misma rama (<code>concurrency</code>) y poned un tiempo máximo a cada trabajo (<code>timeout-minutes</code>).</li>
+<li>Añadid al <code>README.md</code> la insignia (<em>badge</em>) con el estado del flujo.</li>
+</ol>
+</div><h3>Entrega</h3>
 <ul>
-<li>Habéis averiguado qué paso del pipeline falla y por qué, sin que nadie os lo diga.</li>
-<li>La persona de operaciones lo ha corregido en la misma rama y todos los checks están en verde.</li>
-<li>La plantilla del pull request está rellenada, con los enlaces a la ejecución que falló y a la correcta.</li>
-<li>La persona de desarrollo lo ha revisado y aprobado, se ha fusionado con <i>Squash and merge</i> y la issue se ha cerrado sola.</li>
+<li>Enlace a la pull request con la plantilla rellenada, donde se vea el bloqueo y la corrección.</li>
+<li>Captura de la regla de <code>main</code> con las comprobaciones obligatorias.</li>
+<li>Fichero <code>validar.yml</code> final.</li>
 </ul>
-<p>Responded: ¿qué paso fallaba, qué decía y dónde lo mostraba GitHub? ¿Se podía fusionar mientras estaba en rojo? ¿Por qué?</p>
-<p class="entrega">Entrega en Aules: la respuesta de la actividad 11 y el enlace al pull request de la actividad 12, con la plantilla rellenada y sus respuestas.</p>
-</div>
-</section><section class="panel" role="tabpanel" id="p-p5" aria-labelledby="tab-p5" hidden>
-<p class="meta">Unidad 5 · 5. Seguridad y dependencias · 4 horas</p>
-<h2>Seguridad periódica y validación de dependencias antes de desplegar</h2>
+</section><section class="panel" role="tabpanel" id="p-a5" aria-labelledby="tab-a5" hidden>
+<p class="meta">Unidad 5. Actividad 5</p>
+<h2>Analizar la seguridad del código y vigilar las dependencias</h2>
 <p class="chips"><span class="ce" title="Se han ejecutado comprobaciones de parámetros de seguridad del código, mediante herramientas específicas y de forma periódica.">CE 5f</span><span class="ce" title="Se han validado, con anterioridad al despliegue, las dependencias del código de librerías externas o integraciones, usando herramientas de comprobación para verificar la seguridad y funcionalidad e integración con el resto de los componentes del aplicativo.">CE 5g</span></p>
-<h3>Objetivos del punto</h3>
+<p>La API ya se valida en cada cambio. Ahora falta que se revise su seguridad de forma periódica y que ninguna imagen con vulnerabilidades conocidas pueda pasar a <code>main</code>.</p>
+<h3>1. Análisis periódico del código</h3>
 <ul>
-<li>Identificar qué parámetros de seguridad del código hay que comprobar y por qué de forma periódica.</li>
-<li>Ejecutar las comprobaciones con herramientas específicas: CodeQL, la detección de secretos de GitHub y OpenSSF Scorecard.</li>
-<li>Programar las comprobaciones para que se repitan solas e interpretar sus resultados.</li>
-<li>Identificar los riesgos de las dependencias externas y de la cadena de suministro del software.</li>
-<li>Fijar las versiones de las dependencias para que lo validado sea lo que se despliega.</li>
-<li>Validar las dependencias nuevas en cada pull request.</li>
-<li>Construir la imagen, escanearla y probar su integración antes de publicarla.</li>
-<li>Analizar los ficheros de infraestructura como código para detectar errores de seguridad antes de crear nada en la nube.</li>
+<li>Activad CodeQL en <em>Settings</em> &gt; <em>Code security</em> (o <em>Advanced Security</em>) &gt; <em>Code scanning</em>, con la configuración por defecto.</li>
+<li>Comprobad en su configuración que se ejecuta en cada pull request y una vez por semana.</li>
+<li>Revisad los resultados en la pestaña <em>Security</em>.</li>
 </ul>
-
-<h3>1. Qué se comprueba y por qué de forma periódica</h3>
-<p>En los puntos 3 y 4 configurasteis los <b>parámetros de seguridad</b> del repositorio: quién puede entrar, qué reglas protegen <code>main</code>, qué permisos tienen los workflows, qué comprobaciones pasa cada cambio. En este punto se comprueba que esos parámetros, y el propio código, siguen siendo seguros con el paso del tiempo. Hay dos cosas que comprobar:</p>
-<div class="tabla"><table>
-<tr><th></th><th>El contenido del código</th><th>La configuración de seguridad del repositorio</th></tr>
-<tr><td>Qué se comprueba</td><td>Vulnerabilidades en el código propio y secretos publicados por error</td><td>Reglas de protección, permisos de los workflows, versiones fijadas, política de seguridad, actualización de dependencias</td></tr>
-<tr><td>Por qué cambia sin que nadie toque nada</td><td>Cada día se publican vulnerabilidades nuevas y las herramientas añaden reglas que detectan problemas que antes no veían</td><td>Alguien desactiva una regla «solo un momento», se añade un workflow con más permisos de la cuenta, se abre un acceso y nadie lo cierra</td></tr>
-<tr><td>Herramientas</td><td>CodeQL, secret scanning</td><td>OpenSSF Scorecard</td></tr>
-</table></div>
-<p>El ejemplo clásico de lo primero es <b>Log4Shell</b> (CVE-2021-44228, diciembre de 2021): una vulnerabilidad crítica en Log4j, una librería de registros de Java presente en miles de aplicaciones que llevaban años sin cambiar. Las organizaciones que comprobaban su código de forma periódica supieron en horas qué sistemas estaban afectados. Las demás tardaron semanas.</p>
-
-<h3>2. CodeQL: el código propio</h3>
-<p><b>CodeQL</b> es el motor SAST de GitHub, gratuito para repositorios públicos. Funciona en dos fases:</p>
-<ol>
-<li><b>Extracción</b>: convierte el código en una <b>base de datos</b> que representa su estructura, el flujo de los datos y el flujo de control.</li>
-<li><b>Consultas</b>: ejecuta consultas que buscan patrones de vulnerabilidad. La más importante es el análisis de <b>flujo de datos contaminados</b> (<i>taint tracking</i>): sigue un dato que entra desde el usuario (la <b>fuente</b>, por ejemplo un parámetro de la petición) hasta un punto peligroso (el <b>sumidero</b>, por ejemplo una consulta SQL) sin pasar por ninguna validación.</li>
-</ol>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 90" role="img" aria-label="Flujo contaminado" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-taint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12.0" y="12.0" width="148.5" height="66.0" rx="6" class="d-amarillo"/><text x="86.2" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Fuente</text><text x="86.2" y="54.0" class="ts" text-anchor="middle" dominant-baseline="middle">request.args['dni']</text><rect x="194.5" y="12.0" width="148.5" height="66.0" rx="6" class="d-gris"/><text x="268.8" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Variable</text><text x="268.8" y="54.0" class="ts" text-anchor="middle" dominant-baseline="middle">dni</text><rect x="377.0" y="12.0" width="148.5" height="66.0" rx="6" class="d-naranja"/><text x="451.2" y="30.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Concatenación</text><text x="451.2" y="46.0" class="ts" text-anchor="middle" dominant-baseline="middle">'... WHERE dni = '</text><text x="451.2" y="62.0" class="ts" text-anchor="middle" dominant-baseline="middle">+ dni</text><rect x="559.5" y="12.0" width="148.5" height="66.0" rx="6" class="d-rojo"/><text x="633.8" y="38.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Sumidero</text><text x="633.8" y="54.0" class="ts" text-anchor="middle" dominant-baseline="middle">con.execute(consulta)</text><path d="M162.5,45.0 L192.5,45.0" class="flecha " marker-end="url(#fl-taint)"/><path d="M345.0,45.0 L375.0,45.0" class="flecha " marker-end="url(#fl-taint)"/><path d="M527.5,45.0 L557.5,45.0" class="flecha " marker-end="url(#fl-taint)"/></svg></div><figcaption>Análisis de flujo contaminado de CodeQL: sigue el dato del usuario desde la fuente hasta el sumidero peligroso sin pasar por un saneamiento.</figcaption></figure>
-<p>Se activa con la <b>configuración por defecto</b>, con un clic y sin escribir ningún fichero. A partir de ese momento analiza cada push y cada pull request a <code>main</code> y, además, <b>una vez por semana</b>, aunque nadie haya cambiado el código. Los resultados aparecen en la pestaña <i>Security → Code scanning</i> y como comentarios en la línea afectada de los pull requests.</p>
-
-<h3>3. Detección de secretos</h3>
+<h3>2. Secretos</h3>
 <ul>
-<li><b>Secret scanning</b>: busca en todo el historial del repositorio credenciales de cientos de proveedores (AWS, Azure, Google, Slack, tokens de GitHub...). Se ejecuta de forma continua y, en repositorios públicos, avisa también al proveedor para que revoque la credencial.</li>
-<li><b>Push protection</b>: rechaza el push que contiene una credencial antes de que llegue al repositorio. Prevenir es mejor que detectar: un secreto publicado sigue en el historial aunque se borre en el siguiente commit.</li>
+<li>Activad la protección de secretos al hacer push (<em>Push protection</em>).</li>
+<li>Comprobadlo: cread un token <em>fine-grained</em> sin ningún permiso, pegadlo en un fichero e intentad hacer push. GitHub debe rechazarlo.</li>
+<li>Revocad el token y deshaced el commit (<code>git reset HEAD~1</code>).</li>
 </ul>
-<div class="aviso"><p><b>Si se filtra un secreto</b>: primero se revoca o se cambia en el servicio, después se revisan los registros para ver si alguien lo ha usado y, por último, si se quiere, se limpia del historial. Borrarlo del código no sirve de nada si no se revoca.</p></div>
-
-<h3>4. OpenSSF Scorecard: la configuración de seguridad</h3>
-<p><b>Scorecard</b> es una herramienta libre de la <b>OpenSSF</b> (Open Source Security Foundation, de la Linux Foundation). Lee la configuración del repositorio y sus ficheros, ejecuta una serie de comprobaciones y da a cada una una nota del 0 al 10. Las que no llegan al 10 aparecen como alertas en <i>Security → Code scanning</i>, con su nota y el motivo. Estas son las que tienen que ver con lo que habéis configurado:</p>
-<div class="tabla"><table>
-<tr><th>Comprobación</th><th>Qué verifica</th><th>Dónde lo configurasteis</th></tr>
-<tr><td>Branch-Protection</td><td>Que <code>main</code> está protegida: sin force push ni borrados, con revisiones, con checks obligatorios, sin excepciones para administradores</td><td>Ruleset <code>proteger-main</code> (punto 3)</td></tr>
-<tr><td>Code-Review</td><td>Que los últimos cambios de <code>main</code> los ha revisado otra persona</td><td>Pull requests aprobados (puntos 3 y 4)</td></tr>
-<tr><td>Token-Permissions</td><td>Que los workflows piden permisos de solo lectura y solo dan escritura al trabajo que la necesita</td><td>Clave <code>permissions</code> de los workflows (punto 3)</td></tr>
-<tr><td>Dangerous-Workflow</td><td>Que ningún workflow ejecuta código de terceros con permisos peligrosos</td><td>Workflows de los puntos 3 y 4</td></tr>
-<tr><td>CI-Tests</td><td>Que los cambios pasan pruebas automáticas antes de fusionarse</td><td>Workflow de calidad (punto 4)</td></tr>
-<tr><td>SAST</td><td>Que se analiza el código con una herramienta SAST</td><td>CodeQL (este punto)</td></tr>
-<tr><td>Pinned-Dependencies</td><td>Que las acciones de los workflows y la imagen base están fijadas por hash, no solo por etiqueta</td><td>Workflows y Dockerfile</td></tr>
-<tr><td>Vulnerabilities</td><td>Que las dependencias no tienen vulnerabilidades conocidas sin corregir</td><td><code>requirements.txt</code></td></tr>
-<tr><td>Dependency-Update-Tool</td><td>Que hay una herramienta que propone actualizar las dependencias (Dependabot o Renovate)</td><td>Pendiente: se configura en este punto</td></tr>
-<tr><td>Security-Policy</td><td>Que hay un fichero <code>SECURITY.md</code> que explica cómo comunicar una vulnerabilidad</td><td>Pendiente: se configura en este punto</td></tr>
-</table></div>
-<p>Scorecard está pensado para cualquier proyecto de código abierto, así que hace otras comprobaciones que no aplican a un proyecto de clase, como si hay colaboradores de varias empresas, si se publican versiones firmadas o si el proyecto lleva meses activo. Interpretar los resultados también es saber cuáles no aplican.</p>
-<h4>Dependabot como parámetro de seguridad</h4>
-<p><b>Dependabot</b> tiene dos funciones. Las <b>alertas</b> avisan cuando una dependencia del repositorio tiene una vulnerabilidad conocida, y se activan con un clic. Las <b>actualizaciones de versión</b> abren pull requests periódicos para mantener las dependencias al día, y se configuran en un fichero:</p>
-<p class="fichero">.github/dependabot.yml</p>
-<pre><code>version: 2
+<h3>3. Dependencias</h3>
+<ul>
+<li>Activad <em>Dependabot alerts</em> y <em>Dependabot security updates</em>.</li>
+<li>Por pull request, añadid <code>.github/dependabot.yml</code> para que revise cada semana las dependencias de npm, la imagen base del <code>Dockerfile</code> y las acciones de los flujos:</li>
+</ul>
+<pre class="copiable"><code class="language-yaml">version: 2
 updates:
-  - package-ecosystem: pip              # requirements.txt
-    directory: "/"
+  - package-ecosystem: npm
+    directory: /
     schedule:
       interval: weekly
-  - package-ecosystem: docker           # imagen base del Dockerfile
-    directory: "/"
+  - package-ecosystem: docker
+    directory: /
     schedule:
       interval: weekly
-  - package-ecosystem: github-actions   # versiones de las acciones de los workflows
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: weekly</code></pre>
-
-<h3>5. Programar las comprobaciones</h3>
-<p>CodeQL y la detección de secretos se programan solos al activarlos. Scorecard se ejecuta con un workflow y el evento <code>schedule</code>, que usa la sintaxis de <b>cron</b>, siempre en hora UTC. En invierno, la hora de Valencia es la UTC más una.</p>
-<pre><code>┌───────── minuto (0-59)
-│ ┌─────── hora (0-23)
-│ │ ┌───── día del mes (1-31)
-│ │ │ ┌─── mes (1-12)
-│ │ │ │ ┌─ día de la semana (0-6, 0 = domingo)
-│ │ │ │ │
-30 2 * * 1      → cada lunes a las 02:30 UTC
-0 4 * * *       → todos los días a las 04:00 UTC</code></pre>
-<p>Los workflows programados se ejecutan sobre la rama por defecto, pueden retrasarse unos minutos si GitHub está muy cargado y se desactivan en los repositorios públicos sin actividad durante 60 días.</p>
-<p class="fichero">.github/workflows/scorecard.yml</p>
-<pre><code>name: Scorecard
-on:
-  push:
-    branches: [main]
-  schedule:
-    - cron: "30 2 * * 1"       # cada lunes, aunque nadie haya tocado nada
-  workflow_dispatch:            # y a mano cuando se quiera
-permissions:
-  contents: read                # todo el workflow, solo lectura
-jobs:
-  scorecard:
-    runs-on: ubuntu-latest
-    permissions:                # solo este trabajo, y solo lo que necesita
-      contents: read
-      actions: read
-      checks: read
-      issues: read
-      pull-requests: read
-      security-events: write    # para subir los resultados a la pestaña Security
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - name: Comprobar los parámetros de seguridad
-        uses: ossf/scorecard-action@v2.5.0
-        with:
-          results_file: results.sarif
-          results_format: sarif
-          publish_results: false
-      - name: Subir los resultados
-        uses: github/codeql-action/upload-sarif@v4
-        if: always()
-        with:
-          sarif_file: results.sarif
-          category: scorecard</code></pre>
-<p>Fijaos en que el propio workflow cumple lo que Scorecard comprueba: solo lectura para todo el workflow y escritura solo para el trabajo que la necesita. Comprobad en el Marketplace la versión vigente de las acciones antes de usarlas.</p>
-
-<h3>6. Interpretar los resultados</h3>
-<p>Una comprobación solo sirve si alguien mira el resultado y decide qué hacer. Ante cada alerta hay cuatro respuestas posibles:</p>
-<div class="tabla"><table>
-<tr><th>Decisión</th><th>Cuándo</th><th>Qué se hace</th></tr>
-<tr><td>Corregir</td><td>El problema es real y nos afecta</td><td>Se corrige con un pull request y se comprueba que la alerta se cierra</td></tr>
-<tr><td>Falso positivo</td><td>La herramienta se equivoca</td><td>Se descarta la alerta en GitHub indicando el motivo</td></tr>
-<tr><td>No aplica</td><td>La comprobación no tiene sentido en este proyecto</td><td>Se descarta con el motivo</td></tr>
-<tr><td>Aceptar el riesgo</td><td>Es real, pero corregirlo cuesta más que el riesgo que supone</td><td>Se descarta, se justifica y se revisa más adelante</td></tr>
-</table></div>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 392" role="img" aria-label="Gestión de vulnerabilidades" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-vulns" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><path d="M429.8,53.9 A217.5,150.0 0 0 1 534.3,106.3" class="flecha" marker-end="url(#fl-vulns)"/><path d="M577.5,197.9 A217.5,150.0 0 0 1 537.6,282.6" class="flecha" marker-end="url(#fl-vulns)"/><path d="M424.6,339.2 A217.5,150.0 0 0 1 295.4,339.2" class="flecha" marker-end="url(#fl-vulns)"/><path d="M182.4,282.6 A217.5,150.0 0 0 1 142.5,197.9" class="flecha" marker-end="url(#fl-vulns)"/><path d="M185.7,106.3 A217.5,150.0 0 0 1 290.2,53.9" class="flecha" marker-end="url(#fl-vulns)"/><rect x="285.0" y="20.0" width="150.0" height="52.0" rx="6" class="d-azul"/><text x="360.0" y="39.0" class="t tb" text-anchor="middle" dominant-baseline="middle">Detectar</text><text x="360.0" y="55.0" class="ts" text-anchor="middle" dominant-baseline="middle">análisis periódicos</text><rect x="491.9" y="123.6" width="150.0" height="52.0" rx="6" class="d-amarillo"/><text x="566.9" y="142.6" class="t tb" text-anchor="middle" dominant-baseline="middle">Clasificar</text><text x="566.9" y="158.6" class="ts" text-anchor="middle" dominant-baseline="middle">¿real? ¿nos afecta?</text><rect x="412.8" y="291.4" width="150.0" height="52.0" rx="6" class="d-naranja"/><text x="487.8" y="302.4" class="t tb" text-anchor="middle" dominant-baseline="middle">Priorizar</text><text x="487.8" y="318.4" class="ts" text-anchor="middle" dominant-baseline="middle">gravedad y</text><text x="487.8" y="334.4" class="ts" text-anchor="middle" dominant-baseline="middle">exposición</text><rect x="157.2" y="291.4" width="150.0" height="52.0" rx="6" class="d-rojo"/><text x="232.2" y="310.4" class="t tb" text-anchor="middle" dominant-baseline="middle">Corregir o aceptar</text><text x="232.2" y="326.4" class="ts" text-anchor="middle" dominant-baseline="middle">en plazo</text><rect x="78.1" y="123.6" width="150.0" height="52.0" rx="6" class="d-verde"/><text x="153.1" y="142.6" class="t tb" text-anchor="middle" dominant-baseline="middle">Verificar</text><text x="153.1" y="158.6" class="ts" text-anchor="middle" dominant-baseline="middle">la alerta se cierra</text></svg></div><figcaption>El ciclo de gestión de vulnerabilidades: detectar no sirve de nada si no se clasifica, se prioriza, se corrige y se comprueba.</figcaption></figure>
-
-<div class="pausa"><h4>Ahora: actividades 13, 14 y 15</h4><p>Con lo que hemos visto hasta aquí ya podéis hacerlas. Después seguimos con el apartado 7.</p></div>
-
-<h3>7. El problema de las dependencias</h3>
-<p>Una aplicación tiene muy poco código propio: la mayor parte son <b>dependencias</b>. <code>cita-previa-app</code> declara dos (Flask y Gunicorn), pero al instalarlas se descargan también sus dependencias <b>transitivas</b>, y la imagen de contenedor añade cientos de paquetes del sistema operativo. Todo ese código de terceros se ejecuta con los permisos de nuestra aplicación.</p>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 280" role="img" aria-label="Árbol de dependencias" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-dependencias" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="280.0" y="10.0" width="160.0" height="40.0" rx="6" class="d-morado"/><text x="360.0" y="30.0" class="t" text-anchor="middle" dominant-baseline="middle">cita-previa-app</text><rect x="150.0" y="80.0" width="130.0" height="36.0" rx="6" class="d-azul"/><text x="215.0" y="98.0" class="t" text-anchor="middle" dominant-baseline="middle">flask</text><rect x="560.0" y="80.0" width="130.0" height="36.0" rx="6" class="d-azul"/><text x="625.0" y="98.0" class="t" text-anchor="middle" dominant-baseline="middle">gunicorn</text><rect x="12.0" y="150.0" width="104.0" height="34.0" rx="6" class="d-gris"/><text x="64.0" y="167.0" class="t" text-anchor="middle" dominant-baseline="middle">werkzeug</text><rect x="126.0" y="150.0" width="104.0" height="34.0" rx="6" class="d-gris"/><text x="178.0" y="167.0" class="t" text-anchor="middle" dominant-baseline="middle">jinja2</text><rect x="240.0" y="150.0" width="104.0" height="34.0" rx="6" class="d-gris"/><text x="292.0" y="167.0" class="t" text-anchor="middle" dominant-baseline="middle">itsdangerous</text><rect x="354.0" y="150.0" width="104.0" height="34.0" rx="6" class="d-gris"/><text x="406.0" y="167.0" class="t" text-anchor="middle" dominant-baseline="middle">click</text><rect x="468.0" y="150.0" width="104.0" height="34.0" rx="6" class="d-gris"/><text x="520.0" y="167.0" class="t" text-anchor="middle" dominant-baseline="middle">blinker</text><rect x="594.0" y="150.0" width="110.0" height="34.0" rx="6" class="d-gris"/><text x="649.0" y="167.0" class="t" text-anchor="middle" dominant-baseline="middle">packaging</text><rect x="126.0" y="206.0" width="104.0" height="34.0" rx="6" class="d-gris"/><text x="178.0" y="223.0" class="t" text-anchor="middle" dominant-baseline="middle">markupsafe</text><path d="M360.0,52.0 L360.0,65.0 L215.0,65.0 L215.0,78.0" class="flecha " marker-end="url(#fl-dependencias)"/><path d="M360.0,52.0 L360.0,65.0 L625.0,65.0 L625.0,78.0" class="flecha " marker-end="url(#fl-dependencias)"/><path d="M215.0,118.0 L215.0,133.0 L64.0,133.0 L64.0,148.0" class="flecha " marker-end="url(#fl-dependencias)"/><path d="M215.0,118.0 L215.0,133.0 L178.0,133.0 L178.0,148.0" class="flecha " marker-end="url(#fl-dependencias)"/><path d="M215.0,118.0 L215.0,133.0 L292.0,133.0 L292.0,148.0" class="flecha " marker-end="url(#fl-dependencias)"/><path d="M215.0,118.0 L215.0,133.0 L406.0,133.0 L406.0,148.0" class="flecha " marker-end="url(#fl-dependencias)"/><path d="M215.0,118.0 L215.0,133.0 L520.0,133.0 L520.0,148.0" class="flecha " marker-end="url(#fl-dependencias)"/><path d="M178.0,186.0 L178.0,204.0" class="flecha " marker-end="url(#fl-dependencias)"/><path d="M625.0,118.0 L625.0,133.0 L649.0,133.0 L649.0,148.0" class="flecha " marker-end="url(#fl-dependencias)"/><rect x="14" y="257" width="14" height="14" rx="3" class="d-azul"/><text x="34" y="264" class="ts" dominant-baseline="middle">directas (requirements.txt)</text><rect x="211.79999999999998" y="257" width="14" height="14" rx="3" class="d-gris"/><text x="231.79999999999998" y="264" class="ts" dominant-baseline="middle">transitivas</text></svg></div><figcaption>Declaramos dos dependencias, pero se instalan muchas más: las transitivas. Todas pueden tener vulnerabilidades.</figcaption></figure>
-<h4>Riesgos</h4>
+      interval: weekly
+</code></pre>
 <ul>
-<li><b>Vulnerabilidades conocidas</b> en versiones concretas.</li>
-<li><b>Paquetes maliciosos</b>: publicados con nombres parecidos a otros populares (<i>typosquatting</i>, como <code>reqeusts</code> en lugar de <code>requests</code>) o legítimos cuya cuenta de publicación ha sido robada.</li>
-<li><b>Ataques a la cadena de suministro</b>: introducir código malicioso en un proyecto de confianza. Casos reales: la puerta trasera de <b>xz-utils</b> (2024), preparada durante años y descubierta por casualidad poco antes de llegar a las distribuciones Linux, y el ataque a <b>Trivy</b> de marzo de 2026, que se explica en el apartado 10.</li>
-<li><b>Proyectos abandonados</b> que ya no reciben correcciones.</li>
-<li><b>Cambios incompatibles</b> al actualizar, que rompen la aplicación.</li>
-<li><b>Licencias</b> incompatibles con el uso que se quiere hacer del software.</li>
+<li>Revisad la alerta de <code>lodash</code>: qué vulnerabilidad es y en qué versión se corrige. No fusionéis todavía la pull request que abre Dependabot.</li>
 </ul>
-
-<h3>8. Fijar y actualizar las dependencias</h3>
-<p>El <b>versionado semántico</b> (<code>MAYOR.MENOR.PARCHE</code>) indica el tipo de cambio: el parche corrige errores, la menor añade novedades compatibles y la mayor rompe la compatibilidad. Si se declaran rangos (<code>flask&gt;=3</code>), dos construcciones hechas en días distintos pueden instalar versiones diferentes. Por eso, en lo que se despliega, las versiones se <b>fijan</b>: <code>flask==3.1.3</code> en <code>requirements.txt</code> y <code>python:3.12-slim</code> en el Dockerfile. Para fijar también las transitivas se usan ficheros de bloqueo (<code>poetry.lock</code>, <code>uv.lock</code>, <code>package-lock.json</code>).</p>
-<p>Fijar no significa no actualizar nunca, sino actualizar <b>de forma deliberada y validada</b>. Dependabot, que configurasteis en el apartado 4, abre pull requests con las actualizaciones, y cada una pasa por las comprobaciones de este punto antes de fusionarse.</p>
-
-<h3>9. Validar las dependencias en cada pull request</h3>
-<p>La acción <b>dependency-review</b> compara las dependencias del pull request con las de <code>main</code> y falla si el cambio introduce una versión con vulnerabilidades conocidas. También informa de las licencias. <b>pip-audit</b> revisa además todas las dependencias de Python contra la base de datos de PyPI. Se añade como un segundo trabajo al workflow de calidad:</p>
-<p class="fichero">.github/workflows/calidad.yml (trabajo nuevo)</p>
-<pre><code>  dependencias:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/dependency-review-action@v4
+<h3>4. Analizar la imagen antes de fusionar</h3>
+<p>Añadid al flujo <code>validar.yml</code> un paso al final del trabajo <code>imagen</code> que analice con Trivy la imagen recién construida y haga fallar el trabajo si tiene vulnerabilidades altas o críticas con solución:</p>
+<pre class="copiable"><code class="language-yaml">      - uses: aquasecurity/trivy-action@0.28.0
         with:
-          fail-on-severity: moderate
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - name: pip-audit
-        run: pip install pip-audit &amp;&amp; pip-audit -r requirements.txt</code></pre>
-
-<h3>10. Validar la integración antes de publicar</h3>
-<p>Que cada pieza pase sus pruebas no garantiza que funcionen <b>juntas</b>. Las pruebas unitarias del punto 4 prueban el código con Flask, pero no la imagen tal como se desplegará: con Gunicorn, su usuario, su puerto y su configuración. Las <b>pruebas de integración</b> se hacen contra el contenedor real:</p>
+          image-ref: api-citas:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: 1
+</code></pre>
+<p>La primera ejecución fallará por dos causas. Como cada una por separado sigue haciendo fallar el análisis, arregladlas en la misma pull request:</p>
+<ul>
+<li>La imagen base: cambiad <code>node:16-bullseye</code> por <code>node:22-alpine</code>.</li>
+<li>La librería: actualizad <code>lodash</code> a la versión que propone Dependabot con <code>npm install lodash@VERSION</code> y subid también el <code>package-lock.json</code>.</li>
+</ul>
+<p>Al fusionarla, Dependabot cierra sola su pull request porque ya no hace falta.</p>
+<div class="nota"><h3>Ampliación</h3>
 <ol>
-<li><b>Construir</b> la imagen una sola vez.</li>
-<li><b>Escanearla</b> con Trivy: si tiene vulnerabilidades críticas con corrección disponible, se para.</li>
-<li><b>Arrancarla</b> con la configuración de un entorno y esperar a que su <i>healthcheck</i> diga que está sana.</li>
-<li><b>Probar</b> el contenedor en marcha: responde en <code>/salud</code> con el entorno correcto, devuelve citas, devuelve 404 donde debe y no se ejecuta como root.</li>
-<li>Solo si todo pasa, <b>publicar</b> la imagen en el registro, y solo desde <code>main</code> o desde una etiqueta de versión.</li>
+<li>Haced que Trivy guarde su informe en formato SARIF y subidlo a la pestaña <em>Security</em> con <code>github/codeql-action/upload-sarif</code>, para tener todos los hallazgos en el mismo sitio.</li>
+<li>Escribid un fichero <code>.trivyignore</code> que ignore una vulnerabilidad concreta y justificad en un comentario por qué es aceptable. ¿Quién debería aprobar ese fichero?</li>
+<li>¿Qué diferencia hay entre una alerta de Dependabot y una de CodeQL? Poned un ejemplo de cada una sacado de vuestro repositorio.</li>
 </ol>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 100" role="img" aria-label="Construir, validar y publicar" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-imagen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="21" y="12" width="118" height="76" rx="6" class="d-azul"/><text x="80" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Construir</text><text x="80" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">una sola</text><text x="80" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">vez</text><rect x="161" y="12" width="118" height="76" rx="6" class="d-amarillo"/><text x="220" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Escanear</text><text x="220" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">Trivy:</text><text x="220" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">¿críticas?</text><rect x="301" y="12" width="118" height="76" rx="6" class="d-azul"/><text x="360" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Arrancar</text><text x="360" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">esperar</text><text x="360" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">healthy</text><rect x="441" y="12" width="118" height="76" rx="6" class="d-amarillo"/><text x="500" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Probar</text><text x="500" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">integración</text><text x="500" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">¿todo bien?</text><rect x="581" y="12" width="118" height="76" rx="6" class="d-verde"/><text x="640" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Publicar</text><text x="640" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">solo main o</text><text x="640" y="68" class="ts" text-anchor="middle" dominant-baseline="middle">etiqueta</text><path d="M141,50 L159,50" class="flecha" marker-end="url(#fl-imagen)"/><path d="M281,50 L299,50" class="flecha" marker-end="url(#fl-imagen)"/><path d="M421,50 L439,50" class="flecha" marker-end="url(#fl-imagen)"/><path d="M561,50 L579,50" class="flecha" marker-end="url(#fl-imagen)"/></svg></div><figcaption>El workflow de la imagen: si el escaneo o las pruebas de integración fallan, la imagen no se publica.</figcaption></figure>
-<p>Las <b>integraciones externas</b> (un proveedor de SMS, una pasarela de pago) no se prueban contra el servicio real de producción. Se usan los entornos de pruebas (<i>sandbox</i>) del proveedor o simulaciones con el mismo contrato, y pruebas de contrato que avisan si el proveedor cambia el formato de sus respuestas.</p>
-<p class="fichero">.github/workflows/imagen.yml</p>
-<pre><code>name: Imagen
+</div><h3>Entrega</h3>
+<ul>
+<li>Captura de los resultados de CodeQL y de un push rechazado por contener un secreto.</li>
+<li>Captura de la alerta de <code>lodash</code> y de cómo queda resuelta.</li>
+<li>Captura del trabajo <code>imagen</code> fallando en Trivy y, después, pasando.</li>
+</ul>
+</section><section class="panel" role="tabpanel" id="p-a6" aria-labelledby="tab-a6" hidden>
+<p class="meta">Unidad 5. Actividad 6</p>
+<h2>Publicar la imagen y desplegarla en los entornos de revisión y producción</h2>
+<p class="chips"><span class="ce" title="Se ha habilitado el acceso a los recursos y herramientas para desplegar y/o gestionar los entornos de producción definidos en la arquitectura, definiendo personas usuarias y perfiles que permitan y limiten.">CE 5c</span><span class="ce" title="Se han validado, con anterioridad al despliegue, las dependencias del código de librerías externas o integraciones, usando herramientas de comprobación para verificar la seguridad y funcionalidad e integración con el resto de los componentes del aplicativo.">CE 5g</span></p>
+<p>Cada cambio que llega a <code>main</code> ya está validado y analizado. Falta el último tramo: publicar la imagen en el registro de GitHub (GHCR) y desplegarla sola en revisión y, con aprobación, en producción. Antes de publicar se vuelven a comprobar las dependencias de la imagen, porque entre la pull request y la fusión pueden haber aparecido vulnerabilidades nuevas.</p>
+<h3>1. Publicar la imagen</h3>
+<p>Cread <code>.github/workflows/desplegar.yml</code>:</p>
+<pre class="copiable"><code class="language-yaml">name: Publicar y desplegar
 on:
-  pull_request:
   push:
     branches: [main]
-    tags: ["v*"]
-permissions:
-  contents: read                   # todo el workflow, solo lectura
+
 jobs:
-  construir-probar-publicar:
+  publicar:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: write              # solo este trabajo puede publicar imágenes
+      packages: write
+    outputs:
+      imagen: ${{ steps.nombre.outputs.imagen }}
     steps:
-      - uses: actions/checkout@v5
-      - name: Construir
-        run: docker build -t app:ci .
-      - name: Escanear la imagen
-        uses: aquasecurity/trivy-action@v0.35.0
+      - uses: actions/checkout@v4
+      - id: nombre
+        run: echo &quot;imagen=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA::7}&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+      - run: docker build -t ${{ steps.nombre.outputs.imagen }} .
+      - uses: aquasecurity/trivy-action@0.28.0
         with:
-          image-ref: app:ci
-          severity: CRITICAL
+          image-ref: ${{ steps.nombre.outputs.imagen }}
+          severity: CRITICAL,HIGH
           ignore-unfixed: true
-          exit-code: "1"
-      - name: Arrancar el contenedor
-        run: |
-          docker run -d --name app -p 8000:8000 -e ENTORNO=ci app:ci
-          for i in $(seq 1 30); do
-            if [ "$(docker inspect -f '{{.State.Health.Status}}' app)" = healthy ]; then exit 0; fi
-            sleep 2
-          done
-          docker logs app
-          exit 1
-      - name: Pruebas de integración
-        run: |
-          curl -fsS localhost:8000/salud | jq -e '.entorno == "ci"'
-          curl -fsS localhost:8000/citas | jq -e 'length &gt;= 1'
-          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/no-existe)" = 404
-          test "$(docker exec app whoami)" != root
-      - name: Publicar (solo desde main o desde una etiqueta)
-        if: github.event_name == 'push'
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          IMAGEN=$(echo "ghcr.io/${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
-          docker tag app:ci "$IMAGEN:sha-${GITHUB_SHA::7}"
-          docker push "$IMAGEN:sha-${GITHUB_SHA::7}"
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            docker tag app:ci "$IMAGEN:${GITHUB_REF_NAME#v}"
-            docker push "$IMAGEN:${GITHUB_REF_NAME#v}"
-          fi</code></pre>
-<p>La acción de Trivy que usa este workflow es un buen ejemplo de ataque a la cadena de suministro. En marzo de 2026, unos atacantes con credenciales robadas movieron casi todas las etiquetas de versión de <code>aquasecurity/trivy-action</code> a un código que robaba los secretos de los pipelines que la usaban. Tras el incidente se borraron las etiquetas antiguas y la primera segura es la <code>v0.35.0</code>. Por eso Scorecard pide fijar las acciones por el hash de su commit, que no se puede mover (apartado 4).</p>
-<p>Cada imagen publicada desde <code>main</code> lleva como etiqueta el hash corto del commit (<code>sha-1a2b3c4</code>), y la publicada desde una etiqueta <code>v1.0.0</code> se etiqueta además como <code>1.0.0</code>. Es la imagen que desplegarán las unidades 6 y 7.</p>
-
-<h3>11. El código de la infraestructura también se analiza</h3>
-<p>En las unidades 6 y 7 la infraestructura se escribirá en ficheros de Terraform y se crearán servidores reales en AWS. Esos ficheros son código: viven en el repositorio, pasan por pull requests y pueden tener fallos de seguridad. La diferencia es que un fallo ahí no rompe una ruta de la API, sino que deja un puerto abierto a todo Internet o unos datos accesibles para cualquiera. El <b>análisis de la configuración de la infraestructura como código</b> (<i>IaC scanning</i>) busca esos errores leyendo los ficheros, antes de crear nada y sin necesitar ninguna cuenta en la nube.</p>
-<div class="tabla"><table>
-<tr><th>Error de configuración</th><th>Qué puede pasar</th></tr>
-<tr><td>Grupo de seguridad con SSH (puerto 22) abierto a <code>0.0.0.0/0</code></td><td>En pocos minutos llegan bots que prueban contraseñas y vulnerabilidades conocidas del servicio SSH</td></tr>
-<tr><td>Bucket S3 sin bloqueo del acceso público</td><td>Basta un cambio de permisos para que los datos queden publicados. Es una de las causas más repetidas de filtraciones en la nube</td></tr>
-<tr><td>Disco de la instancia sin cifrar</td><td>Quien consiga una copia del disco o de una instantánea puede leer los datos</td></tr>
-<tr><td>Instancia que admite IMDSv1, el servicio de metadatos sin token</td><td>Un fallo SSRF en la aplicación permite pedir al servidor sus credenciales temporales de AWS. Así se robaron en 2019 los datos de más de 100 millones de clientes de Capital One</td></tr>
-</table></div>
-<p>Las herramientas más usadas son <b>Trivy</b> (<code>trivy config</code>, el mismo Trivy que ya escanea la imagen), <b>Checkov</b> y <b>KICS</b>. SonarQube también incluye reglas para Terraform. Todas traen cientos de comprobaciones para AWS, Azure, Google Cloud y Kubernetes, clasificadas por gravedad, y explican cómo corregir cada una.</p>
-<figure class="diagrama"><div class="lienzo"><svg viewBox="0 0 720 104" role="img" aria-label="Análisis de IaC" xmlns="http://www.w3.org/2000/svg"><defs><marker id="fl-iac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="punta"/></marker></defs><rect x="12" y="14" width="150" height="76" rx="6" class="d-azul"/><text x="87" y="40" class="t tb" text-anchor="middle" dominant-baseline="middle">Ficheros .tf</text><text x="87" y="60" class="ts" text-anchor="middle" dominant-baseline="middle">en el pull request</text><rect x="196" y="14" width="150" height="76" rx="6" class="d-amarillo"/><text x="271" y="40" class="t tb" text-anchor="middle" dominant-baseline="middle">trivy config</text><text x="271" y="60" class="ts" text-anchor="middle" dominant-baseline="middle">lee, no crea nada</text><rect x="380" y="14" width="150" height="76" rx="6" class="d-rojo"/><text x="455" y="32" class="t tb" text-anchor="middle" dominant-baseline="middle">Alertas</text><text x="455" y="52" class="ts" text-anchor="middle" dominant-baseline="middle">corregir o</text><text x="455" y="70" class="ts" text-anchor="middle" dominant-baseline="middle">excepción justificada</text><rect x="564" y="14" width="144" height="76" rx="6" class="d-verde"/><text x="636" y="40" class="t tb" text-anchor="middle" dominant-baseline="middle">terraform apply</text><text x="636" y="60" class="ts" text-anchor="middle" dominant-baseline="middle">solo si pasa</text><path d="M164,52 L194,52" class="flecha" marker-end="url(#fl-iac)"/><path d="M348,52 L378,52" class="flecha" marker-end="url(#fl-iac)"/><path d="M532,52 L562,52" class="flecha" marker-end="url(#fl-iac)"/></svg></div><figcaption>El análisis de la infraestructura como código para los errores de configuración antes de que existan en la nube.</figcaption></figure>
-<p>Se integra como un workflow más, con los mismos disparadores que el resto de comprobaciones de seguridad: cada pull request que toca la infraestructura y una vez por semana, porque Trivy añade comprobaciones nuevas aunque nadie cambie los ficheros.</p>
-<p class="fichero">.github/workflows/iac.yml</p>
-<pre><code>name: Seguridad de la infraestructura
-on:
-  pull_request:
-    paths: ["infra-aws/**"]    # solo si el cambio toca la infraestructura de AWS
-  push:
-    branches: [main]
-  schedule:
-    - cron: "0 3 * * 1"        # cada lunes a las 03:00 UTC
-  workflow_dispatch:
-permissions:
-  contents: read
-jobs:
-  trivy-config:
+          exit-code: 1
+      - run: echo &quot;${{ secrets.GITHUB_TOKEN }}&quot; | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker push ${{ steps.nombre.outputs.imagen }}
+</code></pre>
+<p>Cuando se publique la primera vez, entrad en la página del paquete (<em>Packages</em>) y cambiad su visibilidad a pública para que los servidores puedan descargarla.</p>
+<h3>2. Desplegar en revisión</h3>
+<p>Añadid al mismo fichero:</p>
+<pre class="copiable"><code class="language-yaml">  revision:
+    needs: publicar
     runs-on: ubuntu-latest
+    environment: revision
     steps:
-      - uses: actions/checkout@v5
-      - name: Analizar los ficheros de Terraform
-        uses: aquasecurity/trivy-action@v0.35.0
-        with:
-          scan-type: config
-          scan-ref: infra-aws
-          severity: HIGH,CRITICAL
-          exit-code: "1"</code></pre>
-<p>Cuando una alerta no se va a corregir, se aplican las mismas decisiones del apartado 6 y se deja constancia en el código, nunca bajando la gravedad del workflow. Hay dos formas:</p>
+      - name: Preparar la clave
+        run: |
+          mkdir -p ~/.ssh
+          echo &quot;${{ secrets.SSH_KEY }}&quot; &gt; ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H ${{ vars.HOST }} &gt;&gt; ~/.ssh/known_hosts
+      - name: Desplegar
+        run: |
+          ssh ${{ vars.SSH_USER }}@${{ vars.HOST }} bash -s &lt;&lt;FIN
+          set -e
+          docker pull ${{ needs.publicar.outputs.imagen }}
+          docker rm -f api-citas 2&gt;/dev/null || true
+          docker run -d --name api-citas --restart unless-stopped \
+            --memory 256m -p 80:3000 ${{ needs.publicar.outputs.imagen }}
+          FIN
+      - name: Comprobar
+        run: sleep 5 &amp;&amp; curl --fail http://${{ vars.HOST }}/salud
+</code></pre>
+<h3>3. Desplegar en producción</h3>
+<p>Añadid un trabajo <code>produccion</code> igual que <code>revision</code>, pero con <code>needs: revision</code> y <code>environment: produccion</code>. Producción solo se despliega si revisión ha ido bien y alguien de <code>operaciones</code> lo aprueba.</p>
+<p>Nadie puede aprobar un despliegue que ha lanzado él mismo: la pull request la fusiona B y producción la aprueba A.</p>
+<h3>4. Comprobar el recorrido completo</h3>
+<ol>
+<li>Cambiad el mensaje de <code>/salud</code> para que devuelva también la versión, por ejemplo <code>{&quot;estado&quot;: &quot;ok&quot;, &quot;version&quot;: &quot;1.1.0&quot;}</code>, y ajustad su prueba.</li>
+<li>Abrid la pull request, esperad a que pase la validación y fusionadla.</li>
+<li>Seguid el flujo: publicación, despliegue en revisión, espera de aprobación y despliegue en producción.</li>
+<li>Comprobad con <code>curl http://IP/salud</code> que cada servidor tiene la versión nueva justo cuando toca: revisión antes de aprobar y producción después.</li>
+</ol>
+<div class="nota"><h3>Ampliación</h3>
+<ol>
+<li>Volver atrás: cread un flujo <code>.github/workflows/volver.yml</code> que se lance a mano (<code>workflow_dispatch</code>), reciba como dato la etiqueta de una imagen ya publicada y la despliegue en producción con aprobación. Probadlo con la versión anterior.</li>
+<li>Generad la lista de componentes de la imagen (SBOM) en formato CycloneDX con Trivy y guardadla como artefacto del flujo.</li>
+<li>¿Qué diferencia hay entre desplegar <code>ghcr.io/...:latest</code> y la imagen por la etiqueta de su commit? ¿Cuál es más seguro para producción y por qué?</li>
+</ol>
+</div><h3>Entrega</h3>
 <ul>
-<li>Un comentario <code>#trivy:ignore:&lt;ID&gt;</code> en la línea anterior al bloque afectado. Solo afecta a ese bloque.</li>
-<li>Un fichero <code>.trivyignore</code> en la raíz del repositorio, con una línea por identificador. Afecta a todo el análisis.</li>
+<li>Captura de la ejecución completa del flujo, con la aprobación de producción.</li>
+<li>Captura del paquete publicado en GHCR con sus versiones.</li>
+<li>Captura de <code>curl http://IP/salud</code> en los dos servidores antes y después de aprobar producción.</li>
 </ul>
-<p>El identificador es el que muestra Trivy en cada alerta. En los dos casos, el comentario de encima explica el motivo, quién lo ha aceptado y cuándo se revisará.</p>
-<pre><code># Web pública: el puerto 80 tiene que estar abierto a Internet. Aceptado por operaciones, revisar en junio.
-#trivy:ignore:&lt;ID&gt;
-resource "aws_vpc_security_group_ingress_rule" "http" {</code></pre>
-
-<h3>Actividades</h3>
-<div class="actividad">
-<h4>Actividad 13. Activación de las comprobaciones de seguridad de GitHub</h4>
-<p><b>Para qué</b>: dejar en marcha las comprobaciones periódicas del código que ofrece GitHub.</p>
-<div class="nota"><p><b>Ticket · Seguridad</b></p><p>«Quiero enterarme de las vulnerabilidades antes que los atacantes. También de las que se publiquen dentro de seis meses, aunque para entonces nadie esté tocando el código.»</p></div><p><b>Criterios de aceptación. El ticket se cierra cuando se cumple todo esto:</b></p>
-<ul>
-<li>El gráfico de dependencias y las alertas de Dependabot están activados.</li>
-<li>La detección de secretos y la protección contra el push de secretos están activadas.</li>
-<li>CodeQL está configurado con la configuración por defecto y su primer análisis ha terminado.</li>
-</ul>
-<p>Responded: ¿qué lenguajes ha detectado CodeQL? ¿Cuándo volverá a ejecutarse sin que nadie haga nada?</p><p>Dónde se configura cada cosa y las órdenes de Git y SSH: tabla <a href="#recursos">Chuleta de GitHub y Git</a> de la pestaña Recursos.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 14. Evaluación de la seguridad del repositorio con Scorecard</h4>
-<p><b>Para qué</b>: comprobar con una herramienta independiente los parámetros de seguridad configurados e interpretar sus resultados.</p>
-<div class="nota"><p><b>Ticket · El cliente</b></p><p>«Antes de firmar la segunda fase del proyecto queremos un informe independiente sobre la seguridad de vuestro repositorio, no vuestra palabra.»</p></div><p><b>Criterios de aceptación. El ticket se cierra cuando se cumple todo esto:</b></p>
-<ul>
-<li>El workflow <code>scorecard.yml</code> (apartado 5) está en <code>main</code>. Lo propone la persona de desarrollo y lo aprueba la de operaciones.</li>
-<li>Scorecard se ha ejecutado y sus alertas aparecen en <i>Security → Code scanning</i>, con la herramienta Scorecard. Cada alerta es una comprobación que no tiene la nota máxima.</li>
-</ul>
-<p>El informe es una tabla con una fila por alerta: comprobación, nota, qué dice la alerta, a qué parámetro configurado en la unidad se refiere y vuestra decisión (corregir, falso positivo, no aplica o aceptar el riesgo, apartado 6), justificada en una línea.</p>
-<p>Responded también: ¿qué nota tiene Branch-Protection y qué regla del ruleset os falta para subirla? ¿Por qué baja Code-Review si habéis revisado todos los pull requests? (Pista: pensad en lo que se subió directamente a <code>main</code> en las actividades 5 y 6.)</p>
-</div>
-<div class="actividad">
-<h4>Actividad 15. Corrección de alertas y revisión de seguridad de un pull request</h4>
-<p><b>Para qué</b>: cerrar el ciclo de una comprobación periódica y revisar un cambio con la mirada de seguridad.</p>
-<p><b>Parte A. Cerrar dos alertas del informe.</b> La persona de desarrollo abre un pull request con estos dos ficheros:</p>
-<ul>
-<li><code>.github/dependabot.yml</code>, el del apartado 4.</li>
-<li><code>SECURITY.md</code>, en la raíz, con este contenido (cambiad <code>ORGANIZACION</code> por la vuestra):<pre><code># Política de seguridad
-
-## Comunicar una vulnerabilidad
-No abras una issue pública. Comunica la vulnerabilidad de forma privada en
-https://github.com/ORGANIZACION/cita-previa-app/security/advisories/new
-
-## Qué pasará después
-Responderemos en un plazo de 7 días. Corregiremos las vulnerabilidades críticas
-en 72 horas como máximo y publicaremos la corrección y el aviso a la vez.
-
-## Comprobaciones periódicas
-CodeQL y Scorecard se ejecutan cada semana. Secret scanning y push protection están activos.</code></pre></li>
-</ul>
-<p>Para que el enlace de <code>SECURITY.md</code> funcione, la persona de operaciones activa el aviso privado de vulnerabilidades (<i>Private vulnerability reporting</i>). Tras fusionarlo, Scorecard se vuelve a ejecutar. ¿Qué alertas se han cerrado solas? ¿Ha abierto Dependabot algún pull request?</p>
-<p><b>Parte B. Revisar un pull request.</b> Un compañero que acaba de entrar en la empresa ha programado un buscador de citas por paciente. La persona de operaciones hace de compañero: crea una rama, en <code>app.py</code> añade <code>import sqlite3</code> debajo de <code>import os</code>, cambia <code>from flask import Flask, jsonify</code> por <code>from flask import Flask, jsonify, request</code>, añade al final esta ruta y abre el pull request:</p>
-<pre><code>@app.route("/buscar")
-def buscar():
-    paciente = request.args.get("paciente", "")
-    con = sqlite3.connect(":memory:")
-    consulta = "SELECT * FROM citas WHERE paciente = '" + paciente + "'"
-    return jsonify(con.execute(consulta).fetchall())</code></pre>
-<p>La persona de desarrollo lo revisa como lo haría alguien con experiencia: espera a que terminen los checks, mira qué herramientas han detectado el problema y dónde lo muestra cada una, y deja una revisión con <i>Request changes</i> que explique al compañero, con buenas palabras, qué riesgo tiene su código y cómo arreglarlo. La forma correcta es una <b>consulta parametrizada</b>, en la que el dato del usuario viaja aparte de la consulta y la base de datos nunca lo interpreta como código:</p>
-<pre><code>con.execute("SELECT * FROM citas WHERE paciente = ?", (paciente,))</code></pre>
-<p>Después, cerrad el pull request sin fusionar.</p>
-<p>Responded: ¿qué herramientas han detectado la inyección SQL y dónde lo muestra cada una? ¿Por qué el análisis semanal de CodeQL no sobra si ya analiza cada pull request?</p>
-</div>
-<div class="actividad">
-<h4>Actividad 16. Bloqueo de dependencias vulnerables en los pull request</h4>
-<p><b>Para qué</b>: parar en el pull request las dependencias que traen vulnerabilidades, antes de que lleguen a desplegarse.</p>
-<div class="nota"><p><b>Ticket · Responsable técnica</b></p><p>«Que nadie pueda añadir una librería con vulnerabilidades conocidas sin que el pipeline lo pare.»</p></div><p><b>Criterios de aceptación. El ticket se cierra cuando se cumple todo esto:</b></p>
-<ul>
-<li>El trabajo <code>dependencias</code> (apartado 9) está al final de <code>calidad.yml</code> en <code>main</code>. Lo propone la persona de desarrollo y lo aprueba la de operaciones.</li>
-<li>Un pull request que introduce una dependencia vulnerable queda en rojo.</li>
-</ul>
-<p>Para comprobarlo, la persona de operaciones hace de compañero que copia de un tutorial de 2021: abre un pull request que añade a <code>requirements.txt</code> la línea <code>requests==2.25.0</code>. La persona de desarrollo deja en ese pull request un comentario para el compañero que explique qué checks han fallado, qué vulnerabilidades ha encontrado cada uno y qué versión debería usar. Después, cerradlo sin fusionar.</p>
-<p>Para terminar, comprobad en <i>Actions</i> que Scorecard se ha ejecutado solo el lunes, con el evento <code>schedule</code>. Si Dependabot ha abierto algún pull request desde la actividad 15, abridlo: ¿qué dependencia actualiza? ¿Ha pasado el trabajo <code>dependencias</code>?</p>
-</div>
-<div class="actividad">
-<h4>Actividad 17. Construcción, escaneo, pruebas y publicación de la versión 1.0.0</h4>
-<p><b>Para qué</b>: validar la imagen completa antes de publicarla y aprender de un fallo antes de que llegue a producción.</p>
-<div class="nota"><p><b>Ticket · Responsable técnica</b></p><p>«El cliente quiere la versión 1.0.0 el lunes. Norma de la casa: ninguna imagen se publica sin escanearla y sin probarla tal como se va a desplegar.»</p></div><p><b>Criterios de aceptación. El ticket se cierra cuando se cumple todo esto:</b></p>
-<ul>
-<li>El workflow <code>imagen.yml</code> (apartado 10) está en <code>main</code>. En su pull request se comprueba que la imagen se construye, se escanea y se prueba, pero no se publica.</li>
-<li>En la página de la organización, en <i>Packages</i>, aparece la imagen <code>cita-previa-app</code> con una etiqueta <code>sha-...</code></li>
-<li>Existe la etiqueta de versión <code>v1.0.0</code> en el repositorio y la imagen publicada tiene también la etiqueta <code>1.0.0</code>.</li>
-</ul>
-<p>Si el escaneo falla por una vulnerabilidad crítica de la imagen base, anotad cuál es: el paso está haciendo justo lo que debe. Para seguir, esperad a que se publique una imagen base corregida o, solo en esta práctica, cambiad <code>exit-code</code> a <code>"0"</code> y documentadlo.</p>
-<p><b>Simulacro de incidente.</b> Antes de fusionar, la persona de desarrollo hace lo que haría un compañero con prisas: en el mismo pull request, en la última línea del Dockerfile, cambia <code>0.0.0.0:8000</code> por <code>0.0.0.0:9000</code>. Cuando el pipeline lo pare, escribid un informe de incidencia breve con cuatro apartados:</p>
-<ul>
-<li>Qué ha pasado.</li>
-<li>En qué paso del pipeline se ha detectado y con qué mensaje.</li>
-<li>Por qué las pruebas unitarias del punto 4 no lo detectaron.</li>
-<li>Cómo se ha resuelto.</li>
-</ul>
-<p>Después, deshaced el cambio y continuad hasta cumplir los criterios.</p><p>Dónde se configura cada cosa y las órdenes de Git y SSH: tabla <a href="#recursos">Chuleta de GitHub y Git</a> de la pestaña Recursos.</p>
-<p class="entrega">Entrega en Aules: las respuestas de las actividades 13, 15 y 16, el informe de Scorecard de la actividad 14 con una columna más que indique si la alerta se ha cerrado tras la actividad 15, los enlaces a la revisión de la actividad 15 y al comentario de la actividad 16, el informe de incidencia y el enlace a la imagen 1.0.0 publicada.</p>
-</div>
-<div class="actividad">
-<h4>Actividad 18. Análisis de seguridad de la infraestructura como código</h4>
-<p><b>Para qué</b>: detectar errores de seguridad en la infraestructura de AWS antes de crearla y conseguir que el pipeline no deje entrar otros iguales.</p>
-<div class="nota"><p><b>Ticket · Responsable de seguridad</b></p><p>«Nos han pasado el Terraform con el que un compañero levantaba su servidor de pruebas en AWS. Antes de que nadie lo aplique quiero saber qué riesgos tiene, y que el pipeline pare cualquier fichero de infraestructura con fallos graves.»</p></div>
-<p>Este es el fichero del compañero. Va en <code>infra-aws/main.tf</code>. No hace falta ninguna cuenta de AWS: Trivy solo lo lee.</p>
-<pre><code>terraform {
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~&gt; 6.0"
-    }
-  }
-}
-
-provider "aws" {
-  region = "us-east-1"
-}
-
-data "aws_ami" "ubuntu" {
-  most_recent = true
-  owners      = ["099720109477"] # Canonical
-  filter {
-    name   = "name"
-    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
-  }
-}
-
-resource "aws_security_group" "web" {
-  name = "web-pruebas"
-
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  ingress {
-    from_port   = 80
-    to_port     = 80
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-}
-
-resource "aws_instance" "web" {
-  ami                    = data.aws_ami.ubuntu.id
-  instance_type          = "t3.micro"
-  key_name               = "vockey"
-  vpc_security_group_ids = [aws_security_group.web.id]
-}
-
-resource "aws_s3_bucket" "datos" {
-  bucket = "cita-previa-datos-pruebas"
-}</code></pre>
-<p><b>Criterios de aceptación. El ticket se cierra cuando se cumple todo esto:</b></p>
-<ul>
-<li>El workflow <code>iac.yml</code> (apartado 11) está en <code>main</code>. Lo propone la persona de desarrollo y lo aprueba la de operaciones.</li>
-<li>Un pull request que añade el fichero tal como está queda en rojo por el análisis de Trivy.</li>
-<li>Hay un informe con una fila por alerta: comprobación, gravedad, recurso afectado, riesgo en una frase y decisión (corregir, falso positivo, no aplica o aceptar el riesgo), justificada.</li>
-<li>Ese mismo pull request, corregido, queda en verde y se fusiona. Las alertas aceptadas tienen su excepción con el motivo escrito encima. El SSH solo se permite desde una IP que se pasa como variable, nunca desde <code>0.0.0.0/0</code>.</li>
-</ul>
-<p>Para corregir cada alerta, leed la explicación que da Trivy y la documentación del recurso en el registro de Terraform (tabla <a href="#recursos">Análisis de la infraestructura como código</a> de la pestaña Recursos).</p>
-<p>Responded: ¿qué alerta habría evitado el robo de datos de Capital One? ¿Por qué el puerto 80 abierto a Internet no se corrige, pero el 22 sí? ¿Por qué tiene sentido el análisis semanal si nadie toca <code>infra-aws/</code>?</p>
-<p class="entrega">Entrega en Aules: el enlace al pull request, el informe de alertas y las respuestas.</p>
-</div>
 </section><section class="panel" role="tabpanel" id="p-recursos" aria-labelledby="tab-recursos" hidden>
-<h2>Recursos y glosario</h2>
-<h3>Aplicación de ejemplo <code>cita-previa-app</code></h3>
-<p>Descarga: <a href="assets/ra5/cita-previa-app.zip">cita-previa-app.zip</a>. Es una API mínima en Python con Flask que devuelve citas de prueba. Contiene estos ficheros:</p>
-<div class="tabla"><table>
-<tr><th>Fichero</th><th>Para qué sirve</th></tr>
-<tr><td><code>app.py</code></td><td>La aplicación, con las rutas <code>/salud</code> y <code>/citas</code></td></tr>
-<tr><td><code>test_app.py</code></td><td>Las pruebas automáticas (punto 4)</td></tr>
-<tr><td><code>requirements.txt</code></td><td>Dependencias de la aplicación, con versiones fijadas (punto 5)</td></tr>
-<tr><td><code>requirements-dev.txt</code></td><td>Herramientas de desarrollo: pytest, pytest-cov y Ruff</td></tr>
-<tr><td><code>pyproject.toml</code></td><td>Configuración de Ruff</td></tr>
-<tr><td><code>Dockerfile</code> y <code>.dockerignore</code></td><td>Construcción de la imagen</td></tr>
-<tr><td><code>.gitignore</code> y <code>README.md</code></td><td>Ficheros que Git no debe guardar y descripción del proyecto</td></tr>
-</table></div>
-<p class="fichero">app.py</p>
-<pre><code>import os
-
-from flask import Flask, jsonify
-
-app = Flask(__name__)
-CITAS = [{"id": 1, "paciente": "Ana", "dia": "2027-01-15"}]
-
-
-@app.route("/salud")
-def salud():
-    return jsonify(estado="ok", entorno=os.getenv("ENTORNO", "local"))
-
-
-@app.route("/citas")
-def citas():
-    return jsonify(CITAS)</code></pre>
-<p class="fichero">requirements.txt y requirements-dev.txt</p>
-<pre><code># requirements.txt
-flask==3.1.3
-gunicorn==23.0.0
-
-# requirements-dev.txt
--r requirements.txt
-pytest&gt;=8
-pytest-cov&gt;=5
-ruff==0.16.9</code></pre>
-<p class="fichero">pyproject.toml</p>
-<pre><code>[tool.ruff]
-line-length = 100
-
-[tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "S"]   # errores, pyflakes, avisos, imports, bugbear, seguridad
-
-[tool.ruff.lint.per-file-ignores]
-"test_*.py" = ["S101"]                     # en las pruebas se permite assert</code></pre>
-<p class="fichero">Dockerfile</p>
-<pre><code>FROM python:3.12-slim
-RUN useradd --create-home app
-WORKDIR /home/app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY app.py .
-USER app
-EXPOSE 8000
-HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/salud')"
-CMD ["gunicorn", "-b", "0.0.0.0:8000", "app:app"]</code></pre>
-<p>Para probarla en el portátil sin contenedor: <code>python3 -m venv .venv</code>, <code>. .venv/bin/activate</code>, <code>pip install -r requirements-dev.txt</code> y <code>flask --app app run</code>. Las pruebas se lanzan con <code>pytest</code>.</p>
-
-<h3>Docker, Podman, registro y Compose</h3>
-<div class="tabla"><table><tr><th>Para qué</th><th>Orden</th></tr>
-<tr><td>Construir y ejecutar una imagen</td><td><code>docker build -t &lt;nombre&gt;:&lt;etiqueta&gt; .</code> · <code>docker run -d --name &lt;c&gt; -p &lt;puerto&gt;:8000 &lt;imagen&gt;</code></td></tr>
-<tr><td>Capas de una imagen y su tamaño</td><td><code>docker image history &lt;imagen&gt;</code></td></tr>
-<tr><td>Árbol de procesos con usuario</td><td><code>ps -eo pid,ppid,user,cmd --forest</code> (filtrad con <code>grep</code>)</td></tr>
-<tr><td>Instalar Podman</td><td><code>sudo apt install podman</code></td></tr>
-<tr><td>Pasar una imagen de Docker a Podman</td><td><code>docker save &lt;imagen&gt; | podman load</code></td></tr>
-<tr><td>Ejecutar con Podman</td><td><code>podman run -d --name &lt;c&gt; -p 8001:8000 &lt;imagen&gt;</code> · <code>podman ps</code></td></tr>
-<tr><td>Registro local</td><td><code>docker run -d --name registro -p 5000:5000 registry:2</code></td></tr>
-<tr><td>Etiquetar y publicar en el registro local</td><td><code>docker tag &lt;imagen&gt; localhost:5000/cita-previa-app:1.0.0</code> · <code>docker push localhost:5000/cita-previa-app:1.0.0</code></td></tr>
-<tr><td>Ver el digest</td><td>Lo muestra <code>docker push</code> al acabar · <code>docker image inspect --format '{{index .RepoDigests 0}}' &lt;imagen&gt;</code></td></tr>
-<tr><td>Descargar por etiqueta o por digest</td><td><code>docker pull localhost:5000/cita-previa-app:1.0.0</code> · <code>docker pull localhost:5000/cita-previa-app@sha256:&lt;digest&gt;</code></td></tr>
-<tr><td>Borrar la imagen local para obligar a descargarla</td><td><code>docker image rm &lt;imagen&gt;</code></td></tr>
-<tr><td>Compose: arrancar, ver, parar</td><td><code>docker compose up -d --build</code> · <code>docker compose ps</code> · <code>docker compose down</code> (con <code>-v</code> borra también los volúmenes)</td></tr>
-<tr><td>Compose: esperar a otro servicio</td><td>En el servicio: <code>depends_on: { db: { condition: service_healthy } }</code> y en la base de datos un <code>healthcheck</code> con <code>pg_isready</code></td></tr>
-<tr><td>Redes y volúmenes creados</td><td><code>docker network ls</code> · <code>docker volume ls</code></td></tr>
-</table></div>
-
-<h3>Chuleta de GitHub y Git</h3>
-<p>Las actividades de los puntos 3 a 5 dicen qué hay que conseguir, no dónde se pulsa. Aquí está dónde se configura cada cosa y las órdenes que necesitaréis. GitHub cambia a veces sus menús: si algo no está exactamente donde dice, buscadlo por su nombre.</p>
-<h4>Dónde se configura cada cosa en GitHub</h4>
-<div class="tabla"><table><tr><th>Para qué</th><th>Dónde</th></tr><tr><td>Permisos base de los miembros y creación de repositorios</td><td>Organización → <i>Settings → Member privileges</i> (<i>Base permissions</i> y <i>Repository creation</i>)</td></tr><tr><td>Invitar a una persona</td><td>Organización → <i>People → Invite member</i></td></tr><tr><td>Crear un equipo y añadirle miembros</td><td>Organización → <i>Teams → New team</i></td></tr><tr><td>Dar un rol a un equipo en un repositorio</td><td>Repositorio → <i>Settings → Collaborators and teams → Add teams</i></td></tr><tr><td>Permisos por defecto del <code>GITHUB_TOKEN</code></td><td>Organización → <i>Settings → Actions → General → Workflow permissions</i></td></tr><tr><td>Subir ficheros desde el navegador</td><td>Repositorio → <i>Add file → Upload files</i>. En el selector de ficheros, <code>Ctrl+H</code> muestra los ocultos</td></tr><tr><td>Entornos, sus revisores, ramas, secretos y variables</td><td>Repositorio → <i>Settings → Environments</i>: <i>Required reviewers</i>, <i>Prevent self-review</i>, <i>Allow administrators to bypass configured protection rules</i>, <i>Deployment branches and tags</i>, <i>Environment secrets</i> y <i>Environment variables</i></td></tr><tr><td>Lanzar a mano un workflow</td><td>Repositorio → <i>Actions</i> → el workflow → <i>Run workflow</i></td></tr><tr><td>Claves SSH de tu cuenta</td><td>Tu perfil → <i>Settings → SSH and GPG keys</i></td></tr><tr><td>Tokens de grano fino</td><td>Tu perfil → <i>Settings → Developer settings → Personal access tokens → Fine-grained tokens</i>. La owner los aprueba en Organización → <i>Settings → Personal access tokens → Pending requests</i></td></tr><tr><td>Rulesets de ramas y de etiquetas</td><td>Repositorio → <i>Settings → Rules → Rulesets → New ruleset</i> (<i>New branch ruleset</i> o <i>New tag ruleset</i>). Estado <i>Active</i>, destino <i>Include default branch</i> o <i>Include by pattern</i></td></tr><tr><td>Reglas de un ruleset</td><td><i>Restrict deletions</i> (borrar), <i>Block force pushes</i> (force push), <i>Restrict updates</i> (mover etiquetas), <i>Require a pull request before merging</i> con sus opciones <i>Required approvals</i>, <i>Dismiss stale pull request approvals when new commits are pushed</i>, <i>Require review from Code Owners</i> y <i>Require conversation resolution before merging</i>, y <i>Require status checks to pass</i> (checks obligatorios)</td></tr><tr><td>Revisar un pull request</td><td>Pull request → <i>Files changed → Review changes</i>: <i>Approve</i> o <i>Request changes</i>. Para fusionar con un solo commit: <i>Squash and merge</i></td></tr><tr><td>Dependabot, detección de secretos, CodeQL y aviso privado de vulnerabilidades</td><td>Repositorio → <i>Settings → Advanced Security</i> (en algunas cuentas, <i>Code security</i>): <i>Dependency graph</i>, <i>Dependabot alerts</i>, <i>Secret Protection</i> y <i>Push protection</i>, <i>CodeQL analysis → Set up → Default</i> y <i>Private vulnerability reporting</i></td></tr><tr><td>Resultados de los análisis de seguridad</td><td>Repositorio → <i>Security → Code scanning</i> (se puede filtrar por herramienta) y <i>Security → Dependabot</i></td></tr><tr><td>Imágenes publicadas</td><td>Página de la organización → <i>Packages</i></td></tr></table></div>
-<h4>Órdenes de Git y SSH</h4>
-<div class="tabla"><table><tr><th>Orden</th><th>Para qué sirve</th></tr><tr><td><code>ssh-keygen -t ed25519 -C "&lt;correo&gt;"</code></td><td>Crear un par de claves SSH. Pide una frase de paso</td></tr><tr><td><code>cat ~/.ssh/id_ed25519.pub</code></td><td>Ver la clave pública para copiarla en GitHub</td></tr><tr><td><code>ssh -T git@github.com</code></td><td>Comprobar que GitHub reconoce vuestra clave</td></tr><tr><td>Añadir a <code>~/.ssh/config</code> las líneas <code>Host github.com</code>, <code>Hostname ssh.github.com</code> y <code>Port 443</code></td><td>Usar SSH por el puerto 443 si la red bloquea el 22</td></tr><tr><td><code>git clone git@github.com:&lt;organización&gt;/&lt;repositorio&gt;.git</code></td><td>Clonar un repositorio por SSH</td></tr><tr><td><code>git switch -c &lt;rama&gt;</code> · <code>git switch &lt;rama&gt;</code></td><td>Crear una rama y cambiarse a ella · cambiarse a una rama que ya existe</td></tr><tr><td><code>git add &lt;fichero&gt;</code> · <code>git commit -m "&lt;mensaje&gt;"</code></td><td>Preparar un cambio · guardarlo en un commit</td></tr><tr><td><code>git push origin &lt;rama&gt;</code> · <code>git pull</code></td><td>Subir una rama a GitHub · traer los cambios de GitHub</td></tr><tr><td><code>git push --force origin &lt;rama&gt;</code></td><td>Reescribir la rama de GitHub con la vuestra (force push)</td></tr><tr><td><code>git tag &lt;etiqueta&gt;</code> · <code>git push origin &lt;etiqueta&gt;</code></td><td>Crear una etiqueta en el commit actual · publicarla</td></tr><tr><td><code>git push --delete origin &lt;etiqueta&gt;</code></td><td>Borrar una etiqueta de GitHub</td></tr><tr><td><code>git log --oneline</code></td><td>Ver el historial resumido</td></tr></table></div>
-
-<h3>Lista de comprobación de la unidad</h3>
-<div class="tabla"><table><tr><th>CE</th><th>Qué se comprueba en el repositorio</th><th>Actividades</th></tr>
-<tr><td>5c</td><td>Organización con los equipos desarrollo, operaciones y auditoria y sus roles. <code>GITHUB_TOKEN</code> de solo lectura. Entornos <code>revision</code> y <code>produccion</code> con reglas y secretos propios. <code>ACCESOS.md</code> con la matriz y las pruebas de límites.</td><td>5, 6 y 7</td></tr>
-<tr><td>5d</td><td>Doble factor y clave SSH. Rulesets de <code>main</code> y de etiquetas <code>v*</code> activos. <code>CODEOWNERS</code>. Intentos de saltarse las reglas documentados.</td><td>8, 9 y 10</td></tr>
-<tr><td>5e</td><td>Workflow <code>calidad.yml</code> con linter, formato y pruebas con cobertura mínima. Check obligatorio en el ruleset. Pull request de la nueva ruta documentado con la plantilla.</td><td>11 y 12</td></tr>
-<tr><td>5f</td><td>Secret scanning, push protection, alertas de Dependabot y CodeQL activos. Workflow <code>scorecard.yml</code> con al menos una ejecución programada. Alertas de Scorecard interpretadas y dos parámetros corregidos (<code>SECURITY.md</code> y <code>dependabot.yml</code>). Workflow <code>iac.yml</code> con Trivy sobre <code>infra-aws/</code> y sus alertas corregidas o justificadas.</td><td>13, 14, 15 y 18</td></tr>
-<tr><td>5g</td><td>Revisión de dependencias en los pull request y workflow <code>imagen.yml</code> con la imagen <code>1.0.0</code> publicada solo tras escanearla y probar su integración.</td><td>16 y 17</td></tr></table></div>
-
-<h3>Análisis de la infraestructura como código</h3>
-<div class="tabla"><table><tr><th>Para qué</th><th>Dónde o cómo</th></tr>
-<tr><td>Analizar una carpeta de Terraform en el portátil, si tenéis Trivy instalado</td><td><code>trivy config infra-aws/</code> · solo las graves: <code>trivy config --severity HIGH,CRITICAL infra-aws/</code></td></tr>
-<tr><td>Ver qué recurso de AWS corrige cada alerta y sus opciones</td><td>Registro de Terraform, proveedor <code>hashicorp/aws</code>: <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs">registry.terraform.io</a>. Recursos útiles: <code>aws_vpc_security_group_ingress_rule</code>, <code>aws_vpc_security_group_egress_rule</code>, <code>aws_instance</code> (bloques <code>metadata_options</code> y <code>root_block_device</code>), <code>aws_s3_bucket_public_access_block</code>, <code>aws_s3_bucket_versioning</code></td></tr>
-<tr><td>Excepción en un solo bloque</td><td>Comentario <code>#trivy:ignore:&lt;ID&gt;</code> en la línea anterior al bloque, con el motivo encima</td></tr>
-<tr><td>Excepción para todo el análisis</td><td>Fichero <code>.trivyignore</code> en la raíz, un identificador por línea, con el motivo en un comentario</td></tr>
-<tr><td>Resultados del workflow</td><td>Repositorio → <i>Actions</i> → <i>Seguridad de la infraestructura</i> → el trabajo <code>trivy-config</code></td></tr>
-</table></div>
-
-<h3>Referencias</h3>
-<ul><li>Open Container Initiative: <a href="https://opencontainers.org/">opencontainers.org</a></li>
-<li>Documentación de GitHub Actions: <a href="https://docs.github.com/es/actions">docs.github.com/es/actions</a></li>
-<li>Rulesets: <a href="https://docs.github.com/es/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets">docs.github.com</a></li>
-<li>Entornos de despliegue: <a href="https://docs.github.com/es/actions/deployment/targeting-different-environments">docs.github.com</a></li>
-<li>Code scanning y CodeQL: <a href="https://docs.github.com/es/code-security/code-scanning">docs.github.com</a></li>
-<li>OpenSSF Scorecard: <a href="https://scorecard.dev/">scorecard.dev</a></li>
-<li>Trivy: <a href="https://trivy.dev/">trivy.dev</a></li>
-<li>Errores de configuración que detecta Trivy en Terraform: <a href="https://trivy.dev/latest/docs/scanner/misconfiguration/">trivy.dev</a></li></ul>
-
-<h3>Glosario</h3>
-<div class="tabla"><table><tr><th>Término</th><th>Significado</th></tr>
-<tr><td>OCI</td><td>Open Container Initiative: estándar del formato de las imágenes, de su ejecución y de su distribución.</td></tr>
-<tr><td>Digest</td><td>Hash del contenido de una imagen. A diferencia de la etiqueta, no se puede mover a otra imagen.</td></tr>
-<tr><td>Ruleset</td><td>Conjunto de reglas de GitHub que protege ramas o etiquetas.</td></tr>
-<tr><td>Check</td><td>Resultado en verde o en rojo que un workflow publica en un commit o en un pull request.</td></tr>
-<tr><td>Quality gate</td><td>Condiciones que debe cumplir el código nuevo para poder fusionarse.</td></tr>
-<tr><td>SAST, SCA, DAST</td><td>Análisis del código propio sin ejecutarlo, de las dependencias externas y de la aplicación en ejecución.</td></tr>
-<tr><td>CVE</td><td>Identificador público de una vulnerabilidad conocida.</td></tr>
-<tr><td>Scorecard</td><td>Herramienta de la OpenSSF que puntúa del 0 al 10 los parámetros de seguridad de un repositorio.</td></tr>
-<tr><td>SARIF</td><td>Formato estándar de resultados de análisis que GitHub muestra en la pestaña Security.</td></tr>
-<tr><td>Dependencia transitiva</td><td>Dependencia de una dependencia: no se declara, pero se instala.</td></tr>
-<tr><td>Cadena de suministro</td><td>Todo lo que interviene en construir el software: dependencias, herramientas, acciones y registros.</td></tr>
-</table></div>
+<h2>Recursos</h2>
+<h3>Actividades en PDF</h3><ul><li><a href="planificacion/unidad5/Actividad%201%20Analizar%20un%20proyecto%20con%20herramientas%20de%20calidad%20y%20seguridad.pdf">Actividad 1 Analizar un proyecto con herramientas de calidad y seguridad</a></li><li><a href="planificacion/unidad5/Actividad%202%20Configurar%20el%20acceso%20a%20un%20repositorio%20en%20una%20organizaci%C3%B3n%20de%20GitHub.pdf">Actividad 2 Configurar el acceso a un repositorio en una organización de GitHub</a></li><li><a href="planificacion/unidad5/Actividad%203%20Preparar%20el%20acceso%20a%20los%20entornos%20de%20revisi%C3%B3n%20y%20producci%C3%B3n%20en%20AWS.pdf">Actividad 3 Preparar el acceso a los entornos de revisión y producción en AWS</a></li><li><a href="planificacion/unidad5/Actividad%204%20Validar%20autom%C3%A1ticamente%20cada%20cambio%20de%20la%20API.pdf">Actividad 4 Validar automáticamente cada cambio de la API</a></li><li><a href="planificacion/unidad5/Actividad%205%20Analizar%20la%20seguridad%20del%20c%C3%B3digo%20y%20vigilar%20las%20dependencias.pdf">Actividad 5 Analizar la seguridad del código y vigilar las dependencias</a></li><li><a href="planificacion/unidad5/Actividad%206%20Publicar%20la%20imagen%20y%20desplegarla%20en%20los%20entornos%20de%20revisi%C3%B3n%20y%20producci%C3%B3n.pdf">Actividad 6 Publicar la imagen y desplegarla en los entornos de revisión y producción</a></li></ul><h3>Material de partida</h3><ul><li><a href="planificacion/material-partida/laboratorio-herramientas.zip">laboratorio-herramientas.zip</a>, el proyecto de la actividad 1</li><li>La plantilla del repositorio <code>api-citas</code> la indica el profesor en Aules.</li></ul>
 </section></div></main>
 <script src="assets/pestanas.js?v=7"></script>
 <footer class="pie">Módulo 5165. Metodología DevOps: preparación de entornos de despliegue. Curso de especialización en Despliegue de productos software en contenedores. IES Caminàs, curso 2026-2027.</footer>
