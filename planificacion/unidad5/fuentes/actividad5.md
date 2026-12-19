@@ -1,0 +1,81 @@
+<div class="cabecera"><span>Metodología DevOps: preparación de entornos</span><span>Unidad 5. Repositorios y calidad del código</span></div>
+
+<p class="etiqueta">Actividad 5</p>
+
+# Analizar la seguridad del código y vigilar las dependencias
+
+<p class="criterios">Criterios de evaluación: f, g</p>
+
+La API ya se valida en cada cambio. Ahora falta que se revise su seguridad de forma periódica y que ninguna imagen con vulnerabilidades conocidas pueda pasar a `main`.
+
+## 1. Análisis periódico del código
+
+- Activad CodeQL en *Settings* > *Code security* (o *Advanced Security*) > *Code scanning*, con la configuración por defecto.
+- Comprobad en su configuración que se ejecuta en cada pull request y una vez por semana.
+- Revisad los resultados en la pestaña *Security*.
+
+## 2. Secretos
+
+- Activad la protección de secretos al hacer push (*Push protection*).
+- Comprobadlo: cread un token *fine-grained* sin ningún permiso, pegadlo en un fichero e intentad hacer push. GitHub debe rechazarlo.
+- Revocad el token y deshaced el commit (`git reset HEAD~1`).
+
+## 3. Dependencias
+
+- Activad *Dependabot alerts* y *Dependabot security updates*.
+- Por pull request, añadid `.github/dependabot.yml` para que revise cada semana las dependencias de npm, la imagen base del `Dockerfile` y las acciones de los flujos:
+
+```yaml
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+```
+
+- Revisad la alerta de `lodash`: qué vulnerabilidad es y en qué versión se corrige. No fusionéis todavía la pull request que abre Dependabot.
+
+## 4. Analizar la imagen antes de fusionar
+
+Añadid al flujo `validar.yml` un paso al final del trabajo `imagen` que analice con Trivy la imagen recién construida y haga fallar el trabajo si tiene vulnerabilidades altas o críticas con solución:
+
+```yaml
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: api-citas:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: 1
+```
+
+La primera ejecución fallará por dos causas. Como cada una por separado sigue haciendo fallar el análisis, arregladlas en la misma pull request:
+
+- La imagen base: cambiad `node:16-bullseye` por `node:22-alpine`.
+- La librería: actualizad `lodash` a la versión que propone Dependabot con `npm install lodash@VERSION` y subid también el `package-lock.json`.
+
+Al fusionarla, Dependabot cierra sola su pull request porque ya no hace falta.
+
+<div class="ampliacion">
+
+## Ampliación
+
+1. Haced que Trivy guarde su informe en formato SARIF y subidlo a la pestaña *Security* con `github/codeql-action/upload-sarif`, para tener todos los hallazgos en el mismo sitio.
+2. Escribid un fichero `.trivyignore` que ignore una vulnerabilidad concreta y justificad en un comentario por qué es aceptable. ¿Quién debería aprobar ese fichero?
+3. ¿Qué diferencia hay entre una alerta de Dependabot y una de CodeQL? Poned un ejemplo de cada una sacado de vuestro repositorio.
+
+</div>
+
+## Entrega
+
+- Captura de los resultados de CodeQL y de un push rechazado por contener un secreto.
+- Captura de la alerta de `lodash` y de cómo queda resuelta.
+- Captura del trabajo `imagen` fallando en Trivy y, después, pasando.

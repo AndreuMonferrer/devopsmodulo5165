@@ -1,0 +1,23 @@
+{
+  "name": "api-citas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API de citas previas",
+  "main": "src/servidor.js",
+  "scripts": {
+    "start": "node src/servidor.js",
+    "lint": "eslint .",
+    "test": "node --test --experimental-test-coverage --test-coverage-include=src/app.js --test-coverage-lines=80"
+  },
+  "dependencies": {
+    "lodash": "4.17.15"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

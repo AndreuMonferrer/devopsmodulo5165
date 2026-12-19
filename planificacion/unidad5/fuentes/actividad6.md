@@ -1,0 +1,102 @@
+<div class="cabecera"><span>Metodología DevOps: preparación de entornos</span><span>Unidad 5. Repositorios y calidad del código</span></div>
+
+<p class="etiqueta">Actividad 6</p>
+
+# Publicar la imagen y desplegarla en los entornos de revisión y producción
+
+<p class="criterios">Criterios de evaluación: c, g</p>
+
+Cada cambio que llega a `main` ya está validado y analizado. Falta el último tramo: publicar la imagen en el registro de GitHub (GHCR) y desplegarla sola en revisión y, con aprobación, en producción. Antes de publicar se vuelven a comprobar las dependencias de la imagen, porque entre la pull request y la fusión pueden haber aparecido vulnerabilidades nuevas.
+
+## 1. Publicar la imagen
+
+Cread `.github/workflows/desplegar.yml`:
+
+```yaml
+name: Publicar y desplegar
+on:
+  push:
+    branches: [main]
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      imagen: ${{ steps.nombre.outputs.imagen }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: nombre
+        run: echo "imagen=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - run: docker build -t ${{ steps.nombre.outputs.imagen }} .
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.nombre.outputs.imagen }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: 1
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker push ${{ steps.nombre.outputs.imagen }}
+```
+
+Cuando se publique la primera vez, entrad en la página del paquete (*Packages*) y cambiad su visibilidad a pública para que los servidores puedan descargarla.
+
+## 2. Desplegar en revisión
+
+Añadid al mismo fichero:
+
+```yaml
+  revision:
+    needs: publicar
+    runs-on: ubuntu-latest
+    environment: revision
+    steps:
+      - name: Preparar la clave
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H ${{ vars.HOST }} >> ~/.ssh/known_hosts
+      - name: Desplegar
+        run: |
+          ssh ${{ vars.SSH_USER }}@${{ vars.HOST }} bash -s <<FIN
+          set -e
+          docker pull ${{ needs.publicar.outputs.imagen }}
+          docker rm -f api-citas 2>/dev/null || true
+          docker run -d --name api-citas --restart unless-stopped \
+            --memory 256m -p 80:3000 ${{ needs.publicar.outputs.imagen }}
+          FIN
+      - name: Comprobar
+        run: sleep 5 && curl --fail http://${{ vars.HOST }}/salud
+```
+
+## 3. Desplegar en producción
+
+Añadid un trabajo `produccion` igual que `revision`, pero con `needs: revision` y `environment: produccion`. Producción solo se despliega si revisión ha ido bien y alguien de `operaciones` lo aprueba.
+
+Nadie puede aprobar un despliegue que ha lanzado él mismo: la pull request la fusiona B y producción la aprueba A.
+
+## 4. Comprobar el recorrido completo
+
+1. Cambiad el mensaje de `/salud` para que devuelva también la versión, por ejemplo `{"estado": "ok", "version": "1.1.0"}`, y ajustad su prueba.
+2. Abrid la pull request, esperad a que pase la validación y fusionadla.
+3. Seguid el flujo: publicación, despliegue en revisión, espera de aprobación y despliegue en producción.
+4. Comprobad con `curl http://IP/salud` que cada servidor tiene la versión nueva justo cuando toca: revisión antes de aprobar y producción después.
+
+<div class="ampliacion">
+
+## Ampliación
+
+1. Volver atrás: cread un flujo `.github/workflows/volver.yml` que se lance a mano (`workflow_dispatch`), reciba como dato la etiqueta de una imagen ya publicada y la despliegue en producción con aprobación. Probadlo con la versión anterior.
+2. Generad la lista de componentes de la imagen (SBOM) en formato CycloneDX con Trivy y guardadla como artefacto del flujo.
+3. ¿Qué diferencia hay entre desplegar `ghcr.io/...:latest` y la imagen por la etiqueta de su commit? ¿Cuál es más seguro para producción y por qué?
+
+</div>
+
+## Entrega
+
+- Captura de la ejecución completa del flujo, con la aprobación de producción.
+- Captura del paquete publicado en GHCR con sus versiones.
+- Captura de `curl http://IP/salud` en los dos servidores antes y después de aprobar producción.
