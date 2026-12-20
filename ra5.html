@@ -141,38 +141,55 @@
 </tr>
 </tbody></table></div>
 <p><strong>Puerta de calidad (quality gate).</strong> Son las condiciones mínimas que debe cumplir un cambio para poder fusionarse, por ejemplo ningún error del linter y una cobertura de las pruebas de al menos el 80 %. Si no se cumplen, la integración continua lo bloquea.</p>
-<h4>Seguridad</h4>
+<h4>Seguridad de nuestro código</h4>
 <div class="tabla"><table>
 <thead>
 <tr>
 <th>Tipo</th>
 <th>Qué analiza</th>
-<th>Ejemplos</th>
+<th>Ejemplo</th>
+<th>Herramientas</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>SAST (análisis estático de seguridad)</td>
-<td>Patrones peligrosos en el propio código, como inyecciones o ejecutar órdenes del usuario</td>
+<td>Lee el código sin ejecutarlo y busca patrones peligrosos, como meter lo que escribe el usuario dentro de una orden del sistema</td>
+<td><code>subprocess.run(orden, shell=True)</code></td>
 <td>Semgrep, CodeQL, bandit</td>
 </tr>
 <tr>
 <td>Secretos</td>
-<td>Contraseñas, tokens y claves en el código o en el historial</td>
+<td>Contraseñas, tokens y claves escritas en el código, también en commits antiguos: borrar el fichero no los borra del historial</td>
+<td><code>TOKEN = &quot;ghp_9fK2...&quot;</code></td>
 <td>gitleaks, protección de secretos de GitHub</td>
 </tr>
+</tbody></table></div>
+<h4>Seguridad de lo que usamos</h4>
+<div class="tabla"><table>
+<thead>
 <tr>
+<th>Tipo</th>
+<th>Qué analiza</th>
+<th>Ejemplo</th>
+<th>Herramientas</th>
+</tr>
+</thead>
+<tbody><tr>
 <td>SCA (análisis de componentes)</td>
-<td>Dependencias con fallos ya publicados como CVE (Common Vulnerabilities and Exposures)</td>
+<td>Librerías con vulnerabilidades publicadas como CVE (Common Vulnerabilities and Exposures)</td>
+<td><code>PyYAML==5.3</code>, con una vulnerabilidad crítica corregida en la 5.4</td>
 <td>Dependabot, npm audit, Trivy</td>
 </tr>
 <tr>
 <td>Imagen</td>
-<td>Vulnerabilidades del sistema base y de las librerías de la imagen</td>
+<td>Lo mismo con todo lo que lleva el contenedor, sistema base incluido</td>
+<td><code>FROM python:latest</code>, una base enorme y sin versión fija</td>
 <td>Trivy, Grype</td>
 </tr>
 <tr>
 <td>Configuración</td>
-<td>Errores en el Dockerfile o la infraestructura: usuario root, puertos abiertos, datos públicos</td>
+<td>Ajustes inseguros en el Dockerfile o la infraestructura</td>
+<td><code>EXPOSE 22</code> sin <code>USER</code>: abre SSH y ejecuta como root</td>
 <td>Trivy, Checkov</td>
 </tr>
 </tbody></table></div>
@@ -222,28 +239,34 @@
 <thead>
 <tr>
 <th>Rol</th>
-<th>Qué añade</th>
+<th>Qué permite</th>
+<th>En la actividad</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>Read</td>
 <td>Ver y clonar el código, abrir issues y comentar</td>
+<td><code>externos</code> (el profesor)</td>
 </tr>
 <tr>
 <td>Triage</td>
-<td>Gestionar issues y pull requests sin escribir código</td>
+<td>Además, gestionar issues y pull requests sin escribir código</td>
+<td>No se usa</td>
 </tr>
 <tr>
 <td>Write</td>
-<td>Subir ramas y fusionar pull requests</td>
+<td>Además, subir ramas y fusionar pull requests</td>
+<td><code>desarrollo</code></td>
 </tr>
 <tr>
 <td>Maintain</td>
-<td>Gestionar el repositorio sin tocar lo sensible</td>
+<td>Además, gestionar el repositorio sin tocar los ajustes sensibles</td>
+<td><code>operaciones</code> (el revisor)</td>
 </tr>
 <tr>
 <td>Admin</td>
 <td>Todo, incluidos los ajustes, los secretos y borrar el repositorio</td>
+<td>Vosotros, como propietarios</td>
 </tr>
 </tbody></table></div>
 <p><strong>Mínimo privilegio:</strong> cada equipo recibe el rol más bajo con el que puede hacer su trabajo.</p>
