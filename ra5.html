@@ -7,7 +7,7 @@
 </head><body style="--ra:#9a6a0b">
 <header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="ra1.html">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html">RA3</a><a href="ra4.html">RA4</a><a href="ra5.html" aria-current="page">RA5</a><a href="ra6.html">RA6</a><a href="ra7.html">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
 <h1>Unidad 5. Repositorios de código, calidad y seguridad</h1><p>Controlar quién toca el código, validar cada cambio y llevarlo a los entornos de revisión y producción.</p></div></header>
-<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Actividades de la unidad 5"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-a1" data-panel="a1">1. Herramientas</button><button role="tab" id="tab-a2" data-panel="a2">2. Acceso al código</button><button role="tab" id="tab-a3" data-panel="a3">3. Entornos en AWS</button><button role="tab" id="tab-a4" data-panel="a4">4. Validar cambios</button><button role="tab" id="tab-a5" data-panel="a5">5. Seguridad y dependencias</button><button role="tab" id="tab-a6" data-panel="a6">6. Publicar y desplegar</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
+<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Actividades de la unidad 5"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-teoria" data-panel="teoria">Teoría</button><button role="tab" id="tab-a1" data-panel="a1">1. Herramientas</button><button role="tab" id="tab-a2" data-panel="a2">2. Acceso al código</button><button role="tab" id="tab-a3" data-panel="a3">3. Entornos en AWS</button><button role="tab" id="tab-a4" data-panel="a4">4. Validar cambios</button><button role="tab" id="tab-a5" data-panel="a5">5. Seguridad y dependencias</button><button role="tab" id="tab-a6" data-panel="a6">6. Publicar y desplegar</button><button role="tab" id="tab-recursos" data-panel="recursos">Recursos</button></div></nav>
 <main class="con-indice"><details class="indice" id="indice" open><summary>Índice</summary><ol></ol></details><div class="contenido"><section class="panel" role="tabpanel" id="p-presentacion" aria-labelledby="tab-presentacion" hidden>
 <p class="meta">Unidad 5 de 7, 6 actividades</p>
 <h2>Resultado de aprendizaje 5</h2>
@@ -19,6 +19,188 @@
 <div class="tabla"><table><tr><th>Nº</th><th>Actividad</th><th>CE</th></tr><tr><td><a href="#a1">1</a></td><td>Analizar un proyecto con herramientas de calidad y seguridad</td><td>a, b</td></tr><tr><td><a href="#a2">2</a></td><td>Configurar el acceso a un repositorio en una organización de GitHub</td><td>d</td></tr><tr><td><a href="#a3">3</a></td><td>Preparar el acceso a los entornos de revisión y producción en AWS</td><td>c</td></tr><tr><td><a href="#a4">4</a></td><td>Validar automáticamente cada cambio de la API</td><td>e</td></tr><tr><td><a href="#a5">5</a></td><td>Analizar la seguridad del código y vigilar las dependencias</td><td>f, g</td></tr><tr><td><a href="#a6">6</a></td><td>Publicar la imagen y desplegarla en los entornos de revisión y producción</td><td>c, g</td></tr></table></div>
 <h3>Evaluación</h3>
 <p>La unidad pesa un <b>20 %</b> de la nota del módulo: <b>60 %</b> examen práctico, conjunto con la unidad 6, y <b>40 %</b> actividades.</p>
+</section><section class="panel" role="tabpanel" id="p-teoria" aria-labelledby="tab-teoria" hidden>
+<p class="meta">Unidad 5. Teoría</p>
+<h2>Herramientas del despliegue en contenedores</h2>
+<p class="chips"><span class="ce">CE 5a</span><span class="ce">CE 5b</span></p>
+<h3>1. La cadena del despliegue</h3>
+<p>Un cambio de código pasa por varias herramientas antes de llegar a producción. Cada una hace un trabajo concreto y entrega su resultado a la siguiente.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Eslabón</th>
+<th>Qué entrega</th>
+<th>Herramientas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repositorio</td>
+<td>El código y su historial</td>
+<td>GitHub, GitLab, Forgejo</td>
+</tr>
+<tr>
+<td>Integración continua</td>
+<td>Cada cambio comprobado</td>
+<td>GitHub Actions, GitLab CI, Jenkins</td>
+</tr>
+<tr>
+<td>Registro de imágenes</td>
+<td>La imagen publicada</td>
+<td>Docker Hub, GHCR, Amazon ECR</td>
+</tr>
+<tr>
+<td>Entornos</td>
+<td>Servidores creados y configurados</td>
+<td>Terraform, Ansible</td>
+</tr>
+<tr>
+<td>Orquestación</td>
+<td>Contenedores en marcha</td>
+<td>Kubernetes, Amazon ECS, Docker</td>
+</tr>
+<tr>
+<td>Monitorización</td>
+<td>Métricas y alertas</td>
+<td>Prometheus, Grafana</td>
+</tr>
+</tbody></table></div>
+<p>Lo que muestra la monitorización vuelve al repositorio en forma de nuevos cambios.</p>
+<h4>Repositorio e integración continua</h4>
+<p><strong>Repositorio (forja).</strong> Guarda el código con todo su historial y controla quién lo cambia: ramas, pull requests (peticiones para fusionar un cambio), permisos por equipos y reglas de protección de las ramas.</p>
+<p><strong>Integración continua.</strong> Comprueba cada cambio de forma automática. Un evento (push o pull request) lanza un flujo definido en un fichero YAML del repositorio. Un runner ejecuta sus trabajos. Si pasan, el cambio se puede fusionar. Si fallan, se bloquea.</p>
+<h4>La imagen y el registro</h4>
+<p>Lo que viaja hasta producción no es el código, sino una imagen de contenedor: <code>Dockerfile</code> → <code>docker build</code> → imagen → <code>docker push</code> → registro → <code>docker pull</code> → servidor.</p>
+<ul>
+<li><strong>Imagen:</strong> la aplicación con todo lo que necesita para ejecutarse. Se construye una vez y se comporta igual en cualquier servidor.</li>
+<li><strong>Etiqueta:</strong> la versión de la imagen. Mejor la del commit (<code>a1b2c3d</code>) que <code>latest</code>, que cambia sin avisar.</li>
+<li><strong>Registro:</strong> el almacén de imágenes. Público o privado, decide quién puede descargarlas. GHCR es el de GitHub (GitHub Container Registry) y ECR el de Amazon (Elastic Container Registry).</li>
+</ul>
+<h4>Crear y configurar los entornos</h4>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Terraform</th>
+<th>Ansible</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Qué es</td>
+<td>Infraestructura como código</td>
+<td>Gestión de la configuración</td>
+</tr>
+<tr>
+<td>Qué hace</td>
+<td>Crea servidores, redes y cortafuegos</td>
+<td>Configura lo que va dentro de cada servidor: paquetes, usuarios, Docker</td>
+</tr>
+<tr>
+<td>Cómo</td>
+<td>Se describe lo que tiene que existir. <code>plan</code> enseña los cambios antes y <code>apply</code> los aplica</td>
+<td>Entra por SSH sin instalar nada en el servidor. Ejecutarlo dos veces deja el mismo resultado (idempotente)</td>
+</tr>
+<tr>
+<td>Alternativas</td>
+<td>OpenTofu, CloudFormation</td>
+<td>Chef, Puppet</td>
+</tr>
+</tbody></table></div>
+<h4>Ejecutar y vigilar</h4>
+<p><strong>Orquestación.</strong> Arranca los contenedores donde hay sitio, los reinicia si se caen, reparte el tráfico y añade más cuando hace falta. Kubernetes y Amazon ECS. En un solo servidor basta Docker con su política de reinicio o Docker Compose.</p>
+<p><strong>Monitorización.</strong> Contenedores → exportadores → Prometheus (recoge las métricas cada pocos segundos) → Grafana (paneles y alertas).</p>
+<h3>2. Herramientas de calidad y seguridad</h3>
+<h4>Calidad</h4>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Qué hace</th>
+<th>Ejemplos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linter</td>
+<td>Revisa el estilo y los errores típicos sin ejecutar el código</td>
+<td>ESLint, ruff, hadolint</td>
+</tr>
+<tr>
+<td>Pruebas</td>
+<td>Ejecutan el código y comprueban que hace lo que debe. La cobertura dice qué parte del código recorren</td>
+<td>Jest, ejecutor de pruebas de Node, pytest</td>
+</tr>
+<tr>
+<td>Análisis de calidad</td>
+<td>Mide la complejidad, el código duplicado y su evolución</td>
+<td>SonarQube, SonarCloud</td>
+</tr>
+</tbody></table></div>
+<h4>Seguridad</h4>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Qué analiza</th>
+<th>Ejemplos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SAST (análisis estático de seguridad)</td>
+<td>Patrones peligrosos en el propio código, como inyecciones o ejecutar órdenes del usuario</td>
+<td>Semgrep, CodeQL, bandit</td>
+</tr>
+<tr>
+<td>Secretos</td>
+<td>Contraseñas, tokens y claves en el código o en el historial</td>
+<td>gitleaks, protección de secretos de GitHub</td>
+</tr>
+<tr>
+<td>SCA (análisis de componentes)</td>
+<td>Dependencias con vulnerabilidades ya publicadas (CVE)</td>
+<td>Dependabot, npm audit, Trivy</td>
+</tr>
+<tr>
+<td>Imagen</td>
+<td>Vulnerabilidades del sistema base y de las librerías de la imagen</td>
+<td>Trivy, Grype</td>
+</tr>
+<tr>
+<td>Configuración</td>
+<td>Errores en el Dockerfile o la infraestructura: usuario root, puertos abiertos, datos públicos</td>
+<td>Trivy, Checkov</td>
+</tr>
+</tbody></table></div>
+<h4>Cuándo actúa cada una</h4>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Momento</th>
+<th>Cuándo</th>
+<th>Qué se pasa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>En el portátil</td>
+<td>Antes del commit</td>
+<td>Linter y secretos, con hooks</td>
+</tr>
+<tr>
+<td>En la pull request</td>
+<td>Antes de aceptar el cambio</td>
+<td>Linter, pruebas, SAST y dependencias nuevas</td>
+</tr>
+<tr>
+<td>Programado</td>
+<td>Cada semana o cada noche</td>
+<td>SAST completo y avisos de dependencias</td>
+</tr>
+<tr>
+<td>Antes de publicar</td>
+<td>Antes de subir la imagen</td>
+<td>Escaneo de la imagen</td>
+</tr>
+</tbody></table></div>
+<p><strong>Bloquea:</strong> pruebas que fallan, un secreto, una vulnerabilidad crítica que ya tiene solución.
+<strong>Solo avisa:</strong> detalles de estilo, hallazgos dudosos (falsos positivos), vulnerabilidades sin solución todavía.</p>
 </section><section class="panel" role="tabpanel" id="p-a1" aria-labelledby="tab-a1" hidden>
 <p class="meta">Unidad 5. Actividad 1</p>
 <h2>Analizar un proyecto con herramientas de calidad y seguridad</h2>
