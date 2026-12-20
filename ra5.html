@@ -66,15 +66,20 @@
 </tbody></table></div>
 <p>Lo que muestra la monitorización vuelve al repositorio en forma de nuevos cambios.</p>
 <h4>Repositorio e integración continua</h4>
-<p><strong>Repositorio (forja).</strong> Guarda el código con todo su historial y controla quién lo cambia: ramas, pull requests (peticiones para fusionar un cambio), permisos por equipos y reglas de protección de las ramas.</p>
+<p><strong>Repositorio (forja).</strong> Guarda el código con su historial y controla quién lo cambia.</p>
+<ul>
+<li><strong>Ramas y pull requests:</strong> cada cambio se hace en una rama y se propone con una pull request, una petición para fusionarlo con main que el equipo revisa antes de aceptar.</li>
+<li><strong>Permisos y protección:</strong> cada equipo tiene sus permisos, y las reglas de la rama main impiden subir sin revisión ni sin que pasen las comprobaciones.</li>
+</ul>
 <p><strong>Integración continua.</strong> Comprueba cada cambio de forma automática. Un evento (push o pull request) lanza un flujo definido en un fichero YAML del repositorio. Un runner ejecuta sus trabajos. Si pasan, el cambio se puede fusionar. Si fallan, se bloquea.</p>
 <h4>La imagen y el registro</h4>
 <p>Lo que viaja hasta producción no es el código, sino una imagen de contenedor: <code>Dockerfile</code> → <code>docker build</code> → imagen → <code>docker push</code> → registro → <code>docker pull</code> → servidor.</p>
 <ul>
 <li><strong>Imagen:</strong> la aplicación con todo lo que necesita para ejecutarse. Se construye una vez y se comporta igual en cualquier servidor.</li>
-<li><strong>Etiqueta:</strong> la versión de la imagen. Mejor la del commit (<code>a1b2c3d</code>) que <code>latest</code>, que cambia sin avisar.</li>
-<li><strong>Registro:</strong> el almacén de imágenes. Público o privado, decide quién puede descargarlas. GHCR es el de GitHub (GitHub Container Registry) y ECR el de Amazon (Elastic Container Registry).</li>
+<li><strong>Registro:</strong> el almacén de imágenes, público o privado. GHCR (GitHub Container Registry) es el de GitHub y ECR (Elastic Container Registry) el de Amazon.</li>
+<li><strong>Etiqueta:</strong> la versión. Mejor el commit que <code>latest</code>, que cambia sin avisar y no permite saber qué hay desplegado.</li>
 </ul>
+<p>El nombre completo de una imagen dice dónde está y qué versión es: <code>ghcr.io/usuario/api-citas:a1b2c3d</code> → registro / propietario / nombre : etiqueta.</p>
 <h4>Crear y configurar los entornos</h4>
 <div class="tabla"><table>
 <thead>
@@ -106,8 +111,9 @@
 </tr>
 </tbody></table></div>
 <h4>Ejecutar y vigilar</h4>
-<p><strong>Orquestación.</strong> Arranca los contenedores donde hay sitio, los reinicia si se caen, reparte el tráfico y añade más cuando hace falta. Kubernetes y Amazon ECS. En un solo servidor basta Docker con su política de reinicio o Docker Compose.</p>
-<p><strong>Monitorización.</strong> Contenedores → exportadores → Prometheus (recoge las métricas cada pocos segundos) → Grafana (paneles y alertas).</p>
+<p><strong>Orquestación.</strong> Arranca los contenedores donde hay sitio, los reinicia si se caen, reparte el tráfico entre ellos y añade más cuando sube la carga. Ejemplos: Kubernetes y Amazon ECS. En un solo servidor no hace falta: basta Docker con su política de reinicio o Docker Compose.</p>
+<p><strong>Monitorización.</strong> Mide cómo está el sistema (CPU, memoria, peticiones, errores) y avisa antes de que el problema lo note el usuario. Los exportadores sacan las métricas de cada contenedor, Prometheus las recoge cada pocos segundos y Grafana las muestra en paneles y lanza las alertas.</p>
+<p>Contenedores → exportadores → Prometheus → Grafana → alerta.</p>
 <h3>2. Herramientas de calidad y seguridad</h3>
 <h4>Calidad</h4>
 <div class="tabla"><table>
@@ -120,8 +126,8 @@
 </thead>
 <tbody><tr>
 <td>Linter</td>
-<td>Revisa el estilo y los errores típicos sin ejecutar el código</td>
-<td>ESLint, ruff, hadolint</td>
+<td>Revisa el estilo y los errores típicos sin ejecutar el código. Hay uno para cada lenguaje</td>
+<td>ESLint (JavaScript), ruff (Python), hadolint (Dockerfile)</td>
 </tr>
 <tr>
 <td>Pruebas</td>
@@ -134,6 +140,7 @@
 <td>SonarQube, SonarCloud</td>
 </tr>
 </tbody></table></div>
+<p><strong>Puerta de calidad (quality gate).</strong> Son las condiciones mínimas que debe cumplir un cambio para poder fusionarse, por ejemplo ningún error del linter y una cobertura de las pruebas de al menos el 80 %. Si no se cumplen, la integración continua lo bloquea.</p>
 <h4>Seguridad</h4>
 <div class="tabla"><table>
 <thead>
@@ -155,7 +162,7 @@
 </tr>
 <tr>
 <td>SCA (análisis de componentes)</td>
-<td>Dependencias con vulnerabilidades ya publicadas (CVE)</td>
+<td>Dependencias con fallos ya publicados como CVE (Common Vulnerabilities and Exposures)</td>
 <td>Dependabot, npm audit, Trivy</td>
 </tr>
 <tr>
@@ -181,7 +188,7 @@
 <tbody><tr>
 <td>En el portátil</td>
 <td>Antes del commit</td>
-<td>Linter y secretos, con hooks</td>
+<td>Linter y secretos, con hooks de Git</td>
 </tr>
 <tr>
 <td>En la pull request</td>
@@ -199,8 +206,8 @@
 <td>Escaneo de la imagen</td>
 </tr>
 </tbody></table></div>
-<p><strong>Bloquea:</strong> pruebas que fallan, un secreto, una vulnerabilidad crítica que ya tiene solución.
-<strong>Solo avisa:</strong> detalles de estilo, hallazgos dudosos (falsos positivos), vulnerabilidades sin solución todavía.</p>
+<p><strong>Bloquea el cambio:</strong> pruebas que fallan, un secreto en el código o una vulnerabilidad crítica que ya tiene solución.</p>
+<p><strong>Solo avisa:</strong> detalles de estilo, hallazgos dudosos que pueden ser falsos positivos y vulnerabilidades que aún no tienen solución.</p>
 </section><section class="panel" role="tabpanel" id="p-a1" aria-labelledby="tab-a1" hidden>
 <p class="meta">Unidad 5. Actividad 1</p>
 <h2>Analizar un proyecto con herramientas de calidad y seguridad</h2>
