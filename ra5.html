@@ -368,11 +368,11 @@ docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.13-slim
 <p class="meta">Unidad 5. Actividad 2</p>
 <h2>Configurar el acceso a un repositorio en una organización de GitHub</h2>
 <p class="chips"><span class="ce" title="Se ha configurado el acceso a un código fuente para ser gestionado a través de herramientas, identificando los parámetros de seguridad y políticas de acceso, a través de las personas usuarias y/o grupos asignados.">CE 5d</span></p>
-<p>En una empresa los permisos no se dan persona a persona en cada repositorio: se dan a equipos dentro de una organización, y las reglas se aplican igual para todos. En esta actividad montáis esa estructura sobre la API <code>api-citas</code>, con dos personas: <strong>A</strong> (quien crea la organización) y <strong>B</strong> (su compañero).</p>
+<p>En una empresa los permisos no se dan persona a persona en cada repositorio: se dan a equipos dentro de una organización, y las reglas se aplican igual para todos. En esta actividad cada uno monta esa estructura sobre la API <code>api-citas</code> en su propia organización. Necesitáis la cuenta de un compañero de clase que hace de revisor: forma parte del equipo <code>operaciones</code>, aprueba vuestros cambios delicados y con su cuenta comprobáis las restricciones, porque nadie puede probar sus propios límites. Vosotros hacéis lo mismo en su organización.</p>
 <h3>Requisitos</h3>
 <p><strong>Organización</strong></p>
 <ul>
-<li>A crea una organización gratuita con un nombre en minúsculas, por ejemplo <code>citas-garcia-lopez</code>, e invita a B y al profesor.</li>
+<li>Cread una organización gratuita con un nombre en minúsculas, por ejemplo <code>citas-garcia</code>, e invitad a vuestro compañero revisor y al profesor. Como propietarios de la organización, vosotros tenéis todos los permisos (Admin).</li>
 <li>Permiso base de los miembros: ninguno (<em>No permission</em>).</li>
 <li>Verificación en dos pasos obligatoria para todos los miembros.</li>
 </ul>
@@ -387,12 +387,12 @@ docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.13-slim
 </thead>
 <tbody><tr>
 <td><code>desarrollo</code></td>
-<td>B</td>
+<td>Vosotros</td>
 <td>Write</td>
 </tr>
 <tr>
 <td><code>operaciones</code></td>
-<td>A</td>
+<td>Vuestro compañero revisor</td>
 <td>Maintain</td>
 </tr>
 <tr>
@@ -408,33 +408,33 @@ docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.13-slim
 <p><strong>Reglas (rulesets), sin nadie en la lista de excepciones salvo donde se indica</strong></p>
 <ul>
 <li>Rama <code>main</code>: solo se cambia por pull request, con una aprobación como mínimo y la revisión obligatoria de los propietarios del código. No se puede borrar ni forzar (<em>force push</em>).</li>
-<li>Etiquetas <code>v*</code>: solo pueden crearlas quienes tengan el rol Maintain (ponedlo en la lista de excepciones).</li>
+<li>Etiquetas <code>v*</code>: solo pueden crearlas los administradores del repositorio (poned el rol <em>Repository admin</em> en la lista de excepciones).</li>
 </ul>
 <p><strong>Propietarios del código</strong></p>
 <p>Fichero <code>.github/CODEOWNERS</code>, que también entra por pull request:</p>
 <pre class="copiable"><code class="language-text">/Dockerfile  @nombre-organizacion/operaciones
 /.github/    @nombre-organizacion/operaciones
 </code></pre>
-<p>Como <code>operaciones</code> solo tiene a A, a partir de aquí los cambios del <code>Dockerfile</code> y de <code>.github</code> los propone B y los aprueba A.</p>
+<p>A partir de aquí, los cambios del <code>Dockerfile</code> y de <code>.github</code> los proponéis vosotros y los aprueba vuestro compañero.</p>
 <p><strong>Token con permisos mínimos</strong></p>
 <ul>
-<li>B crea un token <em>fine-grained</em> que solo da acceso a <code>api-citas</code>, con permiso de solo lectura sobre el contenido y caducidad de 7 días.</li>
-<li>A aprueba la solicitud del token en la configuración de la organización (<em>Personal access tokens</em>).</li>
+<li>Vuestro compañero crea un token <em>fine-grained</em> que solo da acceso a <code>api-citas</code>, con permiso de solo lectura sobre el contenido y caducidad de 7 días.</li>
+<li>Vosotros aprobáis la solicitud del token en la configuración de la organización (<em>Personal access tokens</em>).</li>
 </ul>
 <h3>Comprobaciones</h3>
-<p>Con la cuenta de B, intentad cada una de estas acciones y anotad qué pasa:</p>
+<p>Intentad cada una de estas acciones y anotad qué pasa:</p>
 <ol>
-<li>Hacer push directamente a <code>main</code>.</li>
-<li>Fusionar una pull request suya sin aprobación.</li>
-<li>Fusionar una pull request que cambia el <code>Dockerfile</code> antes de que la apruebe el equipo <code>operaciones</code>.</li>
-<li>Crear la etiqueta <code>v1.0.0</code>.</li>
-<li>Clonar el repositorio con el token y luego hacer push con él.</li>
+<li>Con la cuenta de vuestro compañero, hacer push directamente a <code>main</code>.</li>
+<li>Con su cuenta, fusionar una pull request suya sin aprobación.</li>
+<li>Con su cuenta, crear la etiqueta <code>v1.0.0</code>.</li>
+<li>Con su token, clonar el repositorio y luego hacer push.</li>
+<li>Con vuestra cuenta, fusionar una pull request vuestra que cambia el <code>Dockerfile</code> antes de que la apruebe <code>operaciones</code>.</li>
 </ol>
-<p>Después, A abre el registro de auditoría de la organización (<em>Audit log</em>) y localiza las acciones de B.</p>
+<p>Después, abrid el registro de auditoría de la organización (<em>Audit log</em>) y localizad las acciones de vuestro compañero.</p>
 <div class="nota"><h3>Ampliación</h3>
 <ol>
 <li>Añadid a la regla de <code>main</code> la obligación de que los commits estén firmados y de que el historial sea lineal. Comprobad que un commit sin firmar no entra.</li>
-<li>Simulad la baja de un trabajador: sacad a B del equipo <code>desarrollo</code> y comprobad que pierde el acceso de escritura al momento. Volved a añadirlo.</li>
+<li>Simulad la baja de un trabajador: sacad a vuestro compañero del equipo <code>operaciones</code> y comprobad que pierde el acceso de escritura al momento. Volved a añadirlo.</li>
 <li>Localizad las dos acciones anteriores en el registro de auditoría.</li>
 </ol>
 </div><h3>Entrega</h3>
@@ -839,7 +839,7 @@ jobs:
 </code></pre>
 <h3>3. Desplegar en producción</h3>
 <p>Añadid un trabajo <code>produccion</code> igual que <code>revision</code>, pero con <code>needs: revision</code> y <code>environment: produccion</code>. Producción solo se despliega si revisión ha ido bien y alguien de <code>operaciones</code> lo aprueba.</p>
-<p>Nadie puede aprobar un despliegue que ha lanzado él mismo: la pull request la fusiona B y producción la aprueba A.</p>
+<p>Nadie puede aprobar un despliegue que ha lanzado él mismo: la pull request la fusionáis vosotros y producción la aprueba vuestro compañero revisor.</p>
 <h3>4. Comprobar el recorrido completo</h3>
 <ol>
 <li>Cambiad el mensaje de <code>/salud</code> para que devuelva también la versión, por ejemplo <code>{&quot;estado&quot;: &quot;ok&quot;, &quot;version&quot;: &quot;1.1.0&quot;}</code>, y ajustad su prueba.</li>

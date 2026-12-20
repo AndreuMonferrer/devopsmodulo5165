@@ -17,7 +17,7 @@
 
 El examen práctico es conjunto con la unidad 6 y va en la sesión siguiente a esa unidad, con una parte y una nota separadas para cada RA.
 
-Evaluación según la programación: 60 % examen y 40 % actividades. Las actividades 2 a 6 se hacen por parejas (A crea la organización, B es su compañero) sobre el mismo repositorio, así que cada una necesita la anterior terminada.
+Evaluación según la programación: 60 % examen y 40 % actividades. Las actividades 2 a 6 son individuales y van sobre el mismo repositorio, así que cada una necesita la anterior terminada. Cada alumno tiene un compañero revisor, y él hace de revisor del suyo: está en el equipo `operaciones` de su organización, aprueba los cambios del `Dockerfile` y de `.github` y la salida a producción, y con su cuenta se prueban las restricciones. La nota es individual.
 
 Cada actividad termina con una ampliación para quien acabe antes, de forma que nadie se quede parado.
 
@@ -73,10 +73,10 @@ Semgrep y Trivy son las más pesadas. La primera vez que se ejecuta, Trivy adem�
 ## Actividad 2
 
 - Las reglas (rulesets), la revisión obligatoria de propietarios y los entornos con aprobación solo están en el plan gratuito para repositorios públicos. Por eso todo es público.
-- Antes de exigir 2FA en la organización, comprobad que B ya la tiene activa. Si no, GitHub lo expulsa.
-- Las reglas también se aplican al propietario de la organización salvo que esté en la lista de excepciones. Dejadla vacía, excepto en la regla de etiquetas (rol Maintain).
-- Como `operaciones` solo tiene a A, los cambios del `Dockerfile` y de `.github` los propone B. Si lo hace A, nadie puede aprobarlos. Si se bloquea una pareja, meteos en `operaciones` temporalmente.
-- Los tokens *fine-grained* de una organización necesitan aprobación por defecto: A la da en *Settings* > *Personal access tokens* > *Pending requests*.
+- Antes de exigir 2FA en la organización, comprobad que el compañero revisor ya la tiene activa. Si no, GitHub lo expulsa.
+- Las reglas también se aplican al propietario de la organización salvo que esté en la lista de excepciones. Dejadla vacía, excepto en la regla de etiquetas (rol *Repository admin*). Así el revisor, con Maintain, no puede crear etiquetas.
+- Los cambios del `Dockerfile` y de `.github` los propone el alumno y los aprueba su revisor. Si el revisor falta un día, el alumno os puede añadir a `operaciones` temporalmente para desbloquearlo.
+- Los tokens *fine-grained* de una organización necesitan aprobación por defecto: el alumno la da en *Settings* > *Personal access tokens* > *Pending requests*.
 - Los nombres de organización en minúsculas evitan problemas en la Actividad 5 con el registro de imágenes.
 
 ## Actividad 3
@@ -88,7 +88,7 @@ Semgrep y Trivy son las más pesadas. La primera vez que se ejecuta, Trivy adem�
 - Se mantiene el usuario `ubuntu` (clave `vockey`) como acceso de rescate si alguien se equivoca con sus claves.
 - El *User data* solo se ejecuta en el primer arranque. Si está mal, lo más rápido es borrar la instancia y crearla de nuevo.
 - Al pegar la clave privada en el secreto `SSH_KEY` hay que copiarla entera, con las líneas `BEGIN` y `END`.
-- El aprobador de producción no puede ser quien lanzó el flujo: lo lanza B y lo aprueba A.
+- El aprobador de producción no puede ser quien lanzó el flujo: lo lanza el alumno y lo aprueba su revisor. Si el revisor falta, se resuelve igual: el alumno os añade a `operaciones` y lo aprobáis vosotros.
 
 ## Actividad 4
 

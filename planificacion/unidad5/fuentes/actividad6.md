@@ -76,7 +76,7 @@ Añadid al mismo fichero:
 
 Añadid un trabajo `produccion` igual que `revision`, pero con `needs: revision` y `environment: produccion`. Producción solo se despliega si revisión ha ido bien y alguien de `operaciones` lo aprueba.
 
-Nadie puede aprobar un despliegue que ha lanzado él mismo: la pull request la fusiona B y producción la aprueba A.
+Nadie puede aprobar un despliegue que ha lanzado él mismo: la pull request la fusionáis vosotros y producción la aprueba vuestro compañero revisor.
 
 ## 4. Comprobar el recorrido completo
 
