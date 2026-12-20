@@ -208,6 +208,102 @@
 </tbody></table></div>
 <p><strong>Bloquea el cambio:</strong> pruebas que fallan, un secreto en el código o una vulnerabilidad crítica que ya tiene solución.</p>
 <p><strong>Solo avisa:</strong> detalles de estilo, hallazgos dudosos que pueden ser falsos positivos y vulnerabilidades que aún no tienen solución.</p>
+<h3>3. Control de acceso al repositorio</h3>
+<h4>Organización y equipos</h4>
+<p>Los permisos no se dan persona a persona en cada repositorio. Se dan a equipos dentro de una organización, y así una alta o una baja se resuelve en un solo sitio.</p>
+<p>Organización → equipos (<code>desarrollo</code>, <code>operaciones</code>, <code>externos</code>) → rol de cada equipo en el repositorio <code>api-citas</code> (Write, Maintain, Read).</p>
+<ul>
+<li><strong>Permiso base:</strong> lo que cualquier miembro puede hacer en todos los repositorios. Con «sin permiso» solo se accede a través del equipo.</li>
+<li><strong>Verificación en dos pasos obligatoria:</strong> quien no la activa queda fuera de la organización.</li>
+</ul>
+<h4>Roles en un repositorio</h4>
+<p>De menos a más permisos, y cada uno incluye lo del anterior:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Qué añade</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Read</td>
+<td>Ver y clonar el código, abrir issues y comentar</td>
+</tr>
+<tr>
+<td>Triage</td>
+<td>Gestionar issues y pull requests sin escribir código</td>
+</tr>
+<tr>
+<td>Write</td>
+<td>Subir ramas y fusionar pull requests</td>
+</tr>
+<tr>
+<td>Maintain</td>
+<td>Gestionar el repositorio sin tocar lo sensible</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td>Todo, incluidos los ajustes, los secretos y borrar el repositorio</td>
+</tr>
+</tbody></table></div>
+<p><strong>Mínimo privilegio:</strong> cada equipo recibe el rol más bajo con el que puede hacer su trabajo.</p>
+<h4>Reglas de protección</h4>
+<p>Los roles dicen quién puede escribir. Las reglas (rulesets) dicen cómo: aunque tengas permiso, un cambio en <code>main</code> tiene que cumplir unas condiciones.</p>
+<p>Push directo a <code>main</code> → rechazado. Pull request → aprobación → comprobaciones superadas → fusión en <code>main</code>.</p>
+<ul>
+<li><strong>Aplica a:</strong> ramas (<code>main</code>) o etiquetas (<code>v*</code>).</li>
+<li><strong>Condiciones:</strong> cambios solo por pull request, aprobaciones mínimas, revisión de los propietarios del código, comprobaciones de la integración continua superadas y prohibido borrar o forzar (force push).</li>
+<li><strong>Excepciones:</strong> la lista de roles o equipos que pueden saltarse la regla (bypass list). Cuanto más corta, mejor.</li>
+</ul>
+<h4>Propietarios del código</h4>
+<p>El fichero <code>CODEOWNERS</code> asigna un equipo responsable a cada ruta, y GitHub le pide la revisión de forma automática.</p>
+<pre><code class="language-text">/Dockerfile  @citas-garcia/operaciones
+/.github/    @citas-garcia/operaciones
+*.js         @citas-garcia/desarrollo
+</code></pre>
+<p>Pull request que cambia el <code>Dockerfile</code> → GitHub pide revisión a <code>operaciones</code> → sin su aprobación no se fusiona.</p>
+<ul>
+<li>El fichero va en <code>.github/</code>, en la raíz o en <code>docs/</code>. Si varias líneas coinciden con un fichero, manda la última.</li>
+<li>Solo obliga si la regla de <code>main</code> exige la revisión de los propietarios del código.</li>
+</ul>
+<h4>Tokens con permisos mínimos</h4>
+<p>Un script o un servidor que accede al repositorio no usa tu contraseña, usa un token. Si se filtra, el daño depende de lo que permita.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Token clásico (a evitar)</th>
+<th>Token fine-grained (recomendado)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repositorios</td>
+<td>Todos los tuyos</td>
+<td>Solo los que elijas</td>
+</tr>
+<tr>
+<td>Permisos</td>
+<td>Amplios, por categorías (scopes)</td>
+<td>Permiso a permiso</td>
+</tr>
+<tr>
+<td>Caducidad</td>
+<td>Puede no caducar</td>
+<td>Obligatoria</td>
+</tr>
+<tr>
+<td>Organización</td>
+<td></td>
+<td>Puede exigir aprobarlo</td>
+</tr>
+</tbody></table></div>
+<p><strong>Regla práctica:</strong> un token por uso, con un solo repositorio, solo los permisos necesarios y la caducidad más corta posible.</p>
+<h4>Registro de auditoría</h4>
+<p>Todo lo que pasa en la organización queda anotado: quién lo hizo, qué hizo y cuándo. Cada línea tiene un nombre de acción, como <code>team.add_member</code> o <code>repository_ruleset.create</code>.</p>
+<ul>
+<li><strong>Para qué:</strong> revisar quién tiene acceso, investigar un incidente y demostrar en una auditoría que las reglas se cumplen.</li>
+<li><strong>Cómo se busca:</strong> filtrando por persona, acción o fecha, por ejemplo <code>actor:luis-l</code> o <code>action:team</code>.</li>
+</ul>
 </section><section class="panel" role="tabpanel" id="p-a1" aria-labelledby="tab-a1" hidden>
 <p class="meta">Unidad 5. Actividad 1</p>
 <h2>Analizar un proyecto con herramientas de calidad y seguridad</h2>
