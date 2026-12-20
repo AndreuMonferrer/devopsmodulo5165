@@ -66,6 +66,8 @@ Semgrep y Trivy son las más pesadas. La primera vez que se ejecuta, Trivy adem�
 
 - Semgrep usa las reglas `p/python` del registro. Necesita Internet. No uséis `--config auto`, que no funciona con las métricas desactivadas.
 - gitleaks y Trivy terminan con código de error cuando encuentran algo. Es lo esperado.
+- Códigos de salida esperados en el paso 3: hadolint 1 con `warning` y 0 con `error` (todos sus hallazgos son avisos), Trivy 1 en los dos casos (PyYAML 5.3 tiene una vulnerabilidad crítica con solución), Semgrep 0 sin `--error` y 1 con él, gitleaks 1 por defecto y 0 con `--exit-code 0`.
+- Política razonable: bloquear secretos, vulnerabilidades críticas con solución y los hallazgos de Semgrep de severidad alta. Dejar como aviso el estilo de hadolint y las vulnerabilidades sin solución.
 - Hallazgos que deben salir: hadolint (`python:latest`, `apt-get` sin versión ni limpieza, `CMD` sin formato JSON), Semgrep (`shell=True` y `yaml.load`), gitleaks (token de `config.py`), Trivy fs (`PyYAML`, `requests` y `flask`), Trivy config (contenedor como root y puerto 22).
 
 ## Actividad 2

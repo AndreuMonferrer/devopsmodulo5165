@@ -57,8 +57,45 @@ docker run --rm -v "$PWD:/proyecto" aquasec/trivy config /proyecto
 
 En la última columna elegid uno o varios momentos: en el portátil antes del commit, en cada pull request, de forma programada o antes de publicar la imagen. Justificadlo en una línea.
 
-3. Corregid en el proyecto tres de los hallazgos, uno de ellos el secreto, y volved a pasar la herramienta para comprobar que ya no aparece.
-4. Responded: ¿cuál de estas herramientas pondríais para que bloquee una fusión en `main` y cuál dejaríais solo como aviso? ¿Por qué?
+## Decidir qué bloquea el cambio
+
+En la integración continua, una herramienta bloquea el cambio cuando termina con un código de salida distinto de 0. Cada herramienta tiene opciones para decidir cuándo ocurre.
+
+3. Ejecutad cada pareja de órdenes y anotad el código de salida con `echo $?` justo después de cada una:
+
+```bash
+# hadolint: fallar con cualquier aviso o solo con errores
+docker run --rm -i hadolint/hadolint hadolint --failure-threshold warning - < Dockerfile
+docker run --rm -i hadolint/hadolint hadolint --failure-threshold error - < Dockerfile
+
+# Trivy: fallar con cualquier vulnerabilidad o solo con las críticas que ya tienen solución
+docker run --rm -v "$PWD:/proyecto" aquasec/trivy fs --scanners vuln --exit-code 1 /proyecto
+docker run --rm -v "$PWD:/proyecto" aquasec/trivy fs --scanners vuln --exit-code 1 --severity CRITICAL --ignore-unfixed /proyecto
+
+# Semgrep: sin --error solo informa, con --error falla si encuentra algo
+docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config p/python --metrics off
+docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config p/python --metrics off --error
+
+# gitleaks: por defecto falla, con --exit-code 0 solo avisa
+docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest dir /repo
+docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest dir /repo --exit-code 0
+```
+
+4. Con lo que habéis visto, completad vuestra política para este proyecto:
+
+| Herramienta | Bloquea el cambio si... | Solo avisa de... | Opciones que usaríais |
+|---|---|---|---|
+| hadolint | | | |
+| Semgrep | | | |
+| gitleaks | | | |
+| Trivy fs | | | |
+| Trivy config | | | |
+
+Justificad cada fila en una línea: un bloqueo de más frena al equipo sin motivo y uno de menos deja pasar problemas reales.
+
+## Corregir
+
+5. Corregid en el proyecto tres de los hallazgos, uno de ellos el secreto, y volved a pasar la herramienta para comprobar que ya no aparece.
 
 ## Antes de terminar
 
@@ -85,4 +122,4 @@ docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.13-slim
 
 ## Entrega
 
-Documento con la tabla, la respuesta a la pregunta y las capturas de las tres correcciones (antes y después).
+Documento con las dos tablas, el código de salida de cada orden del paso 3 y las capturas de las tres correcciones (antes y después).

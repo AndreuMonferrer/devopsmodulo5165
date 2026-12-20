@@ -276,9 +276,74 @@
 </tr>
 </tbody></table></div>
 <p>En la última columna elegid uno o varios momentos: en el portátil antes del commit, en cada pull request, de forma programada o antes de publicar la imagen. Justificadlo en una línea.</p>
+<h3>Decidir qué bloquea el cambio</h3>
+<p>En la integración continua, una herramienta bloquea el cambio cuando termina con un código de salida distinto de 0. Cada herramienta tiene opciones para decidir cuándo ocurre.</p>
 <ol start="3">
+<li>Ejecutad cada pareja de órdenes y anotad el código de salida con <code>echo $?</code> justo después de cada una:</li>
+</ol>
+<pre class="copiable"><code class="language-bash"># hadolint: fallar con cualquier aviso o solo con errores
+docker run --rm -i hadolint/hadolint hadolint --failure-threshold warning - &lt; Dockerfile
+docker run --rm -i hadolint/hadolint hadolint --failure-threshold error - &lt; Dockerfile
+
+# Trivy: fallar con cualquier vulnerabilidad o solo con las críticas que ya tienen solución
+docker run --rm -v &quot;$PWD:/proyecto&quot; aquasec/trivy fs --scanners vuln --exit-code 1 /proyecto
+docker run --rm -v &quot;$PWD:/proyecto&quot; aquasec/trivy fs --scanners vuln --exit-code 1 --severity CRITICAL --ignore-unfixed /proyecto
+
+# Semgrep: sin --error solo informa, con --error falla si encuentra algo
+docker run --rm -v &quot;$PWD:/src&quot; semgrep/semgrep semgrep scan --config p/python --metrics off
+docker run --rm -v &quot;$PWD:/src&quot; semgrep/semgrep semgrep scan --config p/python --metrics off --error
+
+# gitleaks: por defecto falla, con --exit-code 0 solo avisa
+docker run --rm -v &quot;$PWD:/repo&quot; zricethezav/gitleaks:latest dir /repo
+docker run --rm -v &quot;$PWD:/repo&quot; zricethezav/gitleaks:latest dir /repo --exit-code 0
+</code></pre>
+<ol start="4">
+<li>Con lo que habéis visto, completad vuestra política para este proyecto:</li>
+</ol>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Bloquea el cambio si...</th>
+<th>Solo avisa de...</th>
+<th>Opciones que usaríais</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>hadolint</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Semgrep</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>gitleaks</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Trivy fs</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Trivy config</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>Justificad cada fila en una línea: un bloqueo de más frena al equipo sin motivo y uno de menos deja pasar problemas reales.</p>
+<h3>Corregir</h3>
+<ol start="5">
 <li>Corregid en el proyecto tres de los hallazgos, uno de ellos el secreto, y volved a pasar la herramienta para comprobar que ya no aparece.</li>
-<li>Responded: ¿cuál de estas herramientas pondríais para que bloquee una fusión en <code>main</code> y cuál dejaríais solo como aviso? ¿Por qué?</li>
 </ol>
 <h3>Antes de terminar</h3>
 <ul>
@@ -298,7 +363,7 @@ docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.13-slim
 <li>Marcad un hallazgo de Semgrep como falso positivo con un comentario <code># nosemgrep</code> y justificad en el documento por qué lo es o por qué no deberíais hacerlo.</li>
 </ol>
 </div><h3>Entrega</h3>
-<p>Documento con la tabla, la respuesta a la pregunta y las capturas de las tres correcciones (antes y después).</p>
+<p>Documento con las dos tablas, el código de salida de cada orden del paso 3 y las capturas de las tres correcciones (antes y después).</p>
 </section><section class="panel" role="tabpanel" id="p-a2" aria-labelledby="tab-a2" hidden>
 <p class="meta">Unidad 5. Actividad 2</p>
 <h2>Configurar el acceso a un repositorio en una organización de GitHub</h2>
