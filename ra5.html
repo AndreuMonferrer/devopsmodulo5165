@@ -327,6 +327,77 @@
 <li><strong>Para qué:</strong> revisar quién tiene acceso, investigar un incidente y demostrar en una auditoría que las reglas se cumplen.</li>
 <li><strong>Cómo se busca:</strong> filtrando por persona, acción o fecha, por ejemplo <code>actor:luis-l</code> o <code>action:team</code>.</li>
 </ul>
+<h3>4. Entornos y acceso a los servidores</h3>
+<h4>Revisión y producción</h4>
+<p>Antes de llegar a los usuarios, cada cambio pasa por un entorno igual que producción. Así los fallos aparecen donde no hacen daño.</p>
+<p>Cambio fusionado en <code>main</code> → revisión → aprobación de operaciones → producción.</p>
+<ul>
+<li><strong>Revisión:</strong> se despliega sin aprobación. Sirve para probar el cambio en condiciones reales antes de que llegue a nadie.</li>
+<li><strong>Producción:</strong> es lo que usan los clientes. Solo se despliega desde <code>main</code> y con la aprobación de alguien distinto de quien lanzó el cambio.</li>
+</ul>
+<p><strong>Iguales de verdad:</strong> mismo sistema, misma imagen y misma configuración. Si los entornos son distintos, que algo funcione en revisión no garantiza nada en producción.</p>
+<h4>Un servidor en AWS</h4>
+<p>Internet → grupo de seguridad (solo puertos 22 y 80) → instancia EC2 con Ubuntu y Docker, con IP elástica fija.</p>
+<ul>
+<li><strong>Instancia EC2:</strong> una máquina virtual de AWS. El tipo fija su tamaño: una <code>t3.micro</code> tiene 2 CPU virtuales y 1 GB de memoria.</li>
+<li><strong>Grupo de seguridad:</strong> el cortafuegos de la instancia. Se abre solo lo necesario: el 22 para SSH y el 80 para la web.</li>
+<li><strong>IP elástica:</strong> una dirección pública fija. Sin ella, la IP cambia cada vez que la instancia se para y se vuelve a arrancar.</li>
+<li><strong>User data:</strong> un script que la instancia ejecuta en su primer arranque. Deja el servidor instalado y configurado sin entrar a mano.</li>
+</ul>
+<h4>Acceso por SSH con claves</h4>
+<p>En un servidor abierto a Internet no se entra con contraseña. Se entra con un par de claves:</p>
+<ul>
+<li><strong>Clave privada</strong> (no sale nunca de su sitio): en tu equipo, por ejemplo <code>~/.ssh/administrador</code>.</li>
+<li><strong>Clave pública</strong> (se puede compartir): en el servidor, dentro de <code>~/.ssh/authorized_keys</code> del usuario.</li>
+</ul>
+<p>El par se genera con <code>ssh-keygen -t ed25519</code>. El servidor comprueba que quien se conecta tiene la privada que corresponde a la pública que guarda.</p>
+<p><strong>Configuración del servidor:</strong> <code>PasswordAuthentication no</code> y <code>PermitRootLogin no</code>. Sin contraseñas no hay ataques de fuerza bruta, y sin root nadie entra directamente con todos los permisos.</p>
+<h4>Usuarios con perfiles distintos</h4>
+<p>El mínimo privilegio también se aplica dentro del servidor: cada uso tiene su propio usuario con los permisos justos.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>administrador</code></th>
+<th><code>despliegue</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Para qué</td>
+<td>Mantener el servidor</td>
+<td>Desplegar los contenedores</td>
+</tr>
+<tr>
+<td>Quién</td>
+<td>Una persona de operaciones</td>
+<td>La integración continua</td>
+</tr>
+<tr>
+<td>Permisos</td>
+<td>Todos, con <code>sudo</code></td>
+<td>Solo Docker, sin <code>sudo</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Cuidado con el grupo docker:</strong> quien puede lanzar contenedores puede montar el disco del servidor dentro de uno, así que en la práctica se acerca a ser root. Es la forma habitual de desplegar con Docker, pero esa clave hay que tratarla como muy sensible.</p>
+<h4>Una clave por entorno</h4>
+<p>Si los dos entornos comparten clave, robar la de revisión es robar producción. Con una clave para cada uno, el daño se queda en un solo entorno: <code>despliegue_revision</code> solo entra en revisión y <code>despliegue_produccion</code> solo en producción.</p>
+<ul>
+<li><strong>Rotar una clave:</strong> generar una nueva, ponerla en el servidor y en el secreto, comprobar que funciona y borrar la antigua del servidor.</li>
+<li><strong>Cuándo:</strong> de forma periódica, cuando alguien deja el equipo y siempre que se sospeche que se ha filtrado.</li>
+</ul>
+<h4>Entornos en GitHub</h4>
+<p>GitHub guarda la configuración de cada entorno por separado y decide cuándo un flujo de trabajo puede usarla.</p>
+<ul>
+<li><strong>Variables</strong> (<code>HOST</code>, <code>SSH_USER</code>): datos que no son secretos. Se pueden leer en los ajustes y en los registros.</li>
+<li><strong>Secretos</strong> (<code>SSH_KEY</code>): datos cifrados. Nadie los puede volver a leer y en los registros salen tapados.</li>
+<li><strong>Reglas de protección</strong> (revisores obligatorios, ramas permitidas): condiciones para que un trabajo pueda usar el entorno.</li>
+</ul>
+<pre><code class="language-yaml">desplegar:
+  environment: produccion
+  steps:
+    - run: ssh ${{ vars.SSH_USER }}@${{ vars.HOST }}
+</code></pre>
+<p>El trabajo espera la aprobación y luego recibe las variables y secretos de producción.</p>
 </section><section class="panel" role="tabpanel" id="p-a1" aria-labelledby="tab-a1" hidden>
 <p class="meta">Unidad 5. Actividad 1</p>
 <h2>Analizar un proyecto con herramientas de calidad y seguridad</h2>
