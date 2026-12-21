@@ -22,7 +22,9 @@ Qué no repite de Mantenimiento del sistema de contenedores: allí aplican parch
 
 ## Antes de la primera sesión
 
-- Comprobad que en los portátiles se instala Ansible con `apt` y que la red deja descargar las colecciones de Ansible Galaxy.
+- Comprobad que en los portátiles se instala Ansible con `apt` (hace falta `sudo`: si el alumnado no lo tiene, instaladlo vosotros antes) y que la red deja descargar las colecciones de Ansible Galaxy.
+- `ansible --version` debe mostrar `ansible-core` 2.16 o posterior, que es lo que trae Ubuntu 24.04. Con una versión más antigua, las colecciones actuales no se instalan: en ese caso, usad el PPA oficial (`ppa:ansible/ansible`).
+- En GitHub Actions, Ansible se instala con `pipx install --include-deps ansible`, que ya viene en los runners de Ubuntu.
 - El paquete `ansible` de Ubuntu ya trae las colecciones `community.docker` y `community.general`. El `requirements.yml` sirve para fijar en el proyecto lo que necesita, que es lo que pide el criterio a.
 
 ## Actividad 1
@@ -54,6 +56,7 @@ Qué no repite de Mantenimiento del sistema de contenedores: allí aplican parch
 - El servidor de monitorización es una tercera instancia (`t3.small`). Con las de la API son tres máquinas por alumno: sigue dentro del presupuesto del Learner Lab, pero hay que destruirlas al acabar.
 - Los puertos de métricas (9100 y 8080) solo se abren a la red interna de la VPC por defecto (`172.31.0.0/16`). Si alguien los abre a Internet, cualquiera puede ver los datos de los servidores.
 - Los paneles 1860 y 14282 se importan por número desde Grafana y necesitan Internet en el servidor.
+- Versiones fijadas a diciembre de 2026: Prometheus v3.17.0, node-exporter v1.13.1, cAdvisor 0.61.1 y Grafana 13.4.0. cAdvisor ya no se publica en `gcr.io/cadvisor/cadvisor` desde la 0.53: la imagen está en `ghcr.io/google/cadvisor`, sin la `v` en la etiqueta.
 - `williamyeh/hey` es una imagen antigua pero funciona. Si no se descarga, `ab` (paquete `apache2-utils`) sirve igual.
 - El cálculo del plan de capacidad lleva crecimiento compuesto: con un 20 % al mes, el uso se multiplica por 1,2 cada mes.
 

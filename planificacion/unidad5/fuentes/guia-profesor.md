@@ -27,17 +27,10 @@ Qué no repite de Integración continua: allí trabajaron GitLab, Python, ruff, 
 
 **1. La plantilla `api-citas`**
 
-1. Cread un repositorio público `api-citas` en vuestra cuenta de GitHub y subid el contenido de la carpeta `api-citas` del zip.
-2. En vuestro ordenador, con Node 22 o superior, dentro de la carpeta:
+1. Cread un repositorio público `api-citas` en vuestra cuenta de GitHub y subid el contenido de la carpeta `api-citas` del zip, incluido `package-lock.json` (sin él fallan `npm ci` y el `Dockerfile`).
+2. *Settings* > marcad *Template repository*.
 
-```bash
-npm install
-npm test
-```
-
-`npm install` genera `package-lock.json`, que no va en el zip y es obligatorio: sin él fallan `npm ci` y el `Dockerfile`. Las pruebas deben salir en verde. Subid el `package-lock.json` al repositorio.
-
-3. *Settings* > marcad *Template repository*.
+El proyecto ya está comprobado: ESLint 10 sin errores y 7 pruebas en verde con el 100 % de las líneas cubiertas.
 
 La plantilla lleva dos fallos a propósito que no hay que corregir: la imagen base `node:16-bullseye` y `lodash 4.17.15`. Son los que Trivy y Dependabot detectan en la Actividad 5.
 
@@ -51,22 +44,31 @@ Cread la clase del Learner Lab y dad de alta al alumnado. Cada alumno tiene su p
 
 **4. La red del aula**
 
-Probad el día antes que el aula deja descargar estas imágenes y, si podéis, descargadlas ya en los portátiles:
+Comprobado el 21 de diciembre de 2026 desde un portátil del alumnado (Ubuntu MATE) en la red del instituto: el SSH saliente por el puerto 22 funciona, se llega a Docker Hub y a GHCR, y el SSH por el 443 está cortado (no hace falta). Las órdenes de las actividades se escriben tal cual en la terminal de Ubuntu.
+
+Lo único lento son las descargas: unos 4 minutos solo para Semgrep, Trivy y la base de datos de vulnerabilidades, con la red para un único portátil. Con todo el grupo a la vez puede llevarse media sesión, así que conviene que las imágenes estén descargadas antes de la sesión 1. Se quedan guardadas en el portátil:
 
 ```bash
-docker pull hadolint/hadolint
-docker pull semgrep/semgrep
-docker pull zricethezav/gitleaks:latest
-docker pull aquasec/trivy
+docker pull hadolint/hadolint:v2.17.0
+docker pull semgrep/semgrep:1.190.0
+docker pull zricethezav/gitleaks:v8.30.1
+docker pull aquasec/trivy:0.77.0
+docker run --rm -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.77.0 image --download-db-only
 ```
 
-Semgrep y Trivy son las más pesadas. La primera vez que se ejecuta, Trivy además descarga su base de datos de vulnerabilidades.
+Las órdenes de Trivy de la Actividad 1 llevan un volumen `trivy-cache` para que la base de datos se descargue una vez y se reutilice. Sin él, se volvería a bajar en cada análisis.
+
+**5. Versiones**
+
+Todas las imágenes y acciones van con versión fija. En marzo de 2026 atacaron la cadena de suministro de Trivy: publicaron una versión con malware (0.69.4) y movieron casi todas las etiquetas de `aquasecurity/trivy-action` hasta la 0.34.2 a código que robaba credenciales. Por eso las acciones de terceros se fijan por commit (SHA) y se usan versiones posteriores al incidente (Trivy 0.77.0 y `trivy-action` 0.36.0). Versiones a fecha de diciembre de 2026: `actions/checkout` y `actions/setup-node` v7, `hadolint-action` v3.5.0, `trivy-action` v0.36.0, Node 24 y 26 (las dos LTS). GitHub retiró Node 20 de sus runners en septiembre de 2026, así que las versiones antiguas de las acciones (`@v4`) ya no se deben usar.
 
 ## Actividad 1
 
 - Semgrep usa las reglas `p/python` del registro. Necesita Internet. No uséis `--config auto`, que no funciona con las métricas desactivadas.
+- Las cuatro funciones (`hadolint`, `semgrep`, `gitleaks`, `trivy`) solo existen en la terminal donde se pegan. Si alguien abre otra terminal y le sale `orden no encontrada`, tiene que volver a pegarlas.
+- hadolint monta la carpeta (no lee el `Dockerfile` por la entrada) para que vea el `.hadolint.yaml` de la ampliación.
 - gitleaks y Trivy terminan con código de error cuando encuentran algo. Es lo esperado.
-- Códigos de salida esperados en el paso 3: hadolint 1 con `warning` y 0 con `error` (todos sus hallazgos son avisos), Trivy 1 en los dos casos (PyYAML 5.3 tiene una vulnerabilidad crítica con solución), Semgrep 0 sin `--error` y 1 con él, gitleaks 1 por defecto y 0 con `--exit-code 0`.
+- Códigos de salida esperados en el paso 3 (sacados de la documentación de cada herramienta, pendientes de comprobar en un portátil del aula): hadolint 1 con `warning` y 0 con `error` (todos sus hallazgos son avisos), Trivy 1 en los dos casos (PyYAML 5.3 tiene una vulnerabilidad crítica con solución), Semgrep 0 sin `--error` y 1 con él, gitleaks 1 por defecto y 0 con `--exit-code 0`.
 - Política razonable: bloquear secretos, vulnerabilidades críticas con solución y los hallazgos de Semgrep de severidad alta. Dejar como aviso el estilo de hadolint y las vulnerabilidades sin solución.
 - Hallazgos que deben salir: hadolint (`python:latest`, `apt-get` sin versión ni limpieza, `CMD` sin formato JSON), Semgrep (`shell=True` y `yaml.load`), gitleaks (token de `config.py`), Trivy fs (`PyYAML`, `requests` y `flask`), Trivy config (contenedor como root y puerto 22).
 
@@ -93,8 +95,9 @@ Semgrep y Trivy son las más pesadas. La primera vez que se ejecuta, Trivy adem�
 ## Actividad 4
 
 - Las comprobaciones obligatorias de la regla de `main` solo se pueden elegir después de que el flujo se haya ejecutado una vez.
-- Con la matriz, los nombres son `codigo (22)` y `codigo (24)`. Hay que marcar los dos.
-- `npm test` usa el ejecutor de pruebas de Node con un mínimo del 80 % de cobertura. Necesita Node 22.8 o superior, por eso la matriz es 22 y 24.
+- Con la matriz, los nombres son `codigo (24)` y `codigo (26)`. Hay que marcar los dos.
+- `npm test` usa el ejecutor de pruebas de Node con un mínimo del 80 % de cobertura. Necesita Node 22.8 o superior. La matriz usa las dos LTS actuales, 24 y 26.
+- Para fijar una acción por commit, el SHA de cada versión está en la página *Releases* o *Tags* de su repositorio. Dependabot (Actividad 5) los actualiza después.
 - Solución de la prueba de fuego: ESLint marca la variable sin usar, la prueba del `201` falla y hadolint avisa de `latest` (DL3007).
 
 ## Actividad 5
@@ -102,17 +105,18 @@ Semgrep y Trivy son las más pesadas. La primera vez que se ejecuta, Trivy adem�
 - CodeQL, la protección de secretos y Dependabot son gratuitos en repositorios públicos.
 - La protección de secretos solo reconoce tokens con formato real. Por eso se prueba con un token *fine-grained* sin permisos, que hay que revocar en cuanto acaba la prueba.
 - El análisis de Trivy en la pull request falla por la imagen base y por `lodash`. Si se arregla solo una de las dos cosas sigue fallando, por eso el enunciado pide arreglar las dos en la misma pull request.
-- Revisad antes de la sesión la última versión de `aquasecurity/trivy-action` y actualizad el número si ha cambiado.
-- Si `node:22-alpine` todavía muestra alguna vulnerabilidad alta con solución, se resuelve con la etiqueta de la última versión de Node 22 (por ejemplo `node:22.x-alpine`).
+- Revisad antes de la sesión la última versión de `aquasecurity/trivy-action` y, si ha cambiado, actualizad el SHA y el comentario.
+- Si `node:24-alpine` todavía muestra alguna vulnerabilidad alta con solución, se resuelve con la etiqueta de la última versión de Node 24 (por ejemplo `node:24.x-alpine`).
+- `lodash` 4.17.15 tiene dos vulnerabilidades altas con solución (contaminación de prototipos e inyección de órdenes en `template`). Dependabot propone la última, 4.18.x.
 
 ## Actividad 6
 
 - Para que el paquete se pueda hacer público, la organización debe permitir paquetes públicos (*Settings* > *Packages*).
 - El nombre de la imagen se pasa a minúsculas en el flujo (`${GITHUB_REPOSITORY,,}`) porque GHCR no admite mayúsculas.
 - Si se acaba la sesión de AWS en mitad del despliegue, basta con volver a arrancar el laboratorio y relanzar el flujo.
+- La comprobación final reintenta `/salud` durante unos 30 segundos (`--retry`) en lugar de esperar un tiempo fijo, que es lo que se hace en un despliegue real: el contenedor tarda un poco en arrancar.
 - Esta actividad deja montado el recorrido completo que se reutiliza en las unidades 6 y 7: allí las máquinas se crean con Terraform y el despliegue se hace con Ansible.
 
 ## Pendiente
 
-- Diapositivas de la sesión 1 (máximo 30 minutos).
 - Examen práctico conjunto con la unidad 6.

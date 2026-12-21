@@ -38,7 +38,7 @@ Cread `mantenimiento.yml` que aplique el rol con esta condición: en producción
 Cread `.github/workflows/mantenimiento.yml`:
 
 - Se lanza cada domingo a las 3:00 (`schedule` con `cron: "0 2 * * 0"`, que es hora UTC) y también a mano (`workflow_dispatch`).
-- Instala Ansible y las colecciones, prepara la clave del administrador y ejecuta `mantenimiento.yml`.
+- Instala Ansible (`pipx install --include-deps ansible`) y las colecciones de `requirements.yml`, prepara la clave del administrador y ejecuta `mantenimiento.yml`.
 - Primero revisión y después producción, con `environment` para que producción necesite aprobación.
 - La clave privada del administrador va en un secreto `SSH_KEY_ADMIN` de cada entorno.
 

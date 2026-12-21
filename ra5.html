@@ -402,27 +402,52 @@
 <p class="meta">Unidad 5. Actividad 1</p>
 <h2>Analizar un proyecto con herramientas de calidad y seguridad</h2>
 <p class="chips"><span class="ce" title="Se han enumerado herramientas relacionadas con el despliegue en contenedores, describiendo sus objetivos, características y funcionamiento.">CE 5a</span><span class="ce" title="Se han clasificado las herramientas de validación de calidad y seguridad del código y dependencias de librerías externas o integraciones, describiendo sus características y aplicaciones.">CE 5b</span></p>
-<p>El proyecto <code>laboratorio-herramientas</code> (en Aules) es una pequeña aplicación web en Python con fallos metidos a propósito. Hay que pasarle cinco herramientas, sin instalar ninguna: todas se ejecutan como contenedores de Docker.</p>
+<p>El proyecto <code>laboratorio-herramientas</code> (en Aules) es una pequeña aplicación web en Python con fallos metidos a propósito. Hay que pasarle cuatro herramientas, una de ellas dos veces, sin instalar ninguna: todas se ejecutan como contenedores de Docker. Cada imagen va con su versión fijada, nunca <code>latest</code>: en marzo de 2026 unos atacantes publicaron una versión de Trivy con malware, y quien descargaba <code>latest</code> esos días se la llevó. Trivy guarda además su base de datos de vulnerabilidades en un volumen (<code>trivy-cache</code>) para no descargarla en cada análisis.</p>
 <p>Descomprimid el proyecto y abrid una terminal dentro de la carpeta. Todas las órdenes se lanzan desde ahí.</p>
 <h3>Las herramientas</h3>
-<p><strong>hadolint</strong>, linter de Dockerfile:</p>
-<pre class="copiable"><code class="language-bash">docker run --rm -i hadolint/hadolint &lt; Dockerfile
+<p>Pegad primero estas cuatro funciones en la terminal. Cada una lanza el contenedor de su herramienta con la carpeta actual montada, y así las órdenes quedan cortas. Duran mientras la terminal esté abierta:</p>
+<pre class="copiable"><code class="language-bash">hadolint() { docker run --rm -v &quot;$PWD:/w&quot; -w /w hadolint/hadolint:v2.17.0 hadolint &quot;$@&quot;; }
+semgrep()  { docker run --rm -v &quot;$PWD:/src&quot; semgrep/semgrep:1.190.0 semgrep &quot;$@&quot;; }
+gitleaks() { docker run --rm -v &quot;$PWD:/repo&quot; zricethezav/gitleaks:v8.30.1 &quot;$@&quot;; }
+trivy()    { docker run --rm -v trivy-cache:/root/.cache/trivy -v &quot;$PWD:/proyecto&quot; aquasec/trivy:0.77.0 &quot;$@&quot;; }
 </code></pre>
-<p><strong>Semgrep</strong>, análisis estático del código (SAST):</p>
-<pre class="copiable"><code class="language-bash">docker run --rm -v &quot;$PWD:/src&quot; semgrep/semgrep semgrep scan --config p/python --metrics off
-</code></pre>
-<p><strong>gitleaks</strong>, búsqueda de secretos:</p>
-<pre class="copiable"><code class="language-bash">docker run --rm -v &quot;$PWD:/repo&quot; zricethezav/gitleaks:latest dir /repo -v
-</code></pre>
-<p><strong>Trivy</strong>, dependencias con vulnerabilidades conocidas (SCA):</p>
-<pre class="copiable"><code class="language-bash">docker run --rm -v &quot;$PWD:/proyecto&quot; aquasec/trivy fs --scanners vuln /proyecto
-</code></pre>
-<p><strong>Trivy</strong>, errores de configuración del Dockerfile:</p>
-<pre class="copiable"><code class="language-bash">docker run --rm -v &quot;$PWD:/proyecto&quot; aquasec/trivy config /proyecto
-</code></pre>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Qué analiza</th>
+<th>Orden</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>hadolint</td>
+<td>El Dockerfile (linter)</td>
+<td><code>hadolint Dockerfile</code></td>
+</tr>
+<tr>
+<td>Semgrep</td>
+<td>El código, en busca de patrones peligrosos (SAST)</td>
+<td><code>semgrep scan --config p/python --metrics off</code></td>
+</tr>
+<tr>
+<td>gitleaks</td>
+<td>Secretos escritos en los ficheros</td>
+<td><code>gitleaks dir /repo -v</code></td>
+</tr>
+<tr>
+<td>Trivy fs</td>
+<td>Dependencias con vulnerabilidades conocidas (SCA)</td>
+<td><code>trivy fs --scanners vuln /proyecto</code></td>
+</tr>
+<tr>
+<td>Trivy config</td>
+<td>Errores de configuración del Dockerfile</td>
+<td><code>trivy config /proyecto</code></td>
+</tr>
+</tbody></table></div>
 <h3>Qué hay que hacer</h3>
 <ol>
-<li>Ejecutad las cinco órdenes y leed la salida de cada una.</li>
+<li>Ejecutad los cinco análisis y leed la salida de cada uno.</li>
 <li>Completad esta tabla con un hallazgo concreto de cada herramienta:</li>
 </ol>
 <div class="tabla"><table>
@@ -472,20 +497,20 @@
 <li>Ejecutad cada pareja de órdenes y anotad el código de salida con <code>echo $?</code> justo después de cada una:</li>
 </ol>
 <pre class="copiable"><code class="language-bash"># hadolint: fallar con cualquier aviso o solo con errores
-docker run --rm -i hadolint/hadolint hadolint --failure-threshold warning - &lt; Dockerfile
-docker run --rm -i hadolint/hadolint hadolint --failure-threshold error - &lt; Dockerfile
+hadolint --failure-threshold warning Dockerfile
+hadolint --failure-threshold error Dockerfile
 
 # Trivy: fallar con cualquier vulnerabilidad o solo con las críticas que ya tienen solución
-docker run --rm -v &quot;$PWD:/proyecto&quot; aquasec/trivy fs --scanners vuln --exit-code 1 /proyecto
-docker run --rm -v &quot;$PWD:/proyecto&quot; aquasec/trivy fs --scanners vuln --exit-code 1 --severity CRITICAL --ignore-unfixed /proyecto
+trivy fs --scanners vuln --exit-code 1 /proyecto
+trivy fs --scanners vuln --exit-code 1 --severity CRITICAL --ignore-unfixed /proyecto
 
 # Semgrep: sin --error solo informa, con --error falla si encuentra algo
-docker run --rm -v &quot;$PWD:/src&quot; semgrep/semgrep semgrep scan --config p/python --metrics off
-docker run --rm -v &quot;$PWD:/src&quot; semgrep/semgrep semgrep scan --config p/python --metrics off --error
+semgrep scan --config p/python --metrics off
+semgrep scan --config p/python --metrics off --error
 
 # gitleaks: por defecto falla, con --exit-code 0 solo avisa
-docker run --rm -v &quot;$PWD:/repo&quot; zricethezav/gitleaks:latest dir /repo
-docker run --rm -v &quot;$PWD:/repo&quot; zricethezav/gitleaks:latest dir /repo --exit-code 0
+gitleaks dir /repo
+gitleaks dir /repo --exit-code 0
 </code></pre>
 <ol start="4">
 <li>Con lo que habéis visto, completad vuestra política para este proyecto:</li>
@@ -544,8 +569,8 @@ docker run --rm -v &quot;$PWD:/repo&quot; zricethezav/gitleaks:latest dir /repo 
 <ol>
 <li>Comparad dos imágenes base con Trivy y anotad cuántas vulnerabilidades críticas y altas tiene cada una:</li>
 </ol>
-<pre class="copiable"><code class="language-bash">docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.8-slim-buster
-docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.13-slim
+<pre class="copiable"><code class="language-bash">trivy image --severity CRITICAL,HIGH python:3.8-slim-buster
+trivy image --severity CRITICAL,HIGH python:3.13-slim
 </code></pre>
 <p>¿Por qué hay tanta diferencia? ¿Qué imagen base pondríais en el <code>Dockerfile</code>?</p>
 <ol start="2">
@@ -702,6 +727,7 @@ systemctl restart ssh
 <ul>
 <li>Asignad una IP elástica a cada instancia, para que la dirección no cambie entre sesiones.</li>
 </ul>
+<p>Guardad también el script en el repositorio, como <code>infra/arranque.sh</code>, con las partes en mayúsculas sin rellenar. Cómo se prepara un servidor es código, y tiene que estar versionado igual que la API.</p>
 <h3>3. Comprobar los perfiles</h3>
 <p>En cada servidor, comprobad y anotad el resultado:</p>
 <pre class="copiable"><code class="language-bash">ssh -i ~/.ssh/administrador administrador@IP &#39;sudo whoami&#39;
@@ -779,6 +805,7 @@ jobs:
 </code></pre>
 <ol start="3">
 <li>Comprobad que las actualizaciones de seguridad automáticas están activas (<code>unattended-upgrades</code>) y explicad por qué importan en un servidor de producción.</li>
+<li>Fijad la huella de cada servidor: guardad la salida de <code>ssh-keyscan</code> en una variable <code>SSH_KNOWN_HOSTS</code> de su entorno y usadla en el flujo en lugar de lanzar <code>ssh-keyscan</code> en cada ejecución. ¿Qué ataque evita?</li>
 </ol>
 </div><h3>Entrega</h3>
 <ul>
@@ -833,10 +860,10 @@ jobs:
   codigo:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci
       - run: npm run lint
       - run: npm test
@@ -844,10 +871,12 @@ jobs:
 <p><code>npm test</code> falla si las pruebas no cubren al menos el 80 % de las líneas de <code>src/app.js</code>.</p>
 <h3>Requisitos</h3>
 <ol>
-<li>El trabajo <code>codigo</code> se ejecuta con Node 22 y con Node 24 a la vez.</li>
+<li>El trabajo <code>codigo</code> se ejecuta a la vez con Node 24 y Node 26, las dos versiones con soporte a largo plazo (LTS).</li>
 <li>Las dependencias de npm se guardan en caché entre ejecuciones.</li>
 <li>Un trabajo <code>dockerfile</code> revisa el <code>Dockerfile</code> con hadolint.</li>
 <li>Un trabajo <code>imagen</code> construye la imagen, pero solo si <code>codigo</code> y <code>dockerfile</code> han terminado bien.</li>
+<li>El token del flujo solo puede leer el código: <code>permissions: contents: read</code> al principio del fichero.</li>
+<li>Las acciones que no publica GitHub (las que no empiezan por <code>actions/</code>) se fijan por el identificador de su commit (SHA), con la versión en un comentario. Una etiqueta como <code>v3.5.0</code> la puede mover quien controle ese repositorio, y un commit no.</li>
 <li>La regla de <code>main</code> exige que todos estos trabajos pasen antes de fusionar.</li>
 <li>Cada pull request se abre con esta plantilla, en <code>.github/pull_request_template.md</code>:</li>
 </ol>
@@ -863,13 +892,13 @@ jobs:
 <pre class="copiable"><code class="language-yaml"># Varias versiones a la vez
 strategy:
   matrix:
-    node: [22, 24]
+    node: [24, 26]
 # ...y en setup-node:
 node-version: ${{ matrix.node }}
 cache: npm
 
-# hadolint
-- uses: hadolint/hadolint-action@v3.1.0
+# hadolint, fijado por commit
+- uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
   with:
     dockerfile: Dockerfile
 
@@ -879,7 +908,7 @@ needs: [codigo, dockerfile]
 # Construir la imagen
 - run: docker build -t api-citas:${{ github.sha }} .
 </code></pre>
-<p>Los nombres de los trabajos aparecen en la regla de <code>main</code> después de la primera ejecución (por ejemplo <code>codigo (22)</code>).</p>
+<p>Los nombres de los trabajos aparecen en la regla de <code>main</code> después de la primera ejecución (por ejemplo <code>codigo (24)</code>).</p>
 <h3>La prueba de fuego</h3>
 <p>En una rama nueva, haced estos tres cambios y abrid una pull request:</p>
 <ul>
@@ -890,7 +919,7 @@ needs: [codigo, dockerfile]
 <p>Comprobad que la pull request queda bloqueada, mirad en el registro de cada trabajo qué ha fallado y corregidlo hasta que se pueda fusionar.</p>
 <div class="nota"><h3>Ampliación</h3>
 <ol>
-<li>Limitad los permisos del token del flujo a solo lectura del código, con <code>permissions: contents: read</code> al principio del fichero.</li>
+<li>Activad en la regla de <code>main</code> que la rama tenga que estar al día con <code>main</code> antes de fusionar y explicad qué problema evita.</li>
 <li>Haced que una ejecución nueva cancele la anterior de la misma rama (<code>concurrency</code>) y poned un tiempo máximo a cada trabajo (<code>timeout-minutes</code>).</li>
 <li>Añadid al <code>README.md</code> la insignia (<em>badge</em>) con el estado del flujo.</li>
 </ol>
@@ -937,12 +966,13 @@ updates:
     schedule:
       interval: weekly
 </code></pre>
+<p>Dependabot también vigila las acciones fijadas por commit: cuando sale una versión nueva, propone el commit nuevo con su comentario de versión.</p>
 <ul>
 <li>Revisad la alerta de <code>lodash</code>: qué vulnerabilidad es y en qué versión se corrige. No fusionéis todavía la pull request que abre Dependabot.</li>
 </ul>
 <h3>4. Analizar la imagen antes de fusionar</h3>
 <p>Añadid al flujo <code>validar.yml</code> un paso al final del trabajo <code>imagen</code> que analice con Trivy la imagen recién construida y haga fallar el trabajo si tiene vulnerabilidades altas o críticas con solución:</p>
-<pre class="copiable"><code class="language-yaml">      - uses: aquasecurity/trivy-action@0.28.0
+<pre class="copiable"><code class="language-yaml">      - uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           image-ref: api-citas:${{ github.sha }}
           severity: CRITICAL,HIGH
@@ -951,7 +981,7 @@ updates:
 </code></pre>
 <p>La primera ejecución fallará por dos causas. Como cada una por separado sigue haciendo fallar el análisis, arregladlas en la misma pull request:</p>
 <ul>
-<li>La imagen base: cambiad <code>node:16-bullseye</code> por <code>node:22-alpine</code>.</li>
+<li>La imagen base: cambiad <code>node:16-bullseye</code> por <code>node:24-alpine</code>.</li>
 <li>La librería: actualizad <code>lodash</code> a la versión que propone Dependabot con <code>npm install lodash@VERSION</code> y subid también el <code>package-lock.json</code>.</li>
 </ul>
 <p>Al fusionarla, Dependabot cierra sola su pull request porque ya no hace falta.</p>
@@ -988,11 +1018,11 @@ jobs:
     outputs:
       imagen: ${{ steps.nombre.outputs.imagen }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: nombre
         run: echo &quot;imagen=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA::7}&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
       - run: docker build -t ${{ steps.nombre.outputs.imagen }} .
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           image-ref: ${{ steps.nombre.outputs.imagen }}
           severity: CRITICAL,HIGH
@@ -1025,7 +1055,7 @@ jobs:
             --memory 256m -p 80:3000 ${{ needs.publicar.outputs.imagen }}
           FIN
       - name: Comprobar
-        run: sleep 5 &amp;&amp; curl --fail http://${{ vars.HOST }}/salud
+        run: curl --fail --retry 10 --retry-delay 3 --retry-all-errors http://${{ vars.HOST }}/salud
 </code></pre>
 <h3>3. Desplegar en producción</h3>
 <p>Añadid un trabajo <code>produccion</code> igual que <code>revision</code>, pero con <code>needs: revision</code> y <code>environment: produccion</code>. Producción solo se despliega si revisión ha ido bien y alguien de <code>operaciones</code> lo aprueba.</p>

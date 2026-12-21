@@ -6,45 +6,32 @@
 
 <p class="criterios">Criterios de evaluación: a, b</p>
 
-El proyecto `laboratorio-herramientas` (en Aules) es una pequeña aplicación web en Python con fallos metidos a propósito. Hay que pasarle cinco herramientas, sin instalar ninguna: todas se ejecutan como contenedores de Docker.
+El proyecto `laboratorio-herramientas` (en Aules) es una pequeña aplicación web en Python con fallos metidos a propósito. Hay que pasarle cuatro herramientas, una de ellas dos veces, sin instalar ninguna: todas se ejecutan como contenedores de Docker. Cada imagen va con su versión fijada, nunca `latest`: en marzo de 2026 unos atacantes publicaron una versión de Trivy con malware, y quien descargaba `latest` esos días se la llevó. Trivy guarda además su base de datos de vulnerabilidades en un volumen (`trivy-cache`) para no descargarla en cada análisis.
 
 Descomprimid el proyecto y abrid una terminal dentro de la carpeta. Todas las órdenes se lanzan desde ahí.
 
 ## Las herramientas
 
-**hadolint**, linter de Dockerfile:
+Pegad primero estas cuatro funciones en la terminal. Cada una lanza el contenedor de su herramienta con la carpeta actual montada, y así las órdenes quedan cortas. Duran mientras la terminal esté abierta:
 
 ```bash
-docker run --rm -i hadolint/hadolint < Dockerfile
+hadolint() { docker run --rm -v "$PWD:/w" -w /w hadolint/hadolint:v2.17.0 hadolint "$@"; }
+semgrep()  { docker run --rm -v "$PWD:/src" semgrep/semgrep:1.190.0 semgrep "$@"; }
+gitleaks() { docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 "$@"; }
+trivy()    { docker run --rm -v trivy-cache:/root/.cache/trivy -v "$PWD:/proyecto" aquasec/trivy:0.77.0 "$@"; }
 ```
 
-**Semgrep**, análisis estático del código (SAST):
-
-```bash
-docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config p/python --metrics off
-```
-
-**gitleaks**, búsqueda de secretos:
-
-```bash
-docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest dir /repo -v
-```
-
-**Trivy**, dependencias con vulnerabilidades conocidas (SCA):
-
-```bash
-docker run --rm -v "$PWD:/proyecto" aquasec/trivy fs --scanners vuln /proyecto
-```
-
-**Trivy**, errores de configuración del Dockerfile:
-
-```bash
-docker run --rm -v "$PWD:/proyecto" aquasec/trivy config /proyecto
-```
+| Herramienta | Qué analiza | Orden |
+|---|---|---|
+| hadolint | El Dockerfile (linter) | `hadolint Dockerfile` |
+| Semgrep | El código, en busca de patrones peligrosos (SAST) | `semgrep scan --config p/python --metrics off` |
+| gitleaks | Secretos escritos en los ficheros | `gitleaks dir /repo -v` |
+| Trivy fs | Dependencias con vulnerabilidades conocidas (SCA) | `trivy fs --scanners vuln /proyecto` |
+| Trivy config | Errores de configuración del Dockerfile | `trivy config /proyecto` |
 
 ## Qué hay que hacer
 
-1. Ejecutad las cinco órdenes y leed la salida de cada una.
+1. Ejecutad los cinco análisis y leed la salida de cada uno.
 2. Completad esta tabla con un hallazgo concreto de cada herramienta:
 
 | Herramienta | Tipo de herramienta | Un hallazgo (fichero, línea y qué es) | Cuándo la ejecutaríais |
@@ -65,20 +52,20 @@ En la integración continua, una herramienta bloquea el cambio cuando termina co
 
 ```bash
 # hadolint: fallar con cualquier aviso o solo con errores
-docker run --rm -i hadolint/hadolint hadolint --failure-threshold warning - < Dockerfile
-docker run --rm -i hadolint/hadolint hadolint --failure-threshold error - < Dockerfile
+hadolint --failure-threshold warning Dockerfile
+hadolint --failure-threshold error Dockerfile
 
 # Trivy: fallar con cualquier vulnerabilidad o solo con las críticas que ya tienen solución
-docker run --rm -v "$PWD:/proyecto" aquasec/trivy fs --scanners vuln --exit-code 1 /proyecto
-docker run --rm -v "$PWD:/proyecto" aquasec/trivy fs --scanners vuln --exit-code 1 --severity CRITICAL --ignore-unfixed /proyecto
+trivy fs --scanners vuln --exit-code 1 /proyecto
+trivy fs --scanners vuln --exit-code 1 --severity CRITICAL --ignore-unfixed /proyecto
 
 # Semgrep: sin --error solo informa, con --error falla si encuentra algo
-docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config p/python --metrics off
-docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config p/python --metrics off --error
+semgrep scan --config p/python --metrics off
+semgrep scan --config p/python --metrics off --error
 
 # gitleaks: por defecto falla, con --exit-code 0 solo avisa
-docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest dir /repo
-docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest dir /repo --exit-code 0
+gitleaks dir /repo
+gitleaks dir /repo --exit-code 0
 ```
 
 4. Con lo que habéis visto, completad vuestra política para este proyecto:
@@ -109,8 +96,8 @@ Justificad cada fila en una línea: un bloqueo de más frena al equipo sin motiv
 1. Comparad dos imágenes base con Trivy y anotad cuántas vulnerabilidades críticas y altas tiene cada una:
 
 ```bash
-docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.8-slim-buster
-docker run --rm aquasec/trivy image --severity CRITICAL,HIGH python:3.13-slim
+trivy image --severity CRITICAL,HIGH python:3.8-slim-buster
+trivy image --severity CRITICAL,HIGH python:3.13-slim
 ```
 
 ¿Por qué hay tanta diferencia? ¿Qué imagen base pondríais en el `Dockerfile`?

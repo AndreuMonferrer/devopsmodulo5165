@@ -32,10 +32,10 @@ jobs:
   codigo:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - run: npm ci
       - run: npm run lint
       - run: npm test
@@ -45,12 +45,14 @@ jobs:
 
 ## Requisitos
 
-1. El trabajo `codigo` se ejecuta con Node 22 y con Node 24 a la vez.
+1. El trabajo `codigo` se ejecuta a la vez con Node 24 y Node 26, las dos versiones con soporte a largo plazo (LTS).
 2. Las dependencias de npm se guardan en caché entre ejecuciones.
 3. Un trabajo `dockerfile` revisa el `Dockerfile` con hadolint.
 4. Un trabajo `imagen` construye la imagen, pero solo si `codigo` y `dockerfile` han terminado bien.
-5. La regla de `main` exige que todos estos trabajos pasen antes de fusionar.
-6. Cada pull request se abre con esta plantilla, en `.github/pull_request_template.md`:
+5. El token del flujo solo puede leer el código: `permissions: contents: read` al principio del fichero.
+6. Las acciones que no publica GitHub (las que no empiezan por `actions/`) se fijan por el identificador de su commit (SHA), con la versión en un comentario. Una etiqueta como `v3.5.0` la puede mover quien controle ese repositorio, y un commit no.
+7. La regla de `main` exige que todos estos trabajos pasen antes de fusionar.
+8. Cada pull request se abre con esta plantilla, en `.github/pull_request_template.md`:
 
 ```markdown
 ## Qué cambia
@@ -68,13 +70,13 @@ jobs:
 # Varias versiones a la vez
 strategy:
   matrix:
-    node: [22, 24]
+    node: [24, 26]
 # ...y en setup-node:
 node-version: ${{ matrix.node }}
 cache: npm
 
-# hadolint
-- uses: hadolint/hadolint-action@v3.1.0
+# hadolint, fijado por commit
+- uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
   with:
     dockerfile: Dockerfile
 
@@ -85,7 +87,7 @@ needs: [codigo, dockerfile]
 - run: docker build -t api-citas:${{ github.sha }} .
 ```
 
-Los nombres de los trabajos aparecen en la regla de `main` después de la primera ejecución (por ejemplo `codigo (22)`).
+Los nombres de los trabajos aparecen en la regla de `main` después de la primera ejecución (por ejemplo `codigo (24)`).
 
 ## La prueba de fuego
 
@@ -101,7 +103,7 @@ Comprobad que la pull request queda bloqueada, mirad en el registro de cada trab
 
 ## Ampliación
 
-1. Limitad los permisos del token del flujo a solo lectura del código, con `permissions: contents: read` al principio del fichero.
+1. Activad en la regla de `main` que la rama tenga que estar al día con `main` antes de fusionar y explicad qué problema evita.
 2. Haced que una ejecución nueva cancele la anterior de la misma rama (`concurrency`) y poned un tiempo máximo a cada trabajo (`timeout-minutes`).
 3. Añadid al `README.md` la insignia (*badge*) con el estado del flujo.
 

@@ -22,8 +22,8 @@ Rol `exportadores`, que arranca dos contenedores en revisión y producción:
 
 | Contenedor | Imagen | Puerto | Qué mide |
 |---|---|---|---|
-| `node-exporter` | `prom/node-exporter` | 9100 | CPU, memoria, disco y red del servidor |
-| `cadvisor` | `gcr.io/cadvisor/cadvisor` | 8080 | Consumo de cada contenedor |
+| `node-exporter` | `prom/node-exporter:v1.13.1` | 9100 | CPU, memoria, disco y red del servidor |
+| `cadvisor` | `ghcr.io/google/cadvisor:0.61.1` | 8080 | Consumo de cada contenedor |
 
 Revisad en la documentación de cada imagen qué volúmenes de solo lectura necesita para ver el servidor desde dentro.
 
@@ -31,7 +31,7 @@ Revisad en la documentación de cada imagen qué volúmenes de solo lectura nece
 
 Rol `monitor`, con:
 
-- Prometheus (`prom/prometheus`) con un `prometheus.yml` generado desde una plantilla de Ansible. Los destinos salen del inventario, con las IP privadas de los servidores:
+- Prometheus (`prom/prometheus:v3.17.0`) con un `prometheus.yml` generado desde una plantilla de Ansible. Los destinos salen del inventario, con las IP privadas de los servidores:
 
 ```yaml
 scrape_configs:
@@ -44,7 +44,7 @@ scrape_configs:
 ```
 
   y otro trabajo igual con el puerto 8080 para cAdvisor.
-- Grafana (`grafana/grafana`) con la contraseña del administrador en una variable cifrada con `ansible-vault`, nunca en claro.
+- Grafana (`grafana/grafana:13.4.0`) con la contraseña del administrador en una variable cifrada con `ansible-vault`, nunca en claro.
 
 En Grafana, añadid Prometheus como fuente de datos (`http://IP_PRIVADA_MONITOR:9090`) e importad los paneles 1860 (servidores) y 14282 (contenedores).
 

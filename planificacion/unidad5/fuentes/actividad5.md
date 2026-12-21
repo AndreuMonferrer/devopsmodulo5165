@@ -42,6 +42,8 @@ updates:
       interval: weekly
 ```
 
+Dependabot también vigila las acciones fijadas por commit: cuando sale una versión nueva, propone el commit nuevo con su comentario de versión.
+
 - Revisad la alerta de `lodash`: qué vulnerabilidad es y en qué versión se corrige. No fusionéis todavía la pull request que abre Dependabot.
 
 ## 4. Analizar la imagen antes de fusionar
@@ -49,7 +51,7 @@ updates:
 Añadid al flujo `validar.yml` un paso al final del trabajo `imagen` que analice con Trivy la imagen recién construida y haga fallar el trabajo si tiene vulnerabilidades altas o críticas con solución:
 
 ```yaml
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           image-ref: api-citas:${{ github.sha }}
           severity: CRITICAL,HIGH
@@ -59,7 +61,7 @@ Añadid al flujo `validar.yml` un paso al final del trabajo `imagen` que analice
 
 La primera ejecución fallará por dos causas. Como cada una por separado sigue haciendo fallar el análisis, arregladlas en la misma pull request:
 
-- La imagen base: cambiad `node:16-bullseye` por `node:22-alpine`.
+- La imagen base: cambiad `node:16-bullseye` por `node:24-alpine`.
 - La librería: actualizad `lodash` a la versión que propone Dependabot con `npm install lodash@VERSION` y subid también el `package-lock.json`.
 
 Al fusionarla, Dependabot cierra sola su pull request porque ya no hace falta.

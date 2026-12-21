@@ -39,6 +39,10 @@ env:
   AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
   AWS_REGION: us-east-1
 
+concurrency:
+  group: infraestructura
+  cancel-in-progress: false
+
 defaults:
   run:
     working-directory: infra
@@ -51,12 +55,12 @@ jobs:
       matrix:
         entorno: [revision, produccion]
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_wrapper: false
       - run: terraform fmt -check
-      - run: terraform init
+      - run: terraform init -input=false
       - run: terraform workspace select ${{ matrix.entorno }}
       - run: terraform validate
       - run: terraform plan -var-file=${{ matrix.entorno }}.tfvars
@@ -69,7 +73,7 @@ Añadid dos trabajos que solo se ejecuten en el push a `main`:
 - `aplicar-revision`, con `environment: revision`, que lanza `terraform apply -auto-approve -var-file=revision.tfvars` en su espacio de trabajo.
 - `aplicar-produccion`, con `needs: aplicar-revision` y `environment: produccion`, igual pero con producción. Se queda esperando la aprobación de `operaciones`.
 
-La condición para que un trabajo solo se ejecute al fusionar es `if: github.event_name == 'push'`.
+La condición para que un trabajo solo se ejecute al fusionar es `if: github.event_name == 'push'`. El bloque `concurrency` del principio hace que dos ejecuciones nunca apliquen a la vez: la segunda espera a que acabe la primera, como haría un equipo con un solo estado compartido.
 
 ## 4. Comprobarlo
 

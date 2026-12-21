@@ -27,11 +27,11 @@ jobs:
     outputs:
       imagen: ${{ steps.nombre.outputs.imagen }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: nombre
         run: echo "imagen=ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
       - run: docker build -t ${{ steps.nombre.outputs.imagen }} .
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           image-ref: ${{ steps.nombre.outputs.imagen }}
           severity: CRITICAL,HIGH
@@ -69,7 +69,7 @@ Añadid al mismo fichero:
             --memory 256m -p 80:3000 ${{ needs.publicar.outputs.imagen }}
           FIN
       - name: Comprobar
-        run: sleep 5 && curl --fail http://${{ vars.HOST }}/salud
+        run: curl --fail --retry 10 --retry-delay 3 --retry-all-errors http://${{ vars.HOST }}/salud
 ```
 
 ## 3. Desplegar en producción

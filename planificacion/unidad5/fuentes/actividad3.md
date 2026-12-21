@@ -64,6 +64,8 @@ systemctl restart ssh
 
 - Asignad una IP elástica a cada instancia, para que la dirección no cambie entre sesiones.
 
+Guardad también el script en el repositorio, como `infra/arranque.sh`, con las partes en mayúsculas sin rellenar. Cómo se prepara un servidor es código, y tiene que estar versionado igual que la API.
+
 ## 3. Comprobar los perfiles
 
 En cada servidor, comprobad y anotad el resultado:
@@ -130,6 +132,7 @@ sudo journalctl -u ssh --since today | grep Accepted
 ```
 
 3. Comprobad que las actualizaciones de seguridad automáticas están activas (`unattended-upgrades`) y explicad por qué importan en un servidor de producción.
+4. Fijad la huella de cada servidor: guardad la salida de `ssh-keyscan` en una variable `SSH_KNOWN_HOSTS` de su entorno y usadla en el flujo en lugar de lanzar `ssh-keyscan` en cada ejecución. ¿Qué ataque evita?
 
 </div>
 

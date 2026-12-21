@@ -15,7 +15,7 @@ Terraform se ejecuta como contenedor, sin instalarlo. Añadid este alias a `~/.b
 ```bash
 alias terraform='docker run --rm -it -u "$(id -u):$(id -g)" -e HOME=/tmp \
   -e AWS_SHARED_CREDENTIALS_FILE=/aws/credentials -e AWS_CONFIG_FILE=/aws/config \
-  -v "$HOME/.aws:/aws:ro" -v "$PWD:/work" -w /work hashicorp/terraform:1.10'
+  -v "$HOME/.aws:/aws:ro" -v "$PWD:/work" -w /work hashicorp/terraform:1.17'
 ```
 
 Arrancad el Learner Lab, abrid *AWS Details* > *AWS CLI: Show* y copiad su contenido en `~/.aws/credentials`. En `~/.aws/config`:
@@ -42,7 +42,7 @@ infra/
 
 Copiad en `claves/` las claves públicas que generasteis en la unidad 5. Las públicas se pueden subir al repositorio. Las privadas, nunca.
 
-`arranque.sh.tftpl` es el script de arranque de la unidad 5, con tres huecos que rellena Terraform: `${entorno}`, `${clave_administrador}` y `${clave_despliegue}`.
+`arranque.sh.tftpl` es el `infra/arranque.sh` que ya tenéis en el repositorio, renombrado con `git mv`. Sus tres partes en mayúsculas pasan a ser huecos que rellena Terraform: `${entorno}`, `${clave_administrador}` y `${clave_despliegue}`.
 
 `versions.tf`:
 
@@ -145,7 +145,7 @@ Cuando termine, entrad por SSH con `administrador` y con `despliegue` a la IP qu
 3. Abrid el fichero `terraform.tfstate`. ¿Qué guarda y por qué no se debe subir al repositorio?
 4. Destruid todo con `terraform destroy` y comprobad en la consola que no queda nada.
 
-Añadid al `.gitignore` las líneas `.terraform/`, `*.tfstate` y `*.tfstate.backup`, y subid la carpeta `infra/` por pull request.
+Añadid al `.gitignore` las líneas `.terraform/`, `*.tfstate` y `*.tfstate.backup`, y subid la carpeta `infra/` por pull request. El fichero `.terraform.lock.hcl` que crea `init` sí se sube: fija la versión exacta del proveedor, igual que `package-lock.json` en la API.
 
 <div class="ampliacion">
 

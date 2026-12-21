@@ -26,7 +26,7 @@ Los valores van en `group_vars/revision.yml` y `group_vars/produccion.yml`.
 
 ## 2. El rol `app`
 
-Cread el rol `app` y el playbook `desplegar.yml`. El despliegue lo hace el usuario `despliegue`, no el administrador: en el playbook, `remote_user: despliegue` y sin `become`, porque le basta con estar en el grupo `docker`. La tarea principal usa `community.docker.docker_container`:
+Cread el rol `app` y el playbook `app.yml`. El despliegue lo hace el usuario `despliegue`, no el administrador: en el playbook, `remote_user: despliegue` y sin `become`, porque le basta con estar en el grupo `docker`. La tarea principal usa `community.docker.docker_container`:
 
 ```yaml
 - name: Ejecutar la API
@@ -54,7 +54,7 @@ Cread el rol `app` y el playbook `desplegar.yml`. El despliegue lo hace el usuar
 La imagen se pasa al lanzarlo:
 
 ```bash
-ansible-playbook desplegar.yml -l revision --private-key ~/.ssh/despliegue_revision \
+ansible-playbook app.yml -l revision --private-key ~/.ssh/despliegue_revision \
   -e imagen=ghcr.io/ORGANIZACION/api-citas:ETIQUETA
 ```
 
@@ -76,7 +76,7 @@ docker ps
 
 ## 4. En el flujo de despliegue
 
-Cambiad los trabajos `revision` y `produccion` de `desplegar.yml` de la unidad 5 para que, en lugar del `docker run` por SSH, lancen el playbook con la imagen recién publicada y la clave `SSH_KEY` de cada entorno, la misma que ya usaban. Desde ahora, las reglas del contenedor solo se cambian en `group_vars` y por pull request.
+Cambiad los trabajos `revision` y `produccion` del flujo `.github/workflows/desplegar.yml` de la unidad 5 para que, en lugar del `docker run` por SSH, instalen Ansible (`pipx install --include-deps ansible`) y lancen `app.yml` con la imagen recién publicada y la clave `SSH_KEY` de cada entorno, la misma que ya usaban. Desde ahora, las reglas del contenedor solo se cambian en `group_vars` y por pull request.
 
 <div class="ampliacion">
 
@@ -90,6 +90,6 @@ Cambiad los trabajos `revision` y `produccion` de `desplegar.yml` de la unidad 5
 
 ## Entrega
 
-- Rol `app`, `desplegar.yml` y `group_vars` con las reglas de los dos entornos.
+- Rol `app`, `app.yml` y `group_vars` con las reglas de los dos entornos.
 - Capturas de las cinco comprobaciones del apartado 3.
 - Captura del flujo de despliegue funcionando con Ansible.

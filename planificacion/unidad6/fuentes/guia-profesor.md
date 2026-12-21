@@ -14,7 +14,7 @@
 | 4 | Actividad 4. Verificar la infraestructura después de cada despliegue | e |
 | 5 | Examen práctico conjunto de las unidades 5 y 6 | Todos |
 
-Todo se trabaja sobre el repositorio `api-citas` de la unidad 5, por las mismas parejas. Al final de la actividad 2 las máquinas creadas a mano en la unidad 5 se sustituyen por las de Terraform.
+Todo se trabaja sobre el repositorio `api-citas` de la unidad 5, de forma individual y con el mismo compañero revisor. La cadena continúa: la Actividad 1 parte del `infra/arranque.sh` que se guardó en la unidad 5, y al final de la Actividad 2 las máquinas creadas a mano se sustituyen por las de Terraform, sin tocar el flujo de despliegue (solo cambia la variable `HOST`).
 
 Qué no repite de Plataformas de ejecución de contenedores: allí escriben infraestructura como código para montar la plataforma. Aquí lo importante es lo que diferencia un entorno de otro (parámetros, seguridad, aprobaciones) y que se cree y se verifique desde un flujo.
 
@@ -30,15 +30,17 @@ Qué no repite de Plataformas de ejecución de contenedores: allí escriben infr
 
 ## Antes de la primera sesión
 
-- Comprobad en un portátil del aula que los alias de Terraform y de la CLI de AWS funcionan y que la red deja descargar las imágenes `hashicorp/terraform:1.10` y `amazon/aws-cli`.
+- Comprobad en un portátil del aula que los alias de Terraform y de la CLI de AWS funcionan y que la red deja descargar las imágenes `hashicorp/terraform:1.17` y `amazon/aws-cli`.
 - Revisad la última versión 6.x del proveedor `hashicorp/aws`. Si ha salido la 7, mantened `~> 6.0` en el material.
 - Para la actividad 3, el alumnado necesita la CLI de GitHub (`gh`). Si no se puede instalar en los portátiles, los secretos se cambian a mano en *Settings* > *Secrets and variables* > *Actions*.
 
 ## Actividad 1
 
 - El alias ejecuta Terraform con el usuario del portátil para que la carpeta `.terraform` no quede a nombre de root.
+- Terraform 1.17 es la versión actual (diciembre de 2026). `required_version = ">= 1.10"` se mantiene porque `use_lockfile` necesita al menos la 1.10.
+- `.terraform.lock.hcl` se sube al repositorio: es lo que garantiza que el flujo de la Actividad 3 use la misma versión del proveedor que el portátil.
 - El script de arranque se convierte en plantilla: en `templatefile`, todo lo que va entre `${}` lo rellena Terraform. El script de la unidad 5 no usa `${}`, así que solo cambian los tres huecos.
-- Cambiar el tipo de instancia la modifica sin sustituirla (la para y la vuelve a arrancar). Cambiar la etiqueta, también. Es un buen momento para explicar `~` (modificar) frente a `-/+` (sustituir) en el plan.
+- Cambiar la etiqueta modifica la instancia sin pararla. Cambiar el tipo también la modifica sin sustituirla, pero AWS tiene que pararla y volver a arrancarla, así que hay un corte breve. Es un buen momento para explicar `~` (modificar) frente a `-/+` (sustituir) en el plan.
 - El estado local guarda los datos de todos los recursos, a veces con valores sensibles. Por eso no va al repositorio.
 
 ## Actividad 2
@@ -53,7 +55,9 @@ Qué no repite de Plataformas de ejecución de contenedores: allí escriben infr
 - `terraform_wrapper: false` es necesario para que `terraform output -raw` devuelva solo el valor y se pueda usar en la actividad 4.
 - El filtro `paths` hace que el flujo solo se lance cuando cambia `infra/`. Como el fichero del flujo está en `.github/`, el primer cambio necesita tocar algo de `infra/` para probarlo.
 - Si un alumno olvida actualizar los secretos, el error es `ExpiredToken` en `terraform init`. Es la pregunta 4.
-- Producción espera aprobación: la fusiona B y la aprueba A, como en la unidad 5.
+- Producción espera aprobación: la fusiona el alumno y la aprueba su revisor, como en la unidad 5.
+- `concurrency` evita que dos `apply` choquen. El bloqueo de `use_lockfile` también lo impediría, pero el trabajo fallaría en vez de esperar.
+- No se usa OIDC (lo habitual en empresa para no guardar credenciales de AWS en GitHub) porque el Learner Lab no deja crear roles de IAM. Conviene contarlo: en un entorno real las credenciales serían temporales y sin copiar a mano.
 
 ## Actividad 4
 

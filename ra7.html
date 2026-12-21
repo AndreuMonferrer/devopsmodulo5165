@@ -118,7 +118,7 @@ ansible-galaxy role init roles/mantenimiento
 <p>Cread <code>.github/workflows/mantenimiento.yml</code>:</p>
 <ul>
 <li>Se lanza cada domingo a las 3:00 (<code>schedule</code> con <code>cron: &quot;0 2 * * 0&quot;</code>, que es hora UTC) y también a mano (<code>workflow_dispatch</code>).</li>
-<li>Instala Ansible y las colecciones, prepara la clave del administrador y ejecuta <code>mantenimiento.yml</code>.</li>
+<li>Instala Ansible (<code>pipx install --include-deps ansible</code>) y las colecciones de <code>requirements.yml</code>, prepara la clave del administrador y ejecuta <code>mantenimiento.yml</code>.</li>
 <li>Primero revisión y después producción, con <code>environment</code> para que producción necesite aprobación.</li>
 <li>La clave privada del administrador va en un secreto <code>SSH_KEY_ADMIN</code> de cada entorno.</li>
 </ul>
@@ -211,7 +211,7 @@ ansible-galaxy role init roles/mantenimiento
 <ol>
 <li>Dibujad en <code>docs/despliegue.md</code> el recorrido completo con un diagrama en Mermaid, que GitHub muestra como imagen.</li>
 <li>Pasad un linter de Markdown sobre <code>docs/</code> dentro del flujo de validación.</li>
-<li>Pedid a otra pareja que despliegue vuestra API en sus servidores siguiendo solo vuestra documentación y anotad dónde se atascan.</li>
+<li>Pedid a vuestro compañero revisor que despliegue vuestra API en sus servidores siguiendo solo vuestra documentación y anotad dónde se atasca.</li>
 </ol>
 </div><h3>Entrega</h3>
 <ul>
@@ -282,7 +282,7 @@ ansible-galaxy role init roles/mantenimiento
 </tbody></table></div>
 <p>Los valores van en <code>group_vars/revision.yml</code> y <code>group_vars/produccion.yml</code>.</p>
 <h3>2. El rol <code>app</code></h3>
-<p>Cread el rol <code>app</code> y el playbook <code>desplegar.yml</code>. El despliegue lo hace el usuario <code>despliegue</code>, no el administrador: en el playbook, <code>remote_user: despliegue</code> y sin <code>become</code>, porque le basta con estar en el grupo <code>docker</code>. La tarea principal usa <code>community.docker.docker_container</code>:</p>
+<p>Cread el rol <code>app</code> y el playbook <code>app.yml</code>. El despliegue lo hace el usuario <code>despliegue</code>, no el administrador: en el playbook, <code>remote_user: despliegue</code> y sin <code>become</code>, porque le basta con estar en el grupo <code>docker</code>. La tarea principal usa <code>community.docker.docker_container</code>:</p>
 <pre class="copiable"><code class="language-yaml">- name: Ejecutar la API
   community.docker.docker_container:
     name: api-citas
@@ -305,7 +305,7 @@ ansible-galaxy role init roles/mantenimiento
       max-size: &quot;{{ tamano_registros }}&quot;
 </code></pre>
 <p>La imagen se pasa al lanzarlo:</p>
-<pre class="copiable"><code class="language-bash">ansible-playbook desplegar.yml -l revision --private-key ~/.ssh/despliegue_revision \
+<pre class="copiable"><code class="language-bash">ansible-playbook app.yml -l revision --private-key ~/.ssh/despliegue_revision \
   -e imagen=ghcr.io/ORGANIZACION/api-citas:ETIQUETA
 </code></pre>
 <h3>3. Comprobarlo</h3>
@@ -323,7 +323,7 @@ docker ps
 <li>Esperad un minuto y mirad el estado de salud con <code>docker ps</code> (<code>healthy</code>).</li>
 </ol>
 <h3>4. En el flujo de despliegue</h3>
-<p>Cambiad los trabajos <code>revision</code> y <code>produccion</code> de <code>desplegar.yml</code> de la unidad 5 para que, en lugar del <code>docker run</code> por SSH, lancen el playbook con la imagen recién publicada y la clave <code>SSH_KEY</code> de cada entorno, la misma que ya usaban. Desde ahora, las reglas del contenedor solo se cambian en <code>group_vars</code> y por pull request.</p>
+<p>Cambiad los trabajos <code>revision</code> y <code>produccion</code> del flujo <code>.github/workflows/desplegar.yml</code> de la unidad 5 para que, en lugar del <code>docker run</code> por SSH, instalen Ansible (<code>pipx install --include-deps ansible</code>) y lancen <code>app.yml</code> con la imagen recién publicada y la clave <code>SSH_KEY</code> de cada entorno, la misma que ya usaban. Desde ahora, las reglas del contenedor solo se cambian en <code>group_vars</code> y por pull request.</p>
 <div class="nota"><h3>Ampliación</h3>
 <ol>
 <li>Bajad la memoria de revisión a 16 MB, desplegad y explicad qué pasa y cómo se ve (<code>docker inspect</code>, campo <code>OOMKilled</code>).</li>
@@ -332,7 +332,7 @@ docker ps
 </ol>
 </div><h3>Entrega</h3>
 <ul>
-<li>Rol <code>app</code>, <code>desplegar.yml</code> y <code>group_vars</code> con las reglas de los dos entornos.</li>
+<li>Rol <code>app</code>, <code>app.yml</code> y <code>group_vars</code> con las reglas de los dos entornos.</li>
 <li>Capturas de las cinco comprobaciones del apartado 3.</li>
 <li>Captura del flujo de despliegue funcionando con Ansible.</li>
 </ul>
@@ -358,13 +358,13 @@ docker ps
 </thead>
 <tbody><tr>
 <td><code>node-exporter</code></td>
-<td><code>prom/node-exporter</code></td>
+<td><code>prom/node-exporter:v1.13.1</code></td>
 <td>9100</td>
 <td>CPU, memoria, disco y red del servidor</td>
 </tr>
 <tr>
 <td><code>cadvisor</code></td>
-<td><code>gcr.io/cadvisor/cadvisor</code></td>
+<td><code>ghcr.io/google/cadvisor:0.61.1</code></td>
 <td>8080</td>
 <td>Consumo de cada contenedor</td>
 </tr>
@@ -373,7 +373,7 @@ docker ps
 <h3>3. Prometheus y Grafana, en el servidor de monitorización</h3>
 <p>Rol <code>monitor</code>, con:</p>
 <ul>
-<li>Prometheus (<code>prom/prometheus</code>) con un <code>prometheus.yml</code> generado desde una plantilla de Ansible. Los destinos salen del inventario, con las IP privadas de los servidores:</li>
+<li>Prometheus (<code>prom/prometheus:v3.17.0</code>) con un <code>prometheus.yml</code> generado desde una plantilla de Ansible. Los destinos salen del inventario, con las IP privadas de los servidores:</li>
 </ul>
 <pre class="copiable"><code class="language-yaml">scrape_configs:
   - job_name: servidores
@@ -385,7 +385,7 @@ docker ps
 </code></pre>
 <p>  y otro trabajo igual con el puerto 8080 para cAdvisor.</p>
 <ul>
-<li>Grafana (<code>grafana/grafana</code>) con la contraseña del administrador en una variable cifrada con <code>ansible-vault</code>, nunca en claro.</li>
+<li>Grafana (<code>grafana/grafana:13.4.0</code>) con la contraseña del administrador en una variable cifrada con <code>ansible-vault</code>, nunca en claro.</li>
 </ul>
 <p>En Grafana, añadid Prometheus como fuente de datos (<code>http://IP_PRIVADA_MONITOR:9090</code>) e importad los paneles 1860 (servidores) y 14282 (contenedores).</p>
 <h3>4. Medir</h3>

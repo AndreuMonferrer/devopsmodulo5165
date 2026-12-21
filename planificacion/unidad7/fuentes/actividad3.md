@@ -58,7 +58,7 @@ Añadid también al `Dockerfile` las etiquetas estándar de las imágenes (`org.
 
 1. Dibujad en `docs/despliegue.md` el recorrido completo con un diagrama en Mermaid, que GitHub muestra como imagen.
 2. Pasad un linter de Markdown sobre `docs/` dentro del flujo de validación.
-3. Pedid a otra pareja que despliegue vuestra API en sus servidores siguiendo solo vuestra documentación y anotad dónde se atascan.
+3. Pedid a vuestro compañero revisor que despliegue vuestra API en sus servidores siguiendo solo vuestra documentación y anotad dónde se atasca.
 
 </div>
 

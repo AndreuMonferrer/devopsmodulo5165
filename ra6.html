@@ -28,7 +28,7 @@
 <p>Terraform se ejecuta como contenedor, sin instalarlo. Añadid este alias a <code>~/.bashrc</code> y abrid una terminal nueva:</p>
 <pre class="copiable"><code class="language-bash">alias terraform=&#39;docker run --rm -it -u &quot;$(id -u):$(id -g)&quot; -e HOME=/tmp \
   -e AWS_SHARED_CREDENTIALS_FILE=/aws/credentials -e AWS_CONFIG_FILE=/aws/config \
-  -v &quot;$HOME/.aws:/aws:ro&quot; -v &quot;$PWD:/work&quot; -w /work hashicorp/terraform:1.10&#39;
+  -v &quot;$HOME/.aws:/aws:ro&quot; -v &quot;$PWD:/work&quot; -w /work hashicorp/terraform:1.17&#39;
 </code></pre>
 <p>Arrancad el Learner Lab, abrid <em>AWS Details</em> &gt; <em>AWS CLI: Show</em> y copiad su contenido en <code>~/.aws/credentials</code>. En <code>~/.aws/config</code>:</p>
 <pre class="copiable"><code class="language-ini">[default]
@@ -46,7 +46,7 @@ region = us-east-1
     └── despliegue_revision.pub
 </code></pre>
 <p>Copiad en <code>claves/</code> las claves públicas que generasteis en la unidad 5. Las públicas se pueden subir al repositorio. Las privadas, nunca.</p>
-<p><code>arranque.sh.tftpl</code> es el script de arranque de la unidad 5, con tres huecos que rellena Terraform: <code>${entorno}</code>, <code>${clave_administrador}</code> y <code>${clave_despliegue}</code>.</p>
+<p><code>arranque.sh.tftpl</code> es el <code>infra/arranque.sh</code> que ya tenéis en el repositorio, renombrado con <code>git mv</code>. Sus tres partes en mayúsculas pasan a ser huecos que rellena Terraform: <code>${entorno}</code>, <code>${clave_administrador}</code> y <code>${clave_despliegue}</code>.</p>
 <p><code>versions.tf</code>:</p>
 <pre class="copiable"><code class="language-hcl">terraform {
   required_version = &quot;&gt;= 1.10&quot;
@@ -134,7 +134,7 @@ terraform apply      # lo crea
 <li>Abrid el fichero <code>terraform.tfstate</code>. ¿Qué guarda y por qué no se debe subir al repositorio?</li>
 <li>Destruid todo con <code>terraform destroy</code> y comprobad en la consola que no queda nada.</li>
 </ol>
-<p>Añadid al <code>.gitignore</code> las líneas <code>.terraform/</code>, <code>*.tfstate</code> y <code>*.tfstate.backup</code>, y subid la carpeta <code>infra/</code> por pull request.</p>
+<p>Añadid al <code>.gitignore</code> las líneas <code>.terraform/</code>, <code>*.tfstate</code> y <code>*.tfstate.backup</code>, y subid la carpeta <code>infra/</code> por pull request. El fichero <code>.terraform.lock.hcl</code> que crea <code>init</code> sí se sube: fija la versión exacta del proveedor, igual que <code>package-lock.json</code> en la API.</p>
 <div class="nota"><h3>Ampliación</h3>
 <ol>
 <li>Añadid una salida con el comando SSH completo para entrar como administrador.</li>
@@ -154,7 +154,7 @@ terraform apply      # lo crea
 <p class="chips"><span class="ce" title="Se han creado ficheros de definición de infraestructura como código y SDH (Software Define Hardware), usando el lenguaje propio de la plataforma de despliegue.">CE 6a</span><span class="ce" title="Se han configurado unas definiciones técnicas de uso de control y de seguridad digital para cada entorno, especificando roles de acceso del usuario, roles de acceso del código, acceso al almacenamiento, acceso a las API, entre otros recursos.">CE 6c</span></p>
 <p>Revisión y producción deben ser iguales en su forma y distintos solo en lo que se decide: tamaño, quién entra y cómo se protegen los datos. Para eso se usan los mismos ficheros con un fichero de parámetros por entorno. Al terminar, estos servidores sustituyen a los que creasteis a mano en la unidad 5.</p>
 <h3>1. Estado compartido</h3>
-<p>El estado no puede quedarse en un portátil: lo necesitan el compañero y, en la próxima actividad, GitHub Actions.</p>
+<p>El estado no puede quedarse en un portátil: lo necesita cualquiera que trabaje en la infraestructura y, en la próxima actividad, GitHub Actions.</p>
 <ul>
 <li>Cread a mano en la consola un bucket de S3 para el estado, por ejemplo <code>tfstate-NOMBRE-ORGANIZACION</code>, con el acceso público bloqueado y el control de versiones activado.</li>
 <li>Añadid a <code>versions.tf</code>, dentro del bloque <code>terraform</code>:</li>
@@ -318,6 +318,10 @@ env:
   AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
   AWS_REGION: us-east-1
 
+concurrency:
+  group: infraestructura
+  cancel-in-progress: false
+
 defaults:
   run:
     working-directory: infra
@@ -330,12 +334,12 @@ jobs:
       matrix:
         entorno: [revision, produccion]
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_wrapper: false
       - run: terraform fmt -check
-      - run: terraform init
+      - run: terraform init -input=false
       - run: terraform workspace select ${{ matrix.entorno }}
       - run: terraform validate
       - run: terraform plan -var-file=${{ matrix.entorno }}.tfvars
@@ -346,7 +350,7 @@ jobs:
 <li><code>aplicar-revision</code>, con <code>environment: revision</code>, que lanza <code>terraform apply -auto-approve -var-file=revision.tfvars</code> en su espacio de trabajo.</li>
 <li><code>aplicar-produccion</code>, con <code>needs: aplicar-revision</code> y <code>environment: produccion</code>, igual pero con producción. Se queda esperando la aprobación de <code>operaciones</code>.</li>
 </ul>
-<p>La condición para que un trabajo solo se ejecute al fusionar es <code>if: github.event_name == &#39;push&#39;</code>.</p>
+<p>La condición para que un trabajo solo se ejecute al fusionar es <code>if: github.event_name == &#39;push&#39;</code>. El bloque <code>concurrency</code> del principio hace que dos ejecuciones nunca apliquen a la vez: la segunda espera a que acabe la primera, como haría un equipo con un solo estado compartido.</p>
 <h3>4. Comprobarlo</h3>
 <ol>
 <li>En una rama, cambiad en <code>revision.tfvars</code> el tipo de instancia a <code>t3.small</code> y abrid la pull request. Leed el plan de los dos entornos: ¿por qué en producción no cambia nada?</li>

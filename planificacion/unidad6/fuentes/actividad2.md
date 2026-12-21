@@ -10,7 +10,7 @@ Revisión y producción deben ser iguales en su forma y distintos solo en lo que
 
 ## 1. Estado compartido
 
-El estado no puede quedarse en un portátil: lo necesitan el compañero y, en la próxima actividad, GitHub Actions.
+El estado no puede quedarse en un portátil: lo necesita cualquiera que trabaje en la infraestructura y, en la próxima actividad, GitHub Actions.
 
 - Cread a mano en la consola un bucket de S3 para el estado, por ejemplo `tfstate-NOMBRE-ORGANIZACION`, con el acceso público bloqueado y el control de versiones activado.
 - Añadid a `versions.tf`, dentro del bloque `terraform`:
