@@ -42,7 +42,15 @@ Subid `laboratorio-herramientas.zip` a Aules. El token de `config.py` es inventa
 
 Cread la clase del Learner Lab y dad de alta al alumnado. Cada alumno tiene su propio laboratorio y su propio presupuesto.
 
-**4. La red del aula**
+**4. El Learner Lab**
+
+- Clase creada como «AWS Academy Learner Lab» (es el antiguo «Learner Lab – Foundation Services»). La fecha de fin tiene que ser posterior al final del RA7: lo que crea el alumnado se conserva hasta esa fecha.
+- Invitad a los cinco alumnos con su correo antes de la sesión 1. Se dan de alta en el último apartado de la Actividad 1.
+- Las clases duran 2 horas y la sesión del laboratorio 4, así que nunca se corta en mitad de una clase. Aun así, que pulsen *End Lab* al acabar: si no, las instancias siguen encendidas hasta completar las 4 horas.
+- Desde vuestro panel del curso se ve el gasto y el tiempo de cada alumno. Lo que más consume es cada IP elástica, que cobra las 24 horas del día aunque la instancia esté parada.
+- El alumnado tiene la *Guía del Learner Lab* (PDF aparte) con la rutina de cada clase y las normas.
+
+**5. La red del aula**
 
 Comprobado el 21 de diciembre de 2026 desde un portátil del alumnado (Ubuntu MATE) en la red del instituto: el SSH saliente por el puerto 22 funciona, se llega a Docker Hub y a GHCR, y el SSH por el 443 está cortado (no hace falta). Las órdenes de las actividades se escriben tal cual en la terminal de Ubuntu.
 
@@ -58,7 +66,7 @@ docker run --rm -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.77.0 image --d
 
 Las órdenes de Trivy de la Actividad 1 llevan un volumen `trivy-cache` para que la base de datos se descargue una vez y se reutilice. Sin él, se volvería a bajar en cada análisis.
 
-**5. Versiones**
+**6. Versiones**
 
 Todas las imágenes y acciones van con versión fija. En marzo de 2026 atacaron la cadena de suministro de Trivy: publicaron una versión con malware (0.69.4) y movieron casi todas las etiquetas de `aquasecurity/trivy-action` hasta la 0.34.2 a código que robaba credenciales. Por eso las acciones de terceros se fijan por commit (SHA) y se usan versiones posteriores al incidente (Trivy 0.77.0 y `trivy-action` 0.36.0). Versiones a fecha de diciembre de 2026: `actions/checkout` y `actions/setup-node` v7, `hadolint-action` v3.5.0, `trivy-action` v0.36.0, Node 24 y 26 (las dos LTS). GitHub retiró Node 20 de sus runners en septiembre de 2026, así que las versiones antiguas de las acciones (`@v4`) ya no se deben usar.
 
@@ -69,6 +77,13 @@ Todas las imágenes y acciones van con versión fija. En marzo de 2026 atacaron 
 - hadolint monta la carpeta (no lee el `Dockerfile` por la entrada) para que vea el `.hadolint.yaml` de la ampliación.
 - gitleaks y Trivy terminan con código de error cuando encuentran algo. Es lo esperado.
 - Códigos de salida esperados en el paso 3 (sacados de la documentación de cada herramienta, pendientes de comprobar en un portátil del aula): hadolint 1 con `warning` y 0 con `error` (todos sus hallazgos son avisos), Trivy 1 en los dos casos (PyYAML 5.3 tiene una vulnerabilidad crítica con solución), Semgrep 0 sin `--error` y 1 con él, gitleaks 1 por defecto y 0 con `--exit-code 0`.
+- Reconocimiento de la cuenta (paso 6). Lo importante es que interpreten las respuestas, no la orden exacta:
+  - `aws sts get-caller-identity`: un rol asumido (`assumed-role/voclabs/...`), no un usuario. Por eso las credenciales caducan con la sesión.
+  - `aws ec2 describe-vpcs --filters Name=is-default,Values=true` y `aws ec2 describe-subnets`: 172.31.0.0/16, con una subred por zona (seis en us-east-1).
+  - `aws ec2 describe-key-pairs`: `vockey`.
+  - `aws ec2 describe-images --owners 099720109477 --filters "Name=name,Values=ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*" --query 'sort_by(Images,&CreationDate)[-1].ImageId'`
+  - `aws ec2 run-instances --dry-run --image-id <AMI> --instance-type t3.micro`: `DryRunOperation`, es decir, estaría permitido. Con `c5.24xlarge`: `UnauthorizedOperation`, porque el Learner Lab limita los tipos de instancia. `aws iam create-user`: `AccessDenied`. Consecuencia: en la unidad 6 no se puede usar OIDC ni un usuario propio para GitHub Actions.
+  - Si CloudShell no estuviera disponible, la misma CLI funciona desde el portátil con Docker y las credenciales de *AWS Details*: `docker run --rm -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN -e AWS_DEFAULT_REGION=us-east-1 amazon/aws-cli sts get-caller-identity`.
 - Política razonable: bloquear secretos, vulnerabilidades críticas con solución y los hallazgos de Semgrep de severidad alta. Dejar como aviso el estilo de hadolint y las vulnerabilidades sin solución.
 - Hallazgos que deben salir: hadolint (`python:latest`, `apt-get` sin versión ni limpieza, `CMD` sin formato JSON), Semgrep (`shell=True` y `yaml.load`), gitleaks (token de `config.py`), Trivy fs (`PyYAML`, `requests` y `flask`), Trivy config (contenedor como root y puerto 22).
 

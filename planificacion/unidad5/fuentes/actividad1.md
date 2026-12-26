@@ -84,10 +84,28 @@ Justificad cada fila en una línea: un bloqueo de más frena al equipo sin motiv
 
 5. Corregid en el proyecto tres de los hallazgos, uno de ellos el secreto, y volved a pasar la herramienta para comprobar que ya no aparece.
 
-## Antes de terminar
+## Reconocer la cuenta de AWS
 
-- Activad la verificación en dos pasos (2FA) en vuestra cuenta de GitHub.
-- Entrad en el Learner Lab de AWS Academy y comprobad que podéis arrancar el laboratorio.
+Antes de desplegar nada en una cuenta que no conocéis, hay que saber con qué identidad se trabaja, qué hay ya creado y qué está permitido. Daos de alta en el Learner Lab con la invitación del correo, arrancad el laboratorio y abrid AWS CloudShell (el icono de terminal de la barra superior de la consola) en us-east-1.
+
+6. Averiguad con la CLI de AWS (`aws <servicio> <acción>`, y `aws <servicio> help` para ver qué acciones hay):
+    - Con qué identidad trabajáis y en qué cuenta.
+    - El rango de direcciones (CIDR) de la VPC por defecto y en cuántas zonas de disponibilidad tiene subred.
+    - Qué pares de claves hay ya creados.
+    - El identificador (AMI) de la imagen más reciente de Ubuntu 24.04 que publica Canonical (propietario `099720109477`).
+    - Si os dejarían lanzar una `t3.micro` y una `c5.24xlarge` con esa AMI, sin crear ninguna (`--dry-run`), y si podéis crear un usuario de IAM.
+
+| Pregunta | Respuesta | Orden que la da |
+|---|---|---|
+| Identidad y cuenta | | |
+| CIDR y zonas de la VPC por defecto | | |
+| Pares de claves | | |
+| AMI de Ubuntu 24.04 | | |
+| `t3.micro`, `c5.24xlarge` y usuario de IAM | | |
+
+En la última fila, explicad qué significa cada respuesta de AWS y qué consecuencias tiene para lo que vais a montar.
+
+7. Activad la verificación en dos pasos (2FA) en vuestra cuenta de GitHub.
 
 <div class="ampliacion">
 
@@ -109,4 +127,4 @@ trivy image --severity CRITICAL,HIGH python:3.13-slim
 
 ## Entrega
 
-Documento con las dos tablas, el código de salida de cada orden del paso 3 y las capturas de las tres correcciones (antes y después).
+Documento con las tres tablas, el código de salida de cada orden del paso 3 y las capturas de las tres correcciones (antes y después).

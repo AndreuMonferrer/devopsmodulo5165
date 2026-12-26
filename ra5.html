@@ -560,11 +560,56 @@ gitleaks dir /repo --exit-code 0
 <ol start="5">
 <li>Corregid en el proyecto tres de los hallazgos, uno de ellos el secreto, y volved a pasar la herramienta para comprobar que ya no aparece.</li>
 </ol>
-<h3>Antes de terminar</h3>
-<ul>
-<li>Activad la verificación en dos pasos (2FA) en vuestra cuenta de GitHub.</li>
-<li>Entrad en el Learner Lab de AWS Academy y comprobad que podéis arrancar el laboratorio.</li>
+<h3>Reconocer la cuenta de AWS</h3>
+<p>Antes de desplegar nada en una cuenta que no conocéis, hay que saber con qué identidad se trabaja, qué hay ya creado y qué está permitido. Daos de alta en el Learner Lab con la invitación del correo, arrancad el laboratorio y abrid AWS CloudShell (el icono de terminal de la barra superior de la consola) en us-east-1.</p>
+<ol start="6">
+<li>Averiguad con la CLI de AWS (<code>aws &lt;servicio&gt; &lt;acción&gt;</code>, y <code>aws &lt;servicio&gt; help</code> para ver qué acciones hay):<ul>
+<li>Con qué identidad trabajáis y en qué cuenta.</li>
+<li>El rango de direcciones (CIDR) de la VPC por defecto y en cuántas zonas de disponibilidad tiene subred.</li>
+<li>Qué pares de claves hay ya creados.</li>
+<li>El identificador (AMI) de la imagen más reciente de Ubuntu 24.04 que publica Canonical (propietario <code>099720109477</code>).</li>
+<li>Si os dejarían lanzar una <code>t3.micro</code> y una <code>c5.24xlarge</code> con esa AMI, sin crear ninguna (<code>--dry-run</code>), y si podéis crear un usuario de IAM.</li>
 </ul>
+</li>
+</ol>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Pregunta</th>
+<th>Respuesta</th>
+<th>Orden que la da</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Identidad y cuenta</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>CIDR y zonas de la VPC por defecto</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Pares de claves</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>AMI de Ubuntu 24.04</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>t3.micro</code>, <code>c5.24xlarge</code> y usuario de IAM</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>En la última fila, explicad qué significa cada respuesta de AWS y qué consecuencias tiene para lo que vais a montar.</p>
+<ol start="7">
+<li>Activad la verificación en dos pasos (2FA) en vuestra cuenta de GitHub.</li>
+</ol>
 <div class="nota"><h3>Ampliación</h3>
 <ol>
 <li>Comparad dos imágenes base con Trivy y anotad cuántas vulnerabilidades críticas y altas tiene cada una:</li>
@@ -578,7 +623,7 @@ trivy image --severity CRITICAL,HIGH python:3.13-slim
 <li>Marcad un hallazgo de Semgrep como falso positivo con un comentario <code># nosemgrep</code> y justificad en el documento por qué lo es o por qué no deberíais hacerlo.</li>
 </ol>
 </div><h3>Entrega</h3>
-<p>Documento con las dos tablas, el código de salida de cada orden del paso 3 y las capturas de las tres correcciones (antes y después).</p>
+<p>Documento con las tres tablas, el código de salida de cada orden del paso 3 y las capturas de las tres correcciones (antes y después).</p>
 </section><section class="panel" role="tabpanel" id="p-a2" aria-labelledby="tab-a2" hidden>
 <p class="meta">Unidad 5. Actividad 2</p>
 <h2>Configurar el acceso a un repositorio en una organización de GitHub</h2>
@@ -1081,7 +1126,7 @@ jobs:
 </ul>
 </section><section class="panel" role="tabpanel" id="p-recursos" aria-labelledby="tab-recursos" hidden>
 <h2>Recursos</h2>
-<h3>Actividades en PDF</h3><ul><li><a href="planificacion/unidad5/Actividad%201%20Analizar%20un%20proyecto%20con%20herramientas%20de%20calidad%20y%20seguridad.pdf">Actividad 1 Analizar un proyecto con herramientas de calidad y seguridad</a></li><li><a href="planificacion/unidad5/Actividad%202%20Configurar%20el%20acceso%20a%20un%20repositorio%20en%20una%20organizaci%C3%B3n%20de%20GitHub.pdf">Actividad 2 Configurar el acceso a un repositorio en una organización de GitHub</a></li><li><a href="planificacion/unidad5/Actividad%203%20Preparar%20el%20acceso%20a%20los%20entornos%20de%20revisi%C3%B3n%20y%20producci%C3%B3n%20en%20AWS.pdf">Actividad 3 Preparar el acceso a los entornos de revisión y producción en AWS</a></li><li><a href="planificacion/unidad5/Actividad%204%20Validar%20autom%C3%A1ticamente%20cada%20cambio%20de%20la%20API.pdf">Actividad 4 Validar automáticamente cada cambio de la API</a></li><li><a href="planificacion/unidad5/Actividad%205%20Analizar%20la%20seguridad%20del%20c%C3%B3digo%20y%20vigilar%20las%20dependencias.pdf">Actividad 5 Analizar la seguridad del código y vigilar las dependencias</a></li><li><a href="planificacion/unidad5/Actividad%206%20Publicar%20la%20imagen%20y%20desplegarla%20en%20los%20entornos%20de%20revisi%C3%B3n%20y%20producci%C3%B3n.pdf">Actividad 6 Publicar la imagen y desplegarla en los entornos de revisión y producción</a></li></ul><h3>Material de partida</h3><ul><li><a href="planificacion/material-partida/laboratorio-herramientas.zip">laboratorio-herramientas.zip</a>, el proyecto de la actividad 1</li><li>La plantilla del repositorio <code>api-citas</code> la indica el profesor en Aules.</li></ul>
+<h3>Actividades en PDF</h3><ul><li><a href="planificacion/unidad5/Actividad%201%20Analizar%20un%20proyecto%20con%20herramientas%20de%20calidad%20y%20seguridad.pdf">Actividad 1 Analizar un proyecto con herramientas de calidad y seguridad</a></li><li><a href="planificacion/unidad5/Actividad%202%20Configurar%20el%20acceso%20a%20un%20repositorio%20en%20una%20organizaci%C3%B3n%20de%20GitHub.pdf">Actividad 2 Configurar el acceso a un repositorio en una organización de GitHub</a></li><li><a href="planificacion/unidad5/Actividad%203%20Preparar%20el%20acceso%20a%20los%20entornos%20de%20revisi%C3%B3n%20y%20producci%C3%B3n%20en%20AWS.pdf">Actividad 3 Preparar el acceso a los entornos de revisión y producción en AWS</a></li><li><a href="planificacion/unidad5/Actividad%204%20Validar%20autom%C3%A1ticamente%20cada%20cambio%20de%20la%20API.pdf">Actividad 4 Validar automáticamente cada cambio de la API</a></li><li><a href="planificacion/unidad5/Actividad%205%20Analizar%20la%20seguridad%20del%20c%C3%B3digo%20y%20vigilar%20las%20dependencias.pdf">Actividad 5 Analizar la seguridad del código y vigilar las dependencias</a></li><li><a href="planificacion/unidad5/Actividad%206%20Publicar%20la%20imagen%20y%20desplegarla%20en%20los%20entornos%20de%20revisi%C3%B3n%20y%20producci%C3%B3n.pdf">Actividad 6 Publicar la imagen y desplegarla en los entornos de revisión y producción</a></li></ul><h3>Material de partida</h3><ul><li><a href="planificacion/material-partida/laboratorio-herramientas.zip">laboratorio-herramientas.zip</a>, el proyecto de la actividad 1</li><li><a href="planificacion/unidad5/Guía del Learner Lab de AWS Academy.pdf">Guía del Learner Lab de AWS Academy</a> (PDF)</li><li>La plantilla del repositorio <code>api-citas</code> la indica el profesor en Aules.</li></ul>
 </section></div></main>
 <script src="assets/pestanas.js?v=7"></script>
 <footer class="pie">Módulo 5165. Metodología DevOps: preparación de entornos de despliegue. Curso de especialización en Despliegue de productos software en contenedores. IES Caminàs, curso 2026-2027.</footer>
