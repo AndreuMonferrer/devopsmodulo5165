@@ -103,6 +103,18 @@ Antes de desplegar nada en una cuenta que no conocéis, hay que saber con qué i
 | AMI de Ubuntu 24.04 | | |
 | `t3.micro`, `c5.24xlarge` y usuario de IAM | | |
 
+Pistas:
+
+- Las acciones que consultan empiezan por `describe-` o `get-`: `aws sts get-caller-identity`, `aws ec2 describe-vpcs`, `aws ec2 describe-subnets`, `aws ec2 describe-key-pairs`, `aws ec2 describe-images`.
+- La respuesta es un JSON largo. Con `--query` os quedáis con lo que interesa y con `--output table` se lee mejor:
+
+```bash
+aws ec2 describe-vpcs --filters Name=is-default,Values=true --query "Vpcs[].CidrBlock"
+```
+
+- Para la AMI, filtrad por propietario y nombre (`--owners 099720109477 --filters "Name=name,Values=ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"`) y ordenad por fecha (`sort_by(Images,&CreationDate)[-1].ImageId`).
+- `aws ec2 run-instances --dry-run --image-id AMI --instance-type t3.micro` no crea nada: solo contesta si os dejaría. Para el usuario de IAM, probad `aws iam create-user --user-name prueba`.
+
 En la última fila, explicad qué significa cada respuesta de AWS y qué consecuencias tiene para lo que vais a montar.
 
 7. Activad la verificación en dos pasos (2FA) en vuestra cuenta de GitHub.

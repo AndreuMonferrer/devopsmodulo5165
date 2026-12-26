@@ -104,7 +104,7 @@ Todas las imágenes y acciones van con versión fija. En marzo de 2026 atacaron 
 - Los cambios del `Dockerfile` y de `.github` los propone el alumno y los aprueba su revisor. Si el revisor falta un día, el alumno os puede añadir a `operaciones` temporalmente para desbloquearlo.
 - Los tokens *fine-grained* de una organización necesitan aprobación por defecto: el alumno la da en *Settings* > *Personal access tokens* > *Pending requests*.
 - Los nombres de organización en minúsculas evitan problemas en la Actividad 5 con el registro de imágenes.
-- Incidente del token: se revoca desde la organización (*Settings* > *Personal access tokens* > *Active tokens*) o lo borra su dueño. En el registro aparecen la petición, la aprobación y la revocación (`personal_access_token.request_created`, `.request_approved`, `.access_revoked`). Lo que se busca es que no se limiten a borrar el issue: el token sigue siendo válido aunque ya no se vea.
+- Incidente del token: revocarlo en la organización corta el acceso a sus repositorios privados, pero el token sigue existiendo. Como el repositorio es público, la comprobación fiable es que el dueño lo borre y `api.github.com/user` responda `Bad credentials`. En el registro aparecen la petición, la aprobación y la revocación (`personal_access_token.request_created`, `.request_approved`, `.access_revoked`). Lo que se busca es que no se limiten a borrar el issue: el token sigue siendo válido aunque ya no se vea.
 - Incidente de la baja: lo limpio es sacarlo de la organización (pierde todo de una vez) y volver a invitarlo. Sacarlo solo del equipo también vale si comprueban que no le queda acceso por otro lado.
 
 ## Actividad 3

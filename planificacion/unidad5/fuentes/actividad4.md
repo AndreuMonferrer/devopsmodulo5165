@@ -87,7 +87,22 @@ needs: [codigo, dockerfile]
 
 # Construir la imagen
 - run: docker build -t api-citas:${{ github.sha }} .
+
+# Al principio del fichero, al nivel de on:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# En cada trabajo, al nivel de runs-on:
+timeout-minutes: 10
+
+# Escribir en el resumen de la ejecución
+- run: echo "texto" >> "$GITHUB_STEP_SUMMARY"
 ```
+
+Para el resumen con la cobertura: `npm test` imprime al final una tabla con la línea `all files`. Guardad la salida en un fichero con `npm test | tee salida.txt` y añadid esa línea al resumen con `grep`.
 
 Los nombres de los trabajos aparecen en la regla de `main` después de la primera ejecución (por ejemplo `codigo (24)`).
 

@@ -606,6 +606,17 @@ gitleaks dir /repo --exit-code 0
 <td></td>
 </tr>
 </tbody></table></div>
+<p>Pistas:</p>
+<ul>
+<li>Las acciones que consultan empiezan por <code>describe-</code> o <code>get-</code>: <code>aws sts get-caller-identity</code>, <code>aws ec2 describe-vpcs</code>, <code>aws ec2 describe-subnets</code>, <code>aws ec2 describe-key-pairs</code>, <code>aws ec2 describe-images</code>.</li>
+<li>La respuesta es un JSON largo. Con <code>--query</code> os quedáis con lo que interesa y con <code>--output table</code> se lee mejor:</li>
+</ul>
+<pre class="copiable"><code class="language-bash">aws ec2 describe-vpcs --filters Name=is-default,Values=true --query &quot;Vpcs[].CidrBlock&quot;
+</code></pre>
+<ul>
+<li>Para la AMI, filtrad por propietario y nombre (<code>--owners 099720109477 --filters &quot;Name=name,Values=ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*&quot;</code>) y ordenad por fecha (<code>sort_by(Images,&amp;CreationDate)[-1].ImageId</code>).</li>
+<li><code>aws ec2 run-instances --dry-run --image-id AMI --instance-type t3.micro</code> no crea nada: solo contesta si os dejaría. Para el usuario de IAM, probad <code>aws iam create-user --user-name prueba</code>.</li>
+</ul>
 <p>En la última fila, explicad qué significa cada respuesta de AWS y qué consecuencias tiene para lo que vais a montar.</p>
 <ol start="7">
 <li>Activad la verificación en dos pasos (2FA) en vuestra cuenta de GitHub.</li>
@@ -632,9 +643,9 @@ trivy image --severity CRITICAL,HIGH python:3.13-slim
 <h3>Requisitos</h3>
 <p><strong>Organización</strong></p>
 <ul>
-<li>Cread una organización gratuita con un nombre en minúsculas, por ejemplo <code>citas-garcia</code>, e invitad a vuestro compañero revisor y al profesor. Como propietarios de la organización, vosotros tenéis todos los permisos (Admin).</li>
-<li>Permiso base de los miembros: ninguno (<em>No permission</em>).</li>
-<li>Verificación en dos pasos obligatoria para todos los miembros.</li>
+<li>Cread una organización gratuita (vuestra foto &gt; <em>Your organizations</em> &gt; <em>New organization</em>, plan <em>Free</em>) con un nombre en minúsculas, por ejemplo <code>citas-garcia</code>, e invitad a vuestro compañero revisor y al profesor (<em>People</em> &gt; <em>Invite member</em>). Como propietarios de la organización, vosotros tenéis todos los permisos (Admin).</li>
+<li>Permiso base de los miembros: ninguno (<em>Settings</em> &gt; <em>Member privileges</em> &gt; <em>Base permissions</em>: <em>No permission</em>).</li>
+<li>Verificación en dos pasos obligatoria para todos los miembros (<em>Settings</em> &gt; <em>Authentication security</em>).</li>
 </ul>
 <p><strong>Equipos</strong></p>
 <div class="tabla"><table>
@@ -661,11 +672,13 @@ trivy image --severity CRITICAL,HIGH python:3.13-slim
 <td>Read</td>
 </tr>
 </tbody></table></div>
+<p>Los equipos se crean en la pestaña <em>Teams</em> de la organización. El rol de cada equipo se da en el repositorio, en <em>Settings</em> &gt; <em>Collaborators and teams</em>.</p>
 <p><strong>Repositorio</strong></p>
 <ul>
 <li>Cread <code>api-citas</code> dentro de la organización desde la plantilla del profesor (<em>Use this template</em>), como repositorio público.</li>
 </ul>
 <p><strong>Reglas (rulesets), sin nadie en la lista de excepciones salvo donde se indica</strong></p>
+<p>En el repositorio, <em>Settings</em> &gt; <em>Rules</em> &gt; <em>Rulesets</em>. Una regla para la rama (<em>New branch ruleset</em>) y otra para las etiquetas (<em>New tag ruleset</em>). Poned <em>Enforcement status</em> en <em>Active</em>, o no se aplica.</p>
 <ul>
 <li>Rama <code>main</code>: solo se cambia por pull request, con una aprobación como mínimo y la revisión obligatoria de los propietarios del código. No se puede borrar ni forzar (<em>force push</em>).</li>
 <li>Etiquetas <code>v*</code>: solo pueden crearlas los administradores del repositorio (poned el rol <em>Repository admin</em> en la lista de excepciones).</li>
@@ -679,10 +692,12 @@ trivy image --severity CRITICAL,HIGH python:3.13-slim
 <p><strong>Token con permisos mínimos</strong></p>
 <ul>
 <li>Vuestro compañero crea un token <em>fine-grained</em> que solo da acceso a <code>api-citas</code>, con permiso de solo lectura sobre el contenido y caducidad de 7 días.</li>
-<li>Vosotros aprobáis la solicitud del token en la configuración de la organización (<em>Personal access tokens</em>).</li>
+<li>Antes, activad en la organización que los tokens necesiten aprobación (<em>Settings</em> &gt; <em>Personal access tokens</em> &gt; <em>Settings</em>: <em>Require administrator approval</em>).</li>
+<li>Vuestro compañero lo crea desde su cuenta (<em>Settings</em> &gt; <em>Developer settings</em> &gt; <em>Personal access tokens</em> &gt; <em>Fine-grained tokens</em>), eligiendo vuestra organización como propietaria del recurso (<em>Resource owner</em>).</li>
+<li>Vosotros aprobáis la solicitud en <em>Settings</em> &gt; <em>Personal access tokens</em> &gt; <em>Pending requests</em>.</li>
 </ul>
 <h3>Comprobaciones</h3>
-<p>Intentad cada una de estas acciones y anotad qué pasa:</p>
+<p>Intentad cada una de estas acciones y anotad qué pasa. Para las que usan el token, clonad con <code>git clone https://TOKEN@github.com/ORGANIZACION/api-citas.git</code>.</p>
 <ol>
 <li>Con la cuenta de vuestro compañero, hacer push directamente a <code>main</code>.</li>
 <li>Con su cuenta, fusionar una pull request suya sin aprobación.</li>
@@ -690,13 +705,23 @@ trivy image --severity CRITICAL,HIGH python:3.13-slim
 <li>Con su token, clonar el repositorio y luego hacer push.</li>
 <li>Con vuestra cuenta, fusionar una pull request vuestra que cambia el <code>Dockerfile</code> antes de que la apruebe <code>operaciones</code>.</li>
 </ol>
-<p>Después, abrid el registro de auditoría de la organización (<em>Audit log</em>) y localizad las acciones de vuestro compañero.</p>
+<p>Después, abrid el registro de auditoría de la organización (<em>Settings</em> &gt; <em>Archive</em> &gt; <em>Logs</em> &gt; <em>Audit log</em>) y localizad las acciones de vuestro compañero filtrando por <code>actor:SU-USUARIO</code>.</p>
 <h3>Incidentes</h3>
 <p>Resolved estas dos situaciones como lo haríais en una empresa. En cada una, anotad qué habéis hecho, cómo habéis comprobado que ha funcionado y qué ha quedado en el registro de auditoría.</p>
-<ol>
-<li>El token de vuestro compañero aparece pegado en un issue público. Dejadlo sin efecto, comprobad que ya no sirve y reconstruid con el registro cuándo se pidió, se aprobó y se revocó.</li>
-<li>Vuestro compañero deja la empresa. Quitadle todo el acceso a <code>api-citas</code> sin tocar la configuración del resto y comprobad que ya no puede escribir. Después, devolvedle el acceso, porque lo seguís necesitando como revisor.</li>
-</ol>
+<p><strong>1. Token filtrado.</strong> El token de vuestro compañero aparece pegado en un issue público de <code>api-citas</code>.</p>
+<ul>
+<li>Pegadlo vosotros en un issue para simular la filtración.</li>
+<li>Cortad su acceso a la organización (<em>Settings</em> &gt; <em>Personal access tokens</em> &gt; <em>Active tokens</em> &gt; <em>Revoke</em>) y pedid a vuestro compañero que lo borre de su cuenta. Borrar el issue no basta: quien lo haya copiado lo puede seguir usando.</li>
+<li>Comprobad que el token ya no vale: <code>curl -H &quot;Authorization: Bearer TOKEN&quot; https://api.github.com/user</code> debe responder <code>Bad credentials</code>.</li>
+<li>En el registro, filtrad por <code>action:personal_access_token</code> y apuntad cuándo se pidió, se aprobó y se revocó, y quién lo hizo.</li>
+</ul>
+<p><strong>2. Baja de un trabajador.</strong> Vuestro compañero deja la empresa.</p>
+<ul>
+<li>Quitadle todo el acceso: sacadlo de la organización (<em>People</em> &gt; <em>Remove from organization</em>).</li>
+<li>Revisad que no le queda ningún acceso por otro lado: colaboradores externos del repositorio (<em>Settings</em> &gt; <em>Collaborators and teams</em>) y tokens aprobados.</li>
+<li>Comprobad con su cuenta que ya no puede crear ramas ni aprobar pull requests (el repositorio es público, así que leerlo sí puede).</li>
+<li>Volved a invitarlo y ponedlo otra vez en <code>operaciones</code>, porque lo seguís necesitando como revisor. Comprobad que recupera los permisos.</li>
+</ul>
 <div class="nota"><h3>Ampliación</h3>
 <ol>
 <li>Añadid a la regla de <code>main</code> la obligación de que los commits estén firmados y de que el historial sea lineal. Comprobad que un commit sin firmar no entra.</li>
@@ -960,7 +985,21 @@ needs: [codigo, dockerfile]
 
 # Construir la imagen
 - run: docker build -t api-citas:${{ github.sha }} .
+
+# Al principio del fichero, al nivel de on:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# En cada trabajo, al nivel de runs-on:
+timeout-minutes: 10
+
+# Escribir en el resumen de la ejecución
+- run: echo &quot;texto&quot; &gt;&gt; &quot;$GITHUB_STEP_SUMMARY&quot;
 </code></pre>
+<p>Para el resumen con la cobertura: <code>npm test</code> imprime al final una tabla con la línea <code>all files</code>. Guardad la salida en un fichero con <code>npm test | tee salida.txt</code> y añadid esa línea al resumen con <code>grep</code>.</p>
 <p>Los nombres de los trabajos aparecen en la regla de <code>main</code> después de la primera ejecución (por ejemplo <code>codigo (24)</code>).</p>
 <h3>La prueba de fuego</h3>
 <p>En una rama nueva, haced estos tres cambios y abrid una pull request:</p>
@@ -1039,13 +1078,18 @@ updates:
 </ul>
 <p>Al fusionarla, Dependabot cierra sola su pull request porque ya no hace falta.</p>
 <h3>5. Decidir qué se arregla</h3>
-<p>Con todo activado aparecerán más avisos de los que se pueden arreglar a la vez, y en una empresa cada uno se decide y se deja por escrito. Revisad todas las alertas abiertas de CodeQL, Dependabot y Trivy y, para cada una, decidid:</p>
+<p>Con todo activado aparecerán más avisos de los que se pueden arreglar a la vez, y en una empresa cada uno se decide y se deja por escrito. Las alertas de CodeQL y Dependabot están en la pestaña <em>Security</em> (<em>Code scanning</em> y <em>Dependabot</em>). Las de Trivy, en el registro del trabajo <code>imagen</code>. Para verlas todas, aunque no bloqueen, ejecutad Trivy en vuestro portátil sobre la imagen sin filtrar la gravedad:</p>
+<pre class="copiable"><code class="language-bash">docker build -t api-citas .
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image api-citas
+</code></pre>
+<p>Para cada alerta, decidid:</p>
 <ul>
 <li><strong>Corregir:</strong> se arregla en una pull request.</li>
 <li><strong>Aceptar el riesgo:</strong> no tiene solución todavía o no afecta a esta API. Va al fichero <code>.trivyignore</code> con una fecha de caducidad (<code>CVE-XXXX-YYYY exp:2027-03-31</code>) y un comentario con el motivo. Al caducar, vuelve a bloquear.</li>
-<li><strong>Falso positivo:</strong> se descarta en GitHub con el motivo.</li>
+<li><strong>Falso positivo:</strong> se descarta en GitHub con el botón <em>Dismiss alert</em> y el motivo.</li>
 </ul>
-<p>Añadid <code>.trivyignore</code> a <code>CODEOWNERS</code> para que ningún riesgo se acepte sin que lo apruebe <code>operaciones</code>.</p>
+<p>Para decidir, mirad en cada una si hay versión corregida, si el código vulnerable se usa de verdad en la API (buscad la función con <code>grep -r</code> en <code>src</code>) y cómo de grave es según su puntuación CVSS (Common Vulnerability Scoring System, de 0 a 10).</p>
+<p>Añadid <code>.trivyignore</code> a <code>CODEOWNERS</code> para que ningún riesgo se acepte sin que lo apruebe <code>operaciones</code>. Al menos una alerta tiene que acabar en cada una de las tres decisiones.</p>
 <div class="nota"><h3>Ampliación</h3>
 <ol>
 <li>Haced que Trivy guarde su informe en formato SARIF y subidlo a la pestaña <em>Security</em> con <code>github/codeql-action/upload-sarif</code>, para tener todos los hallazgos en el mismo sitio.</li>
@@ -1129,11 +1173,27 @@ jobs:
 <li>Seguid el flujo: publicación, despliegue en revisión, espera de aprobación y despliegue en producción.</li>
 <li>Comprobad con <code>curl http://IP/salud</code> que cada servidor tiene la versión nueva justo cuando toca: revisión antes de aprobar y producción después.</li>
 </ol>
-<h3>4. Volver atrás</h3>
+<h3>5. Volver atrás</h3>
 <p>Una versión ha llegado a producción con un fallo que las pruebas no detectaron. Hay que poder volver a la anterior en minutos, sin tocar el código ni esperar a un nuevo despliegue completo.</p>
+<p>Cread <code>.github/workflows/volver.yml</code>. Se lanza a mano desde la pestaña <em>Actions</em> (<em>Run workflow</em>) y pide la etiqueta de la imagen:</p>
+<pre class="copiable"><code class="language-yaml">name: Volver a una versión anterior
+on:
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: Etiqueta de la imagen (los 7 primeros caracteres del commit)
+        required: true
+
+jobs:
+  produccion:
+    runs-on: ubuntu-latest
+    environment: produccion
+    steps:
+      # Completad: preparar la clave, desplegar y comprobar
+</code></pre>
 <ul>
-<li>Cread <code>.github/workflows/volver.yml</code>, que se lanza a mano (<code>workflow_dispatch</code>) y recibe como dato la etiqueta de una imagen ya publicada.</li>
-<li>Despliega esa imagen en producción, con la misma aprobación y la misma comprobación de <code>/salud</code> que el despliegue normal.</li>
+<li>Completad los pasos a partir del trabajo <code>produccion</code> de <code>desplegar.yml</code>. La imagen ahora es <code>ghcr.io/</code> + el repositorio en minúsculas + <code>:${{ inputs.etiqueta }}</code>.</li>
+<li>Las etiquetas publicadas se ven en la página del paquete en GHCR.</li>
 <li>Probadlo: volved a la versión anterior y comprobad con <code>curl</code> que producción responde con ella y revisión sigue con la nueva.</li>
 </ul>
 <div class="nota"><h3>Ampliación</h3>

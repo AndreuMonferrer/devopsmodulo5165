@@ -85,12 +85,31 @@ Nadie puede aprobar un despliegue que ha lanzado él mismo: la pull request la f
 3. Seguid el flujo: publicación, despliegue en revisión, espera de aprobación y despliegue en producción.
 4. Comprobad con `curl http://IP/salud` que cada servidor tiene la versión nueva justo cuando toca: revisión antes de aprobar y producción después.
 
-## 4. Volver atrás
+## 5. Volver atrás
 
 Una versión ha llegado a producción con un fallo que las pruebas no detectaron. Hay que poder volver a la anterior en minutos, sin tocar el código ni esperar a un nuevo despliegue completo.
 
-- Cread `.github/workflows/volver.yml`, que se lanza a mano (`workflow_dispatch`) y recibe como dato la etiqueta de una imagen ya publicada.
-- Despliega esa imagen en producción, con la misma aprobación y la misma comprobación de `/salud` que el despliegue normal.
+Cread `.github/workflows/volver.yml`. Se lanza a mano desde la pestaña *Actions* (*Run workflow*) y pide la etiqueta de la imagen:
+
+```yaml
+name: Volver a una versión anterior
+on:
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: Etiqueta de la imagen (los 7 primeros caracteres del commit)
+        required: true
+
+jobs:
+  produccion:
+    runs-on: ubuntu-latest
+    environment: produccion
+    steps:
+      # Completad: preparar la clave, desplegar y comprobar
+```
+
+- Completad los pasos a partir del trabajo `produccion` de `desplegar.yml`. La imagen ahora es `ghcr.io/` + el repositorio en minúsculas + `:${{ inputs.etiqueta }}`.
+- Las etiquetas publicadas se ven en la página del paquete en GHCR.
 - Probadlo: volved a la versión anterior y comprobad con `curl` que producción responde con ella y revisión sigue con la nueva.
 
 <div class="ampliacion">

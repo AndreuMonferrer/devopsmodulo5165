@@ -68,13 +68,22 @@ Al fusionarla, Dependabot cierra sola su pull request porque ya no hace falta.
 
 ## 5. Decidir qué se arregla
 
-Con todo activado aparecerán más avisos de los que se pueden arreglar a la vez, y en una empresa cada uno se decide y se deja por escrito. Revisad todas las alertas abiertas de CodeQL, Dependabot y Trivy y, para cada una, decidid:
+Con todo activado aparecerán más avisos de los que se pueden arreglar a la vez, y en una empresa cada uno se decide y se deja por escrito. Las alertas de CodeQL y Dependabot están en la pestaña *Security* (*Code scanning* y *Dependabot*). Las de Trivy, en el registro del trabajo `imagen`. Para verlas todas, aunque no bloqueen, ejecutad Trivy en vuestro portátil sobre la imagen sin filtrar la gravedad:
+
+```bash
+docker build -t api-citas .
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 image api-citas
+```
+
+Para cada alerta, decidid:
 
 - **Corregir:** se arregla en una pull request.
 - **Aceptar el riesgo:** no tiene solución todavía o no afecta a esta API. Va al fichero `.trivyignore` con una fecha de caducidad (`CVE-XXXX-YYYY exp:2027-03-31`) y un comentario con el motivo. Al caducar, vuelve a bloquear.
-- **Falso positivo:** se descarta en GitHub con el motivo.
+- **Falso positivo:** se descarta en GitHub con el botón *Dismiss alert* y el motivo.
 
-Añadid `.trivyignore` a `CODEOWNERS` para que ningún riesgo se acepte sin que lo apruebe `operaciones`.
+Para decidir, mirad en cada una si hay versión corregida, si el código vulnerable se usa de verdad en la API (buscad la función con `grep -r` en `src`) y cómo de grave es según su puntuación CVSS (Common Vulnerability Scoring System, de 0 a 10).
+
+Añadid `.trivyignore` a `CODEOWNERS` para que ningún riesgo se acepte sin que lo apruebe `operaciones`. Al menos una alerta tiene que acabar en cada una de las tres decisiones.
 
 <div class="ampliacion">
 
