@@ -628,7 +628,7 @@ trivy image --severity CRITICAL,HIGH python:3.13-slim
 <p class="meta">Unidad 5. Actividad 2</p>
 <h2>Configurar el acceso a un repositorio en una organización de GitHub</h2>
 <p class="chips"><span class="ce" title="Se ha configurado el acceso a un código fuente para ser gestionado a través de herramientas, identificando los parámetros de seguridad y políticas de acceso, a través de las personas usuarias y/o grupos asignados.">CE 5d</span></p>
-<p>En una empresa los permisos no se dan persona a persona en cada repositorio: se dan a equipos dentro de una organización, y las reglas se aplican igual para todos. En esta actividad cada uno monta esa estructura sobre la API <code>api-citas</code> en su propia organización. Necesitáis la cuenta de un compañero de clase que hace de revisor: forma parte del equipo <code>operaciones</code>, aprueba vuestros cambios delicados y con su cuenta comprobáis las restricciones, porque nadie puede probar sus propios límites. Vosotros hacéis lo mismo en su organización.</p>
+<p>Cada uno monta su propia organización de GitHub para la API <code>api-citas</code>, con equipos, reglas y permisos mínimos. Un compañero de clase hace de revisor: está en el equipo <code>operaciones</code>, aprueba vuestros cambios delicados y con su cuenta se prueban las restricciones, porque nadie puede comprobar sus propios límites. Vosotros hacéis lo mismo en su organización.</p>
 <h3>Requisitos</h3>
 <p><strong>Organización</strong></p>
 <ul>
@@ -691,17 +691,23 @@ trivy image --severity CRITICAL,HIGH python:3.13-slim
 <li>Con vuestra cuenta, fusionar una pull request vuestra que cambia el <code>Dockerfile</code> antes de que la apruebe <code>operaciones</code>.</li>
 </ol>
 <p>Después, abrid el registro de auditoría de la organización (<em>Audit log</em>) y localizad las acciones de vuestro compañero.</p>
+<h3>Incidentes</h3>
+<p>Resolved estas dos situaciones como lo haríais en una empresa. En cada una, anotad qué habéis hecho, cómo habéis comprobado que ha funcionado y qué ha quedado en el registro de auditoría.</p>
+<ol>
+<li>El token de vuestro compañero aparece pegado en un issue público. Dejadlo sin efecto, comprobad que ya no sirve y reconstruid con el registro cuándo se pidió, se aprobó y se revocó.</li>
+<li>Vuestro compañero deja la empresa. Quitadle todo el acceso a <code>api-citas</code> sin tocar la configuración del resto y comprobad que ya no puede escribir. Después, devolvedle el acceso, porque lo seguís necesitando como revisor.</li>
+</ol>
 <div class="nota"><h3>Ampliación</h3>
 <ol>
 <li>Añadid a la regla de <code>main</code> la obligación de que los commits estén firmados y de que el historial sea lineal. Comprobad que un commit sin firmar no entra.</li>
-<li>Simulad la baja de un trabajador: sacad a vuestro compañero del equipo <code>operaciones</code> y comprobad que pierde el acceso de escritura al momento. Volved a añadirlo.</li>
-<li>Localizad las dos acciones anteriores en el registro de auditoría.</li>
+<li>Proteged también las versiones publicadas: que nadie pueda borrar ni mover una etiqueta <code>v*</code> una vez creada. Comprobadlo con vuestra cuenta.</li>
+<li>Revisad los ajustes de seguridad de la organización y apuntad tres que cambiaríais en una empresa real, con el motivo.</li>
 </ol>
 </div><h3>Entrega</h3>
 <ul>
 <li>Matriz de permisos: una fila por persona y una columna por acción (leer, crear rama, abrir pull request, aprobar, fusionar en <code>main</code>, cambiar el <code>Dockerfile</code>, crear etiquetas, cambiar la configuración).</li>
 <li>Captura de cada una de las cinco comprobaciones con el resultado.</li>
-<li>Captura del registro de auditoría.</li>
+<li>Captura del registro de auditoría y lo que habéis hecho en cada incidente.</li>
 </ul>
 </section><section class="panel" role="tabpanel" id="p-a3" aria-labelledby="tab-a3" hidden>
 <p class="meta">Unidad 5. Actividad 3</p>
@@ -921,6 +927,8 @@ jobs:
 <li>Un trabajo <code>dockerfile</code> revisa el <code>Dockerfile</code> con hadolint.</li>
 <li>Un trabajo <code>imagen</code> construye la imagen, pero solo si <code>codigo</code> y <code>dockerfile</code> han terminado bien.</li>
 <li>El token del flujo solo puede leer el código: <code>permissions: contents: read</code> al principio del fichero.</li>
+<li>Una ejecución nueva cancela la anterior de la misma rama (<code>concurrency</code>), y cada trabajo tiene un tiempo máximo (<code>timeout-minutes</code>).</li>
+<li>El resumen de cada ejecución muestra el porcentaje de cobertura de las pruebas, sin tener que abrir los registros (<code>$GITHUB_STEP_SUMMARY</code>).</li>
 <li>Las acciones que no publica GitHub (las que no empiezan por <code>actions/</code>) se fijan por el identificador de su commit (SHA), con la versión en un comentario. Una etiqueta como <code>v3.5.0</code> la puede mover quien controle ese repositorio, y un commit no.</li>
 <li>La regla de <code>main</code> exige que todos estos trabajos pasen antes de fusionar.</li>
 <li>Cada pull request se abre con esta plantilla, en <code>.github/pull_request_template.md</code>:</li>
@@ -965,7 +973,7 @@ needs: [codigo, dockerfile]
 <div class="nota"><h3>Ampliación</h3>
 <ol>
 <li>Activad en la regla de <code>main</code> que la rama tenga que estar al día con <code>main</code> antes de fusionar y explicad qué problema evita.</li>
-<li>Haced que una ejecución nueva cancele la anterior de la misma rama (<code>concurrency</code>) y poned un tiempo máximo a cada trabajo (<code>timeout-minutes</code>).</li>
+<li>Medid cuánto tarda el trabajo <code>codigo</code> con caché y sin ella, y explicad de dónde sale la diferencia.</li>
 <li>Añadid al <code>README.md</code> la insignia (<em>badge</em>) con el estado del flujo.</li>
 </ol>
 </div><h3>Entrega</h3>
@@ -1030,10 +1038,18 @@ updates:
 <li>La librería: actualizad <code>lodash</code> a la versión que propone Dependabot con <code>npm install lodash@VERSION</code> y subid también el <code>package-lock.json</code>.</li>
 </ul>
 <p>Al fusionarla, Dependabot cierra sola su pull request porque ya no hace falta.</p>
+<h3>5. Decidir qué se arregla</h3>
+<p>Con todo activado aparecerán más avisos de los que se pueden arreglar a la vez, y en una empresa cada uno se decide y se deja por escrito. Revisad todas las alertas abiertas de CodeQL, Dependabot y Trivy y, para cada una, decidid:</p>
+<ul>
+<li><strong>Corregir:</strong> se arregla en una pull request.</li>
+<li><strong>Aceptar el riesgo:</strong> no tiene solución todavía o no afecta a esta API. Va al fichero <code>.trivyignore</code> con una fecha de caducidad (<code>CVE-XXXX-YYYY exp:2027-03-31</code>) y un comentario con el motivo. Al caducar, vuelve a bloquear.</li>
+<li><strong>Falso positivo:</strong> se descarta en GitHub con el motivo.</li>
+</ul>
+<p>Añadid <code>.trivyignore</code> a <code>CODEOWNERS</code> para que ningún riesgo se acepte sin que lo apruebe <code>operaciones</code>.</p>
 <div class="nota"><h3>Ampliación</h3>
 <ol>
 <li>Haced que Trivy guarde su informe en formato SARIF y subidlo a la pestaña <em>Security</em> con <code>github/codeql-action/upload-sarif</code>, para tener todos los hallazgos en el mismo sitio.</li>
-<li>Escribid un fichero <code>.trivyignore</code> que ignore una vulnerabilidad concreta y justificad en un comentario por qué es aceptable. ¿Quién debería aprobar ese fichero?</li>
+<li>Activad en GitHub que las alertas de Dependabot de gravedad baja se descarten solas (<em>auto-triage rules</em>) y explicad qué ganáis y qué arriesgáis.</li>
 <li>¿Qué diferencia hay entre una alerta de Dependabot y una de CodeQL? Poned un ejemplo de cada una sacado de vuestro repositorio.</li>
 </ol>
 </div><h3>Entrega</h3>
@@ -1041,12 +1057,13 @@ updates:
 <li>Captura de los resultados de CodeQL y de un push rechazado por contener un secreto.</li>
 <li>Captura de la alerta de <code>lodash</code> y de cómo queda resuelta.</li>
 <li>Captura del trabajo <code>imagen</code> fallando en Trivy y, después, pasando.</li>
+<li>Tabla de alertas: cada una con su decisión (corregir, aceptar o falso positivo) y el motivo, y el fichero <code>.trivyignore</code>.</li>
 </ul>
 </section><section class="panel" role="tabpanel" id="p-a6" aria-labelledby="tab-a6" hidden>
 <p class="meta">Unidad 5. Actividad 6</p>
 <h2>Publicar la imagen y desplegarla en los entornos de revisión y producción</h2>
 <p class="chips"><span class="ce" title="Se ha habilitado el acceso a los recursos y herramientas para desplegar y/o gestionar los entornos de producción definidos en la arquitectura, definiendo personas usuarias y perfiles que permitan y limiten.">CE 5c</span><span class="ce" title="Se han validado, con anterioridad al despliegue, las dependencias del código de librerías externas o integraciones, usando herramientas de comprobación para verificar la seguridad y funcionalidad e integración con el resto de los componentes del aplicativo.">CE 5g</span></p>
-<p>Cada cambio que llega a <code>main</code> ya está validado y analizado. Falta el último tramo: publicar la imagen en el registro de GitHub (GHCR) y desplegarla sola en revisión y, con aprobación, en producción. Antes de publicar se vuelven a comprobar las dependencias de la imagen, porque entre la pull request y la fusión pueden haber aparecido vulnerabilidades nuevas.</p>
+<p>Falta el último tramo: publicar la imagen en el registro de GitHub (GHCR) y desplegarla sola en revisión y, con aprobación, en producción. Antes de publicar se vuelve a analizar la imagen, porque entre la pull request y la fusión pueden haber aparecido vulnerabilidades nuevas.</p>
 <h3>1. Publicar la imagen</h3>
 <p>Cread <code>.github/workflows/desplegar.yml</code>:</p>
 <pre class="copiable"><code class="language-yaml">name: Publicar y desplegar
@@ -1112,9 +1129,16 @@ jobs:
 <li>Seguid el flujo: publicación, despliegue en revisión, espera de aprobación y despliegue en producción.</li>
 <li>Comprobad con <code>curl http://IP/salud</code> que cada servidor tiene la versión nueva justo cuando toca: revisión antes de aprobar y producción después.</li>
 </ol>
+<h3>4. Volver atrás</h3>
+<p>Una versión ha llegado a producción con un fallo que las pruebas no detectaron. Hay que poder volver a la anterior en minutos, sin tocar el código ni esperar a un nuevo despliegue completo.</p>
+<ul>
+<li>Cread <code>.github/workflows/volver.yml</code>, que se lanza a mano (<code>workflow_dispatch</code>) y recibe como dato la etiqueta de una imagen ya publicada.</li>
+<li>Despliega esa imagen en producción, con la misma aprobación y la misma comprobación de <code>/salud</code> que el despliegue normal.</li>
+<li>Probadlo: volved a la versión anterior y comprobad con <code>curl</code> que producción responde con ella y revisión sigue con la nueva.</li>
+</ul>
 <div class="nota"><h3>Ampliación</h3>
 <ol>
-<li>Volver atrás: cread un flujo <code>.github/workflows/volver.yml</code> que se lance a mano (<code>workflow_dispatch</code>), reciba como dato la etiqueta de una imagen ya publicada y la despliegue en producción con aprobación. Probadlo con la versión anterior.</li>
+<li>Publicad también la imagen con su versión cuando se cree una etiqueta <code>v*</code> (por ejemplo <code>ghcr.io/...:v1.0.0</code>), además de la etiqueta del commit.</li>
 <li>Generad la lista de componentes de la imagen (SBOM) en formato CycloneDX con Trivy y guardadla como artefacto del flujo.</li>
 <li>¿Qué diferencia hay entre desplegar <code>ghcr.io/...:latest</code> y la imagen por la etiqueta de su commit? ¿Cuál es más seguro para producción y por qué?</li>
 </ol>
@@ -1123,6 +1147,7 @@ jobs:
 <li>Captura de la ejecución completa del flujo, con la aprobación de producción.</li>
 <li>Captura del paquete publicado en GHCR con sus versiones.</li>
 <li>Captura de <code>curl http://IP/salud</code> en los dos servidores antes y después de aprobar producción.</li>
+<li>Captura de la vuelta atrás: el flujo <code>volver.yml</code> y la respuesta de producción con la versión anterior.</li>
 </ul>
 </section><section class="panel" role="tabpanel" id="p-recursos" aria-labelledby="tab-recursos" hidden>
 <h2>Recursos</h2>

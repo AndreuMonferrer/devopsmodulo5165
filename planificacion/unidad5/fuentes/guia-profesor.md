@@ -6,14 +6,23 @@
 
 ## Cómo encaja
 
-| Sesión | Actividad | Criterios |
-|---|---|---|
-| 1 | Diapositivas (30 min) y Actividad 1. Analizar un proyecto con herramientas de calidad y seguridad | a, b |
-| 2 | Actividad 2. Configurar el acceso a un repositorio en una organización de GitHub | d |
-| 3 | Actividad 3. Preparar el acceso a los entornos de revisión y producción en AWS | c |
-| 4 | Actividad 4. Validar automáticamente cada cambio de la API | e |
-| 5 | Actividad 5. Analizar la seguridad del código y vigilar las dependencias | f, g |
-| 6 | Actividad 6. Publicar la imagen y desplegarla en los entornos de revisión y producción | c, g |
+Las actividades no están atadas a una sesión. Son una lista de trabajo en orden, sobre el mismo repositorio, y cada una tiene más material del que cabe en 2 horas: lo que no se acaba se sigue en la clase siguiente. Así nadie se queda sin nada que hacer y quien va más lento no se pierde, porque continúa donde lo dejó.
+
+| Orden | Actividad | Criterios | Ritmo orientativo |
+|---|---|---|---|
+| 1 | Analizar un proyecto con herramientas de calidad y seguridad | a, b | Sesión 1, tras las diapositivas |
+| 2 | Configurar el acceso a un repositorio en una organización de GitHub | d | Sesión 2 |
+| 3 | Preparar el acceso a los entornos de revisión y producción en AWS | c | Sesión 3 |
+| 4 | Validar automáticamente cada cambio de la API | e | Sesión 4 |
+| 5 | Analizar la seguridad del código y vigilar las dependencias | f, g | Sesión 5 |
+| 6 | Publicar la imagen y desplegarla en los entornos de revisión y producción | c, g | Sesión 6 |
+
+Cada sesión empieza con unos 15 minutos de diapositivas de la actividad que toca, aunque haya quien todavía esté terminando la anterior. Lo único que no puede quedar pendiente es lo que necesita la actividad siguiente:
+
+- Antes de la 3: la organización, el repositorio y la regla de `main` (Actividad 2, apartado de requisitos).
+- Antes de la 6: los dos servidores funcionando y los entornos de GitHub (Actividad 3) y el trabajo `imagen` del flujo (Actividad 4).
+
+Lo demás (incidentes, ampliaciones, decidir qué se arregla) se puede ir cerrando en cualquier momento antes del examen.
 
 El examen práctico es conjunto con la unidad 6 y va en la sesión siguiente a esa unidad, con una parte y una nota separadas para cada RA.
 
@@ -95,6 +104,8 @@ Todas las imágenes y acciones van con versión fija. En marzo de 2026 atacaron 
 - Los cambios del `Dockerfile` y de `.github` los propone el alumno y los aprueba su revisor. Si el revisor falta un día, el alumno os puede añadir a `operaciones` temporalmente para desbloquearlo.
 - Los tokens *fine-grained* de una organización necesitan aprobación por defecto: el alumno la da en *Settings* > *Personal access tokens* > *Pending requests*.
 - Los nombres de organización en minúsculas evitan problemas en la Actividad 5 con el registro de imágenes.
+- Incidente del token: se revoca desde la organización (*Settings* > *Personal access tokens* > *Active tokens*) o lo borra su dueño. En el registro aparecen la petición, la aprobación y la revocación (`personal_access_token.request_created`, `.request_approved`, `.access_revoked`). Lo que se busca es que no se limiten a borrar el issue: el token sigue siendo válido aunque ya no se vea.
+- Incidente de la baja: lo limpio es sacarlo de la organización (pierde todo de una vez) y volver a invitarlo. Sacarlo solo del equipo también vale si comprueban que no le queda acceso por otro lado.
 
 ## Actividad 3
 
@@ -114,6 +125,7 @@ Todas las imágenes y acciones van con versión fija. En marzo de 2026 atacaron 
 - `npm test` usa el ejecutor de pruebas de Node con un mínimo del 80 % de cobertura. Necesita Node 22.8 o superior. La matriz usa las dos LTS actuales, 24 y 26.
 - Para fijar una acción por commit, el SHA de cada versión está en la página *Releases* o *Tags* de su repositorio. Dependabot (Actividad 5) los actualiza después.
 - Solución de la prueba de fuego: ESLint marca la variable sin usar, la prueba del `201` falla y hadolint avisa de `latest` (DL3007).
+- Resumen con la cobertura: basta con guardar la salida de `npm test` y añadir la línea `all files` a `$GITHUB_STEP_SUMMARY`. GitHub ejecuta los pasos con `bash -eo pipefail`, así que un `npm test | tee salida.txt` sigue fallando si fallan las pruebas.
 
 ## Actividad 5
 
@@ -123,6 +135,7 @@ Todas las imágenes y acciones van con versión fija. En marzo de 2026 atacaron 
 - Revisad antes de la sesión la última versión de `aquasecurity/trivy-action` y, si ha cambiado, actualizad el SHA y el comentario.
 - Si `node:24-alpine` todavía muestra alguna vulnerabilidad alta con solución, se resuelve con la etiqueta de la última versión de Node 24 (por ejemplo `node:24.x-alpine`).
 - `lodash` 4.17.15 tiene dos vulnerabilidades altas con solución (contaminación de prototipos e inyección de órdenes en `template`). Dependabot propone la última, 4.18.x.
+- Decidir qué se arregla: la sintaxis de caducidad de `.trivyignore` es `CVE-XXXX-YYYY exp:AAAA-MM-DD`. Al pasar la fecha, Trivy vuelve a tener en cuenta la vulnerabilidad y el trabajo falla otra vez, que es justo lo que se quiere. Lo importante de la tabla es el motivo de cada decisión, no cuántas alertas cierran.
 
 ## Actividad 6
 
@@ -131,6 +144,7 @@ Todas las imágenes y acciones van con versión fija. En marzo de 2026 atacaron 
 - Si se acaba la sesión de AWS en mitad del despliegue, basta con volver a arrancar el laboratorio y relanzar el flujo.
 - La comprobación final reintenta `/salud` durante unos 30 segundos (`--retry`) en lugar de esperar un tiempo fijo, que es lo que se hace en un despliegue real: el contenedor tarda un poco en arrancar.
 - Esta actividad deja montado el recorrido completo que se reutiliza en las unidades 6 y 7: allí las máquinas se crean con Terraform y el despliegue se hace con Ansible.
+- Volver atrás: el dato se declara en `on: workflow_dispatch: inputs:` y se usa como `${{ inputs.etiqueta }}`. El trabajo usa `environment: produccion`, así que pide la misma aprobación. Para probarlo hacen falta al menos dos imágenes publicadas: la del cambio de `/salud` y la anterior.
 
 ## Pendiente
 

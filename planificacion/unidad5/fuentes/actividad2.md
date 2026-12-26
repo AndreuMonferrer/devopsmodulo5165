@@ -6,7 +6,7 @@
 
 <p class="criterios">Criterios de evaluación: d</p>
 
-En una empresa los permisos no se dan persona a persona en cada repositorio: se dan a equipos dentro de una organización, y las reglas se aplican igual para todos. En esta actividad cada uno monta esa estructura sobre la API `api-citas` en su propia organización. Necesitáis la cuenta de un compañero de clase que hace de revisor: forma parte del equipo `operaciones`, aprueba vuestros cambios delicados y con su cuenta comprobáis las restricciones, porque nadie puede probar sus propios límites. Vosotros hacéis lo mismo en su organización.
+Cada uno monta su propia organización de GitHub para la API `api-citas`, con equipos, reglas y permisos mínimos. Un compañero de clase hace de revisor: está en el equipo `operaciones`, aprueba vuestros cambios delicados y con su cuenta se prueban las restricciones, porque nadie puede comprobar sus propios límites. Vosotros hacéis lo mismo en su organización.
 
 ## Requisitos
 
@@ -61,13 +61,20 @@ Intentad cada una de estas acciones y anotad qué pasa:
 
 Después, abrid el registro de auditoría de la organización (*Audit log*) y localizad las acciones de vuestro compañero.
 
+## Incidentes
+
+Resolved estas dos situaciones como lo haríais en una empresa. En cada una, anotad qué habéis hecho, cómo habéis comprobado que ha funcionado y qué ha quedado en el registro de auditoría.
+
+1. El token de vuestro compañero aparece pegado en un issue público. Dejadlo sin efecto, comprobad que ya no sirve y reconstruid con el registro cuándo se pidió, se aprobó y se revocó.
+2. Vuestro compañero deja la empresa. Quitadle todo el acceso a `api-citas` sin tocar la configuración del resto y comprobad que ya no puede escribir. Después, devolvedle el acceso, porque lo seguís necesitando como revisor.
+
 <div class="ampliacion">
 
 ## Ampliación
 
 1. Añadid a la regla de `main` la obligación de que los commits estén firmados y de que el historial sea lineal. Comprobad que un commit sin firmar no entra.
-2. Simulad la baja de un trabajador: sacad a vuestro compañero del equipo `operaciones` y comprobad que pierde el acceso de escritura al momento. Volved a añadirlo.
-3. Localizad las dos acciones anteriores en el registro de auditoría.
+2. Proteged también las versiones publicadas: que nadie pueda borrar ni mover una etiqueta `v*` una vez creada. Comprobadlo con vuestra cuenta.
+3. Revisad los ajustes de seguridad de la organización y apuntad tres que cambiaríais en una empresa real, con el motivo.
 
 </div>
 
@@ -75,4 +82,4 @@ Después, abrid el registro de auditoría de la organización (*Audit log*) y lo
 
 - Matriz de permisos: una fila por persona y una columna por acción (leer, crear rama, abrir pull request, aprobar, fusionar en `main`, cambiar el `Dockerfile`, crear etiquetas, cambiar la configuración).
 - Captura de cada una de las cinco comprobaciones con el resultado.
-- Captura del registro de auditoría.
+- Captura del registro de auditoría y lo que habéis hecho en cada incidente.

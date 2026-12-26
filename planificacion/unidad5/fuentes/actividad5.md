@@ -66,12 +66,22 @@ La primera ejecución fallará por dos causas. Como cada una por separado sigue 
 
 Al fusionarla, Dependabot cierra sola su pull request porque ya no hace falta.
 
+## 5. Decidir qué se arregla
+
+Con todo activado aparecerán más avisos de los que se pueden arreglar a la vez, y en una empresa cada uno se decide y se deja por escrito. Revisad todas las alertas abiertas de CodeQL, Dependabot y Trivy y, para cada una, decidid:
+
+- **Corregir:** se arregla en una pull request.
+- **Aceptar el riesgo:** no tiene solución todavía o no afecta a esta API. Va al fichero `.trivyignore` con una fecha de caducidad (`CVE-XXXX-YYYY exp:2027-03-31`) y un comentario con el motivo. Al caducar, vuelve a bloquear.
+- **Falso positivo:** se descarta en GitHub con el motivo.
+
+Añadid `.trivyignore` a `CODEOWNERS` para que ningún riesgo se acepte sin que lo apruebe `operaciones`.
+
 <div class="ampliacion">
 
 ## Ampliación
 
 1. Haced que Trivy guarde su informe en formato SARIF y subidlo a la pestaña *Security* con `github/codeql-action/upload-sarif`, para tener todos los hallazgos en el mismo sitio.
-2. Escribid un fichero `.trivyignore` que ignore una vulnerabilidad concreta y justificad en un comentario por qué es aceptable. ¿Quién debería aprobar ese fichero?
+2. Activad en GitHub que las alertas de Dependabot de gravedad baja se descarten solas (*auto-triage rules*) y explicad qué ganáis y qué arriesgáis.
 3. ¿Qué diferencia hay entre una alerta de Dependabot y una de CodeQL? Poned un ejemplo de cada una sacado de vuestro repositorio.
 
 </div>
@@ -81,3 +91,4 @@ Al fusionarla, Dependabot cierra sola su pull request porque ya no hace falta.
 - Captura de los resultados de CodeQL y de un push rechazado por contener un secreto.
 - Captura de la alerta de `lodash` y de cómo queda resuelta.
 - Captura del trabajo `imagen` fallando en Trivy y, después, pasando.
+- Tabla de alertas: cada una con su decisión (corregir, aceptar o falso positivo) y el motivo, y el fichero `.trivyignore`.

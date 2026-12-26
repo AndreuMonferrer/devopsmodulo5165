@@ -6,7 +6,7 @@
 
 <p class="criterios">Criterios de evaluación: c, g</p>
 
-Cada cambio que llega a `main` ya está validado y analizado. Falta el último tramo: publicar la imagen en el registro de GitHub (GHCR) y desplegarla sola en revisión y, con aprobación, en producción. Antes de publicar se vuelven a comprobar las dependencias de la imagen, porque entre la pull request y la fusión pueden haber aparecido vulnerabilidades nuevas.
+Falta el último tramo: publicar la imagen en el registro de GitHub (GHCR) y desplegarla sola en revisión y, con aprobación, en producción. Antes de publicar se vuelve a analizar la imagen, porque entre la pull request y la fusión pueden haber aparecido vulnerabilidades nuevas.
 
 ## 1. Publicar la imagen
 
@@ -85,11 +85,19 @@ Nadie puede aprobar un despliegue que ha lanzado él mismo: la pull request la f
 3. Seguid el flujo: publicación, despliegue en revisión, espera de aprobación y despliegue en producción.
 4. Comprobad con `curl http://IP/salud` que cada servidor tiene la versión nueva justo cuando toca: revisión antes de aprobar y producción después.
 
+## 4. Volver atrás
+
+Una versión ha llegado a producción con un fallo que las pruebas no detectaron. Hay que poder volver a la anterior en minutos, sin tocar el código ni esperar a un nuevo despliegue completo.
+
+- Cread `.github/workflows/volver.yml`, que se lanza a mano (`workflow_dispatch`) y recibe como dato la etiqueta de una imagen ya publicada.
+- Despliega esa imagen en producción, con la misma aprobación y la misma comprobación de `/salud` que el despliegue normal.
+- Probadlo: volved a la versión anterior y comprobad con `curl` que producción responde con ella y revisión sigue con la nueva.
+
 <div class="ampliacion">
 
 ## Ampliación
 
-1. Volver atrás: cread un flujo `.github/workflows/volver.yml` que se lance a mano (`workflow_dispatch`), reciba como dato la etiqueta de una imagen ya publicada y la despliegue en producción con aprobación. Probadlo con la versión anterior.
+1. Publicad también la imagen con su versión cuando se cree una etiqueta `v*` (por ejemplo `ghcr.io/...:v1.0.0`), además de la etiqueta del commit.
 2. Generad la lista de componentes de la imagen (SBOM) en formato CycloneDX con Trivy y guardadla como artefacto del flujo.
 3. ¿Qué diferencia hay entre desplegar `ghcr.io/...:latest` y la imagen por la etiqueta de su commit? ¿Cuál es más seguro para producción y por qué?
 
@@ -100,3 +108,4 @@ Nadie puede aprobar un despliegue que ha lanzado él mismo: la pull request la f
 - Captura de la ejecución completa del flujo, con la aprobación de producción.
 - Captura del paquete publicado en GHCR con sus versiones.
 - Captura de `curl http://IP/salud` en los dos servidores antes y después de aprobar producción.
+- Captura de la vuelta atrás: el flujo `volver.yml` y la respuesta de producción con la versión anterior.

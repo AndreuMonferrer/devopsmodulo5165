@@ -50,9 +50,11 @@ jobs:
 3. Un trabajo `dockerfile` revisa el `Dockerfile` con hadolint.
 4. Un trabajo `imagen` construye la imagen, pero solo si `codigo` y `dockerfile` han terminado bien.
 5. El token del flujo solo puede leer el código: `permissions: contents: read` al principio del fichero.
-6. Las acciones que no publica GitHub (las que no empiezan por `actions/`) se fijan por el identificador de su commit (SHA), con la versión en un comentario. Una etiqueta como `v3.5.0` la puede mover quien controle ese repositorio, y un commit no.
-7. La regla de `main` exige que todos estos trabajos pasen antes de fusionar.
-8. Cada pull request se abre con esta plantilla, en `.github/pull_request_template.md`:
+6. Una ejecución nueva cancela la anterior de la misma rama (`concurrency`), y cada trabajo tiene un tiempo máximo (`timeout-minutes`).
+7. El resumen de cada ejecución muestra el porcentaje de cobertura de las pruebas, sin tener que abrir los registros (`$GITHUB_STEP_SUMMARY`).
+8. Las acciones que no publica GitHub (las que no empiezan por `actions/`) se fijan por el identificador de su commit (SHA), con la versión en un comentario. Una etiqueta como `v3.5.0` la puede mover quien controle ese repositorio, y un commit no.
+9. La regla de `main` exige que todos estos trabajos pasen antes de fusionar.
+10. Cada pull request se abre con esta plantilla, en `.github/pull_request_template.md`:
 
 ```markdown
 ## Qué cambia
@@ -104,7 +106,7 @@ Comprobad que la pull request queda bloqueada, mirad en el registro de cada trab
 ## Ampliación
 
 1. Activad en la regla de `main` que la rama tenga que estar al día con `main` antes de fusionar y explicad qué problema evita.
-2. Haced que una ejecución nueva cancele la anterior de la misma rama (`concurrency`) y poned un tiempo máximo a cada trabajo (`timeout-minutes`).
+2. Medid cuánto tarda el trabajo `codigo` con caché y sin ella, y explicad de dónde sale la diferencia.
 3. Añadid al `README.md` la insignia (*badge*) con el estado del flujo.
 
 </div>
