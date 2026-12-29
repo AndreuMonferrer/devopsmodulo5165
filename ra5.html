@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RA5. Repositorios de código, calidad y seguridad | Módulo 5165</title>
+<link rel="stylesheet" href="assets/estilos.css?v=17">
+<script src="assets/tema.js?v=5"></script>
+</head><body style="--ra:#9a6a0b">
+<header class="cab"><div class="dentro"><nav class="menu" aria-label="Secciones"><a href="index.html">Inicio</a><a href="ra1.html">RA1</a><a href="ra2.html">RA2</a><a href="ra3.html">RA3</a><a href="ra4.html">RA4</a><a href="ra5.html" aria-current="page">RA5</a><a href="ra6.html">RA6</a><a href="ra7.html">RA7</a><button type="button" class="boton-tema" id="cambiar-tema">☾ Modo oscuro</button></nav>
+<h1>Unidad 5. Repositorios de código, calidad y seguridad</h1><p>Controlar quién toca el código, validar cada cambio y llevarlo a los entornos de revisión y producción.</p></div></header>
+<nav class="pestanas"><div class="dentro" role="tablist" aria-label="Actividades de la unidad 5"><button role="tab" id="tab-presentacion" data-panel="presentacion">Presentación</button><button role="tab" id="tab-teoria" data-panel="teoria">Teoría</button></div></nav>
+<main class="con-indice"><details class="indice" id="indice" open><summary>Índice</summary><ol></ol></details><div class="contenido"><section class="panel" role="tabpanel" id="p-presentacion" aria-labelledby="tab-presentacion" hidden>
+<p class="meta">Unidad 5 de 7, 6 actividades</p>
+<h2>Resultado de aprendizaje 5</h2>
+<p class="ra-texto">Crea el acceso a los repositorios de código de infraestructura y/o servicios, comprobando las herramientas de gestión y de validación de la calidad y seguridad de las modificaciones de código fuente previas al despliegue.</p>
+<p>Empieza la parte técnica del módulo. Antes de desplegar nada hay que tener bajo control el código y los entornos: quién puede leer y cambiar el repositorio, quién puede entrar en los servidores, qué comprobaciones tiene que pasar cada cambio y cómo llega una versión aprobada hasta producción. Todo se trabaja de forma individual sobre una API pequeña en Node, <code>api-citas</code>, en GitHub y en AWS Academy. Lo que se monta aquí se reutiliza en las unidades 6 y 7.</p>
+<h3>Criterios de evaluación</h3>
+<div class="tabla"><table><tr><th>CE</th><th>Criterio</th><th>Actividad</th></tr><tr><td><b>5a)</b></td><td>Se han enumerado herramientas relacionadas con el despliegue en contenedores, describiendo sus objetivos, características y funcionamiento.</td><td>1</td></tr><tr><td><b>5b)</b></td><td>Se han clasificado las herramientas de validación de calidad y seguridad del código y dependencias de librerías externas o integraciones, describiendo sus características y aplicaciones.</td><td>1</td></tr><tr><td><b>5c)</b></td><td>Se ha habilitado el acceso a los recursos y herramientas para desplegar y/o gestionar los entornos de producción definidos en la arquitectura, definiendo personas usuarias y perfiles que permitan y limiten.</td><td>3, 6</td></tr><tr><td><b>5d)</b></td><td>Se ha configurado el acceso a un código fuente para ser gestionado a través de herramientas, identificando los parámetros de seguridad y políticas de acceso, a través de las personas usuarias y/o grupos asignados.</td><td>2</td></tr><tr><td><b>5e)</b></td><td>Se han validado unas modificaciones del código fuente, ejecutando pruebas de calidad mediante herramientas específicas y documentándolas.</td><td>4</td></tr><tr><td><b>5f)</b></td><td>Se han ejecutado comprobaciones de parámetros de seguridad del código, mediante herramientas específicas y de forma periódica.</td><td>5</td></tr><tr><td><b>5g)</b></td><td>Se han validado, con anterioridad al despliegue, las dependencias del código de librerías externas o integraciones, usando herramientas de comprobación para verificar la seguridad y funcionalidad e integración con el resto de los componentes del aplicativo.</td><td>5, 6</td></tr></table></div>
+<h3>Actividades de la unidad</h3>
+<div class="tabla"><table><tr><th>Nº</th><th>Actividad</th><th>CE</th></tr><tr><td>1</td><td>Analizar un proyecto con herramientas de calidad y seguridad</td><td>a, b</td></tr><tr><td>2</td><td>Configurar el acceso a un repositorio en una organización de GitHub</td><td>d</td></tr><tr><td>3</td><td>Preparar el acceso a los entornos de revisión y producción en AWS</td><td>c</td></tr><tr><td>4</td><td>Validar automáticamente cada cambio de la API</td><td>e</td></tr><tr><td>5</td><td>Analizar la seguridad del código y vigilar las dependencias</td><td>f, g</td></tr><tr><td>6</td><td>Publicar la imagen y desplegarla en los entornos de revisión y producción</td><td>c, g</td></tr></table></div>
+<h3>Evaluación</h3>
+<p>La unidad pesa un <b>20 %</b> de la nota del módulo: <b>60 %</b> examen práctico, conjunto con la unidad 6, y <b>40 %</b> actividades.</p>
+</section><section class="panel" role="tabpanel" id="p-teoria" aria-labelledby="tab-teoria" hidden>
+<p class="meta">Unidad 5. Teoría</p>
+<h2>Herramientas del despliegue en contenedores</h2>
+<p class="chips"><span class="ce">CE 5a</span><span class="ce">CE 5b</span></p>
+<h3>1. La cadena del despliegue</h3>
+<p>Un cambio de código pasa por varias herramientas antes de llegar a producción. Cada una hace un trabajo concreto y entrega su resultado a la siguiente.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Eslabón</th>
+<th>Qué entrega</th>
+<th>Herramientas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repositorio</td>
+<td>El código y su historial</td>
+<td>GitHub, GitLab, Forgejo</td>
+</tr>
+<tr>
+<td>Integración continua</td>
+<td>Cada cambio comprobado</td>
+<td>GitHub Actions, GitLab CI, Jenkins</td>
+</tr>
+<tr>
+<td>Registro de imágenes</td>
+<td>La imagen publicada</td>
+<td>Docker Hub, GHCR, Amazon ECR</td>
+</tr>
+<tr>
+<td>Entornos</td>
+<td>Servidores creados y configurados</td>
+<td>Terraform, Ansible</td>
+</tr>
+<tr>
+<td>Orquestación</td>
+<td>Contenedores en marcha</td>
+<td>Kubernetes, Amazon ECS, Docker</td>
+</tr>
+<tr>
+<td>Monitorización</td>
+<td>Métricas y alertas</td>
+<td>Prometheus, Grafana</td>
+</tr>
+</tbody></table></div>
+<p>Lo que muestra la monitorización vuelve al repositorio en forma de nuevos cambios.</p>
+<h4>Repositorio e integración continua</h4>
+<p><strong>Repositorio (forja).</strong> Guarda el código con su historial y controla quién lo cambia.</p>
+<ul>
+<li><strong>Ramas y pull requests:</strong> cada cambio se hace en una rama y se propone con una pull request, una petición para fusionarlo con main que el equipo revisa antes de aceptar.</li>
+<li><strong>Permisos y protección:</strong> cada equipo tiene sus permisos, y las reglas de la rama main impiden subir sin revisión ni sin que pasen las comprobaciones.</li>
+</ul>
+<p><strong>Integración continua.</strong> Comprueba cada cambio de forma automática. Un evento (push o pull request) lanza un flujo definido en un fichero YAML del repositorio. Un runner ejecuta sus trabajos. Si pasan, el cambio se puede fusionar. Si fallan, se bloquea.</p>
+<h4>La imagen y el registro</h4>
+<p>Lo que viaja hasta producción no es el código, sino una imagen de contenedor: <code>Dockerfile</code> → <code>docker build</code> → imagen → <code>docker push</code> → registro → <code>docker pull</code> → servidor.</p>
+<ul>
+<li><strong>Imagen:</strong> la aplicación con todo lo que necesita para ejecutarse. Se construye una vez y se comporta igual en cualquier servidor.</li>
+<li><strong>Registro:</strong> el almacén de imágenes, público o privado. GHCR (GitHub Container Registry) es el de GitHub y ECR (Elastic Container Registry) el de Amazon.</li>
+<li><strong>Etiqueta:</strong> la versión. Mejor el commit que <code>latest</code>, que cambia sin avisar y no permite saber qué hay desplegado.</li>
+</ul>
+<p>El nombre completo de una imagen dice dónde está y qué versión es: <code>ghcr.io/usuario/api-citas:a1b2c3d</code> → registro / propietario / nombre : etiqueta.</p>
+<h4>Crear y configurar los entornos</h4>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Terraform</th>
+<th>Ansible</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Qué es</td>
+<td>Infraestructura como código</td>
+<td>Gestión de la configuración</td>
+</tr>
+<tr>
+<td>Qué hace</td>
+<td>Crea servidores, redes y cortafuegos</td>
+<td>Configura lo que va dentro de cada servidor: paquetes, usuarios, Docker</td>
+</tr>
+<tr>
+<td>Cómo</td>
+<td>Se describe lo que tiene que existir. <code>plan</code> enseña los cambios antes y <code>apply</code> los aplica</td>
+<td>Entra por SSH sin instalar nada en el servidor. Ejecutarlo dos veces deja el mismo resultado (idempotente)</td>
+</tr>
+<tr>
+<td>Alternativas</td>
+<td>OpenTofu, CloudFormation</td>
+<td>Chef, Puppet</td>
+</tr>
+</tbody></table></div>
+<h4>Ejecutar y vigilar</h4>
+<p><strong>Orquestación.</strong> Arranca los contenedores donde hay sitio, los reinicia si se caen, reparte el tráfico entre ellos y añade más cuando sube la carga. Ejemplos: Kubernetes y Amazon ECS. En un solo servidor no hace falta: basta Docker con su política de reinicio o Docker Compose.</p>
+<p><strong>Monitorización.</strong> Mide cómo está el sistema (CPU, memoria, peticiones, errores) y avisa antes de que el problema lo note el usuario. Los exportadores sacan las métricas de cada contenedor, Prometheus las recoge cada pocos segundos y Grafana las muestra en paneles y lanza las alertas.</p>
+<p>Contenedores → exportadores → Prometheus → Grafana → alerta.</p>
+<h3>2. Herramientas de calidad y seguridad</h3>
+<h4>Calidad</h4>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Qué hace</th>
+<th>Ejemplos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linter</td>
+<td>Revisa el estilo y los errores típicos sin ejecutar el código. Hay uno para cada lenguaje</td>
+<td>ESLint (JavaScript), ruff (Python), hadolint (Dockerfile)</td>
+</tr>
+<tr>
+<td>Pruebas</td>
+<td>Ejecutan el código y comprueban que hace lo que debe. La cobertura dice qué parte del código recorren</td>
+<td>Jest, ejecutor de pruebas de Node, pytest</td>
+</tr>
+<tr>
+<td>Análisis de calidad</td>
+<td>Mide la complejidad, el código duplicado y su evolución</td>
+<td>SonarQube, SonarCloud</td>
+</tr>
+</tbody></table></div>
+<p><strong>Puerta de calidad (quality gate).</strong> Son las condiciones mínimas que debe cumplir un cambio para poder fusionarse, por ejemplo ningún error del linter y una cobertura de las pruebas de al menos el 80 %. Si no se cumplen, la integración continua lo bloquea.</p>
+<h4>Seguridad de nuestro código</h4>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Qué analiza</th>
+<th>Ejemplo</th>
+<th>Herramientas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SAST (análisis estático de seguridad)</td>
+<td>Lee el código sin ejecutarlo y busca patrones peligrosos, como meter lo que escribe el usuario dentro de una orden del sistema</td>
+<td><code>subprocess.run(orden, shell=True)</code></td>
+<td>Semgrep, CodeQL, bandit</td>
+</tr>
+<tr>
+<td>Secretos</td>
+<td>Contraseñas, tokens y claves escritas en el código, también en commits antiguos: borrar el fichero no los borra del historial</td>
+<td><code>TOKEN = &quot;ghp_9fK2...&quot;</code></td>
+<td>gitleaks, protección de secretos de GitHub</td>
+</tr>
+</tbody></table></div>
+<h4>Seguridad de lo que usamos</h4>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Qué analiza</th>
+<th>Ejemplo</th>
+<th>Herramientas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SCA (análisis de componentes)</td>
+<td>Librerías con vulnerabilidades publicadas como CVE (Common Vulnerabilities and Exposures)</td>
+<td><code>PyYAML==5.3</code>, con una vulnerabilidad crítica corregida en la 5.4</td>
+<td>Dependabot, npm audit, Trivy</td>
+</tr>
+<tr>
+<td>Imagen</td>
+<td>Lo mismo con todo lo que lleva el contenedor, sistema base incluido</td>
+<td><code>FROM python:latest</code>, una base enorme y sin versión fija</td>
+<td>Trivy, Grype</td>
+</tr>
+<tr>
+<td>Configuración</td>
+<td>Ajustes inseguros en el Dockerfile o la infraestructura</td>
+<td><code>EXPOSE 22</code> sin <code>USER</code>: abre SSH y ejecuta como root</td>
+<td>Trivy, Checkov</td>
+</tr>
+</tbody></table></div>
+<h4>Cuándo actúa cada una</h4>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Momento</th>
+<th>Cuándo</th>
+<th>Qué se pasa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>En el portátil</td>
+<td>Antes del commit</td>
+<td>Linter y secretos, con hooks de Git</td>
+</tr>
+<tr>
+<td>En la pull request</td>
+<td>Antes de aceptar el cambio</td>
+<td>Linter, pruebas, SAST y dependencias nuevas</td>
+</tr>
+<tr>
+<td>Programado</td>
+<td>Cada semana o cada noche</td>
+<td>SAST completo y avisos de dependencias</td>
+</tr>
+<tr>
+<td>Antes de publicar</td>
+<td>Antes de subir la imagen</td>
+<td>Escaneo de la imagen</td>
+</tr>
+</tbody></table></div>
+<p><strong>Bloquea el cambio:</strong> pruebas que fallan, un secreto en el código o una vulnerabilidad crítica que ya tiene solución.</p>
+<p><strong>Solo avisa:</strong> detalles de estilo, hallazgos dudosos que pueden ser falsos positivos y vulnerabilidades que aún no tienen solución.</p>
+<h3>3. Control de acceso al repositorio</h3>
+<h4>Organización y equipos</h4>
+<p>Los permisos no se dan persona a persona en cada repositorio. Se dan a equipos dentro de una organización, y así una alta o una baja se resuelve en un solo sitio.</p>
+<p>Organización → equipos (<code>desarrollo</code>, <code>operaciones</code>, <code>externos</code>) → rol de cada equipo en el repositorio <code>api-citas</code> (Write, Maintain, Read).</p>
+<ul>
+<li><strong>Permiso base:</strong> lo que cualquier miembro puede hacer en todos los repositorios. Con «sin permiso» solo se accede a través del equipo.</li>
+<li><strong>Verificación en dos pasos obligatoria:</strong> quien no la activa queda fuera de la organización.</li>
+</ul>
+<h4>Roles en un repositorio</h4>
+<p>De menos a más permisos, y cada uno incluye lo del anterior:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Rol</th>
+<th>Qué permite</th>
+<th>Quién lo suele tener</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Read</td>
+<td>Ver y clonar el código, abrir issues y comentar</td>
+<td>Auditores o consultores externos</td>
+</tr>
+<tr>
+<td>Triage</td>
+<td>Además, gestionar issues y pull requests sin escribir código</td>
+<td>Soporte o gestión del proyecto</td>
+</tr>
+<tr>
+<td>Write</td>
+<td>Además, subir ramas y fusionar pull requests</td>
+<td>Desarrollo</td>
+</tr>
+<tr>
+<td>Maintain</td>
+<td>Además, gestionar el repositorio sin tocar los ajustes sensibles</td>
+<td>Operaciones</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td>Todo, incluidos los ajustes, los secretos y borrar el repositorio</td>
+<td>Muy pocas personas</td>
+</tr>
+</tbody></table></div>
+<p><strong>Mínimo privilegio:</strong> cada equipo recibe el rol más bajo con el que puede hacer su trabajo.</p>
+<h4>Reglas de protección</h4>
+<p>Los roles dicen quién puede escribir. Las reglas (rulesets) dicen cómo: aunque tengas permiso, un cambio en <code>main</code> tiene que cumplir unas condiciones.</p>
+<p>Push directo a <code>main</code> → rechazado. Pull request → aprobación → comprobaciones superadas → fusión en <code>main</code>.</p>
+<ul>
+<li><strong>Aplica a:</strong> ramas (<code>main</code>) o etiquetas (<code>v*</code>).</li>
+<li><strong>Condiciones:</strong> cambios solo por pull request, aprobaciones mínimas, revisión de los propietarios del código, comprobaciones de la integración continua superadas y prohibido borrar o forzar (force push).</li>
+<li><strong>Excepciones:</strong> la lista de roles o equipos que pueden saltarse la regla (bypass list). Cuanto más corta, mejor.</li>
+</ul>
+<h4>Propietarios del código</h4>
+<p>El fichero <code>CODEOWNERS</code> asigna un equipo responsable a cada ruta, y GitHub le pide la revisión de forma automática.</p>
+<pre><code class="language-text">/Dockerfile  @citas-garcia/operaciones
+/.github/    @citas-garcia/operaciones
+*.js         @citas-garcia/desarrollo
+</code></pre>
+<p>Pull request que cambia el <code>Dockerfile</code> → GitHub pide revisión a <code>operaciones</code> → sin su aprobación no se fusiona.</p>
+<ul>
+<li>El fichero va en <code>.github/</code>, en la raíz o en <code>docs/</code>. Si varias líneas coinciden con un fichero, manda la última.</li>
+<li>Solo obliga si la regla de <code>main</code> exige la revisión de los propietarios del código.</li>
+</ul>
+<h4>Tokens con permisos mínimos</h4>
+<p>Un script o un servidor que accede al repositorio no usa tu contraseña, usa un token. Si se filtra, el daño depende de lo que permita.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Token clásico (a evitar)</th>
+<th>Token fine-grained (recomendado)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repositorios</td>
+<td>Todos los tuyos</td>
+<td>Solo los que elijas</td>
+</tr>
+<tr>
+<td>Permisos</td>
+<td>Amplios, por categorías (scopes)</td>
+<td>Permiso a permiso</td>
+</tr>
+<tr>
+<td>Caducidad</td>
+<td>Puede no caducar</td>
+<td>Obligatoria</td>
+</tr>
+<tr>
+<td>Organización</td>
+<td></td>
+<td>Puede exigir aprobarlo</td>
+</tr>
+</tbody></table></div>
+<p><strong>Regla práctica:</strong> un token por uso, con un solo repositorio, solo los permisos necesarios y la caducidad más corta posible.</p>
+<h4>Registro de auditoría</h4>
+<p>Todo lo que pasa en la organización queda anotado: quién lo hizo, qué hizo y cuándo. Cada línea tiene un nombre de acción, como <code>team.add_member</code> o <code>repository_ruleset.create</code>.</p>
+<ul>
+<li><strong>Para qué:</strong> revisar quién tiene acceso, investigar un incidente y demostrar en una auditoría que las reglas se cumplen.</li>
+<li><strong>Cómo se busca:</strong> filtrando por persona, acción o fecha, por ejemplo <code>actor:luis-l</code> o <code>action:team</code>.</li>
+</ul>
+<h3>4. Entornos y acceso a los servidores</h3>
+<h4>Revisión y producción</h4>
+<p>Antes de llegar a los usuarios, cada cambio pasa por un entorno igual que producción. Así los fallos aparecen donde no hacen daño.</p>
+<p>Cambio fusionado en <code>main</code> → revisión → aprobación de operaciones → producción.</p>
+<ul>
+<li><strong>Revisión:</strong> se despliega sin aprobación. Sirve para probar el cambio en condiciones reales antes de que llegue a nadie.</li>
+<li><strong>Producción:</strong> es lo que usan los clientes. Solo se despliega desde <code>main</code> y con la aprobación de alguien distinto de quien lanzó el cambio.</li>
+</ul>
+<p><strong>Iguales de verdad:</strong> mismo sistema, misma imagen y misma configuración. Si los entornos son distintos, que algo funcione en revisión no garantiza nada en producción.</p>
+<h4>Un servidor en AWS</h4>
+<p>Internet → grupo de seguridad (solo puertos 22 y 80) → instancia EC2 con Ubuntu y Docker, con IP elástica fija.</p>
+<ul>
+<li><strong>Instancia EC2:</strong> una máquina virtual de AWS. El tipo fija su tamaño: una <code>t3.micro</code> tiene 2 CPU virtuales y 1 GB de memoria.</li>
+<li><strong>Grupo de seguridad:</strong> el cortafuegos de la instancia. Se abre solo lo necesario: el 22 para SSH y el 80 para la web.</li>
+<li><strong>IP elástica:</strong> una dirección pública fija. Sin ella, la IP cambia cada vez que la instancia se para y se vuelve a arrancar.</li>
+<li><strong>User data:</strong> un script que la instancia ejecuta en su primer arranque. Deja el servidor instalado y configurado sin entrar a mano.</li>
+</ul>
+<h4>Acceso por SSH con claves</h4>
+<p>En un servidor abierto a Internet no se entra con contraseña. Se entra con un par de claves:</p>
+<ul>
+<li><strong>Clave privada</strong> (no sale nunca de su sitio): en tu equipo, por ejemplo <code>~/.ssh/administrador</code>.</li>
+<li><strong>Clave pública</strong> (se puede compartir): en el servidor, dentro de <code>~/.ssh/authorized_keys</code> del usuario.</li>
+</ul>
+<p>El par se genera con <code>ssh-keygen -t ed25519</code>. El servidor comprueba que quien se conecta tiene la privada que corresponde a la pública que guarda.</p>
+<p><strong>Configuración del servidor:</strong> <code>PasswordAuthentication no</code> y <code>PermitRootLogin no</code>. Sin contraseñas no hay ataques de fuerza bruta, y sin root nadie entra directamente con todos los permisos.</p>
+<h4>Usuarios con perfiles distintos</h4>
+<p>El mínimo privilegio también se aplica dentro del servidor: cada uso tiene su propio usuario con los permisos justos.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>administrador</code></th>
+<th><code>despliegue</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Para qué</td>
+<td>Mantener el servidor</td>
+<td>Desplegar los contenedores</td>
+</tr>
+<tr>
+<td>Quién</td>
+<td>Una persona de operaciones</td>
+<td>La integración continua</td>
+</tr>
+<tr>
+<td>Permisos</td>
+<td>Todos, con <code>sudo</code></td>
+<td>Solo Docker, sin <code>sudo</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Cuidado con el grupo docker:</strong> quien puede lanzar contenedores puede montar el disco del servidor dentro de uno, así que en la práctica se acerca a ser root. Es la forma habitual de desplegar con Docker, pero esa clave hay que tratarla como muy sensible.</p>
+<h4>Una clave por entorno</h4>
+<p>Si los dos entornos comparten clave, robar la de revisión es robar producción. Con una clave para cada uno, el daño se queda en un solo entorno: <code>despliegue_revision</code> solo entra en revisión y <code>despliegue_produccion</code> solo en producción.</p>
+<ul>
+<li><strong>Rotar una clave:</strong> generar una nueva, ponerla en el servidor y en el secreto, comprobar que funciona y borrar la antigua del servidor.</li>
+<li><strong>Cuándo:</strong> de forma periódica, cuando alguien deja el equipo y siempre que se sospeche que se ha filtrado.</li>
+</ul>
+<h4>Entornos en GitHub</h4>
+<p>GitHub guarda la configuración de cada entorno por separado y decide cuándo un flujo de trabajo puede usarla.</p>
+<ul>
+<li><strong>Variables</strong> (<code>HOST</code>, <code>SSH_USER</code>): datos que no son secretos. Se pueden leer en los ajustes y en los registros.</li>
+<li><strong>Secretos</strong> (<code>SSH_KEY</code>): datos cifrados. Nadie los puede volver a leer y en los registros salen tapados.</li>
+<li><strong>Reglas de protección</strong> (revisores obligatorios, ramas permitidas): condiciones para que un trabajo pueda usar el entorno.</li>
+</ul>
+<pre><code class="language-yaml">desplegar:
+  environment: produccion
+  steps:
+    - run: ssh ${{ vars.SSH_USER }}@${{ vars.HOST }}
+</code></pre>
+<p>El trabajo espera la aprobación y luego recibe las variables y secretos de producción.</p>
+</section></div></main>
+<script src="assets/pestanas.js?v=7"></script>
+<footer class="pie">Módulo 5165. Metodología DevOps: preparación de entornos de despliegue. Curso de especialización en Despliegue de productos software en contenedores. IES Caminàs, curso 2026-2027.</footer>
+</body></html>
